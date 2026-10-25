@@ -1,0 +1,25 @@
+# Platform Knowledge Base & V10 Agent-Driven Software Factory (AIDLC)
+
+> Authoritative Multi-Agent Control Plane (`.agents/`) and Dual-Process Knowledge Base (`catalog/`, `state/`, `graph/`) for autonomous software delivery and multi-repository architecture discovery.
+
+## Core Blueprint, Playbook & Documentation
+- [README.md](README.md): Master guide explaining the repository purpose, multi-repo parent folder layout, how to run `KB_PLAYBOOK.md` with an AI tool, and how the V10 AIDLC operates.
+- [AIDLC_BLUEPRINT.md](AIDLC_BLUEPRINT.md): Blueprint for an Agent-Driven Software Factory (V10) — 3-Phase Closed-Loop topology, YAML frontmatter lifecycle state machine (`PROPOSED -> APPROVED -> IMPLEMENTED -> DRIFTED`), and declarative agent manifests.
+- [KB_PLAYBOOK.md](KB_PLAYBOOK.md): Universal Antigravity Prompt Playbook — Step-by-step prompts to bootstrap, scan sibling repositories in `../`, extract 4-Tier Frontend & Backend/OpenAPI/DB contracts non-destructively, and synthesize the Corporate SAD.
+
+## Agent Control Plane & Skill Registry (`.agents/`)
+- [Master Stack Registry](.agents/aas-stack.json): Centralized registry of 21 agent personas (1 Master Coordinator + 10 Builders + 10 Paired Read-Only Adversarial Reviewers) and 49 isolated skills.
+- [SDLC Orchestration Workflow](.agents/workflows/sdlc-orchestration.md): End-to-end 3-Phase AIDLC orchestration workflow (`/sdlc-orchestration`).
+- [Dual-Process KB Playbook Workflow](.agents/workflows/kb-dual-process-playbook.md): Operational Knowledge Base workflow (`/kb-dual-process-playbook`).
+- [Autonomous SDLC Governance Rules](.agents/rules/autonomous-sdlc.md): Non-destructive contract protection, paired reviewer `STATUS: OK` gates, and mandatory `## Table of Contents` standards.
+
+## Knowledge Base Orchestration Scripts (`.agents/skills/kb-orchestrator/scripts/`)
+- [scan_workspace.py](.agents/skills/kb-orchestrator/scripts/scan_workspace.py): 3-Tier incremental `git diff` & lifecycle-aware scanner with `protected_contracts` enforcement.
+- [validate_aidlc_gate.py](.agents/skills/kb-orchestrator/scripts/validate_aidlc_gate.py): Automated Phase 1 -> Phase 2 verification gate (`PROPOSED -> APPROVED`).
+- [build_master_graph.py](.agents/skills/kb-orchestrator/scripts/build_master_graph.py): Cross-layer requirements-to-code graph stitcher, Auto-TOC validator, and catalog rollup generator.
+- [bundle_viewer_data.py](.agents/skills/kb-orchestrator/scripts/bundle_viewer_data.py): Bundles `graph/system-graph.json` and `catalog/` into `graph/viewer-bundle.js`.
+
+## Directory Skeleton (Populated When Executed Against Target Repositories)
+- `state/` (`state/diffs/`): Holds `stack-profiles.json`, `scan-ledger.json`, `work-queue.json`, `feature-lifecycle-ledger.json`, `aidlc-gate-status.json`, `sad-questionnaire.json`, and `workspace-inventory.md` once scanned.
+- `catalog/` (`inception/{prd,brd,analytics}`, `domains/`, `database/schemas/`, `openapi/`, `services/`, `frontend/`, `workflows/`, `infrastructure/`): Holds forward-engineered (`PROPOSED`/`APPROVED`) and reverse-engineered (`IMPLEMENTED`/`DRIFTED`) specifications.
+- `graph/` (`graph/fragments/`): Holds per-repo JSON fragments and the master `system-graph.json`.

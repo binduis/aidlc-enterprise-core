@@ -1,0 +1,4 @@
+# Local backup directory & transient plans (excluded from git)
+plan.md
+__pycache__/
+*.pyc

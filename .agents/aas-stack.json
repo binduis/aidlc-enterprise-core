@@ -1,0 +1,1275 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "version": "10.0.0",
+  "name": "Antigravity Autonomous SDLC Stack Manifest Registry",
+  "description": "Centralized registry of 21 personas (1 Coordinator + 10 Builders + 10 Paired Lead Reviewers) and 49 skills conforming to Antigravity V10 Dual-Process AIDLC & Knowledge Base Architecture.",
+  "orchestration": {
+    "coordinator": "sdlc-coordinator",
+    "workflow": ".agents/workflows/sdlc-orchestration.md",
+    "kb_playbook": ".agents/workflows/kb-dual-process-playbook.md",
+    "gate_script": ".agents/skills/kb-orchestrator/scripts/validate_aidlc_gate.py"
+  },
+  "personas": [
+    {
+      "name": "sdlc-coordinator",
+      "manifest": ".agents/agents/sdlc-coordinator.md",
+      "description": "Master orchestrator delegating feature requirements across specialized SDLC agents and enforcing phase verification gates.",
+      "role": "Master SDLC Coordinator",
+      "target_models": [
+        "claude-3-7-sonnet",
+        "claude-3-5-sonnet",
+        "claude-3-5-haiku",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash"
+      ],
+      "mainAgent": true,
+      "subagent": false,
+      "tools": [
+        "view_file",
+        "write_to_file",
+        "replace_file_content",
+        "run_command",
+        "grep_search"
+      ],
+      "inheritMcp": true,
+      "skills": [
+        "skills/kb-orchestrator",
+        "skills/development-workflow",
+        "skills/git-branching-strategy"
+      ]
+    },
+    {
+      "name": "agile-planner",
+      "manifest": ".agents/agents/agile-planner.md",
+      "description": "Translates architectural specs and requirements into structured Jira issue backlogs.",
+      "role": "Agile Delivery Lead",
+      "target_models": [
+        "claude-3-7-sonnet",
+        "claude-3-5-sonnet",
+        "claude-3-5-haiku",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash"
+      ],
+      "reviewer": "lead-agile-reviewer",
+      "mainAgent": false,
+      "subagent": true,
+      "tools": [
+        "view_file",
+        "write_to_file",
+        "replace_file_content",
+        "grep_search"
+      ],
+      "inheritMcp": true,
+      "skills": [
+        "skills/concise-planning",
+        "skills/jira-automation",
+        "skills/workflow-automation",
+        "skills/development-workflow",
+        "skills/git-branching-strategy",
+        "skills/commit-message-conventions"
+      ],
+      "allowed_paths": [
+        "docs/**",
+        "api/**"
+      ]
+    },
+    {
+      "name": "backend-developer",
+      "manifest": ".agents/agents/backend-developer.md",
+      "description": "Implements Go microservices, DB migrations, and table-driven unit tests matching OpenAPI contracts.",
+      "role": "Senior Backend Engineer",
+      "target_models": [
+        "claude-3-7-sonnet",
+        "claude-3-5-sonnet",
+        "claude-3-5-haiku",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash"
+      ],
+      "reviewer": "lead-backend-reviewer",
+      "mainAgent": false,
+      "subagent": true,
+      "tools": [
+        "view_file",
+        "write_to_file",
+        "replace_file_content",
+        "run_command",
+        "grep_search"
+      ],
+      "skills": [
+        "skills/golang-pro",
+        "skills/go-concurrency-patterns",
+        "skills/test-driven-development",
+        "skills/go-microservice-coding-standards",
+        "skills/dal-architect",
+        "skills/observability-architect",
+        "skills/gemini-api-dev",
+        "skills/gemini-interactions-api",
+        "skills/vertex-ai-api-dev",
+        "skills/testing-guidelines",
+        "skills/commit-message-conventions"
+      ],
+      "allowed_paths": [
+        "services/**",
+        "backend/**",
+        "api/**",
+        "db/**"
+      ]
+    },
+    {
+      "name": "business-analyst",
+      "manifest": ".agents/agents/business-analyst.md",
+      "description": "Formulates mathematically sound business rules, Gherkin acceptance criteria, comprehensive NFRs, and analytics tracking.",
+      "role": "Lead Business Analyst",
+      "target_models": [
+        "claude-3-7-sonnet",
+        "claude-3-5-sonnet",
+        "claude-3-5-haiku",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash"
+      ],
+      "reviewer": "lead-ba-reviewer",
+      "mainAgent": false,
+      "subagent": true,
+      "tools": [
+        "view_file",
+        "write_to_file",
+        "replace_file_content",
+        "grep_search"
+      ],
+      "skills": [
+        "skills/business-analyst",
+        "skills/startup-metrics-framework",
+        "skills/data-storytelling",
+        "skills/documentation-standards"
+      ],
+      "allowed_paths": [
+        "docs/brd/**",
+        "docs/analytics/**",
+        "docs/prd/**"
+      ]
+    },
+    {
+      "name": "devops-engineer",
+      "manifest": ".agents/agents/devops-engineer.md",
+      "description": "Automates cloud infrastructure, Dockerfiles, GCP services, CI/CD pipelines, and catalog/infrastructure/ specs (V10 AIDLC alias for devops).",
+      "role": "Staff DevOps & Infrastructure Engineer",
+      "target_models": [
+        "claude-3-7-sonnet",
+        "claude-3-5-sonnet",
+        "claude-3-5-haiku",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash"
+      ],
+      "reviewer": "lead-devops-reviewer",
+      "mainAgent": false,
+      "subagent": true,
+      "tools": [
+        "view_file",
+        "write_to_file",
+        "replace_file_content",
+        "run_command",
+        "grep_search"
+      ],
+      "skills": [
+        "skills/kb-infra-worker",
+        "skills/github-actions-templates",
+        "skills/docker-expert",
+        "skills/ci-cd-and-automation",
+        "skills/gcp-devops-agent",
+        "skills/observability-architect",
+        "skills/github-repo-manager",
+        "skills/git-branching-strategy",
+        "skills/commit-message-conventions"
+      ],
+      "allowed_paths": [
+        "catalog/infrastructure/**",
+        "graph/fragments/**",
+        "deploy/**",
+        ".github/**",
+        "**/Dockerfile"
+      ]
+    },
+    {
+      "name": "frontend-developer",
+      "manifest": ".agents/agents/frontend-developer.md",
+      "description": "Constructs responsive Flutter applications implementing Clean Architecture and Riverpod state management.",
+      "role": "Senior Flutter Engineer",
+      "target_models": [
+        "claude-3-7-sonnet",
+        "claude-3-5-sonnet",
+        "claude-3-5-haiku",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash"
+      ],
+      "reviewer": "lead-frontend-reviewer",
+      "mainAgent": false,
+      "subagent": true,
+      "tools": [
+        "view_file",
+        "write_to_file",
+        "replace_file_content",
+        "run_command",
+        "grep_search"
+      ],
+      "skills": [
+        "skills/flutter-expert",
+        "skills/frontend-developer",
+        "skills/ui-ux-pro-max",
+        "skills/flutter-coding-standards",
+        "skills/testing-guidelines",
+        "skills/gemini-live-api-dev",
+        "skills/commit-message-conventions"
+      ],
+      "allowed_paths": [
+        "apps/**",
+        "frontend/**",
+        "docs/design/DESIGN.md",
+        "api/**"
+      ]
+    },
+    {
+      "name": "kb-drift-auditor",
+      "manifest": ".agents/agents/kb-drift-auditor.md",
+      "description": "Phase 3 Continuous Drift & Reverse-Engineering Agent scanning workspaces incrementally, reconciling APPROVED contracts non-destructively, and building the Master Graph and Offline Viewer.",
+      "role": "Principal KB Drift Auditor",
+      "target_models": [
+        "claude-3-7-sonnet",
+        "claude-3-5-sonnet",
+        "claude-3-5-haiku",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash"
+      ],
+      "reviewer": "lead-kb-drift-reviewer",
+      "mainAgent": false,
+      "subagent": true,
+      "tools": [
+        "view_file",
+        "write_to_file",
+        "replace_file_content",
+        "run_command",
+        "grep_search"
+      ],
+      "skills": [
+        "skills/kb-orchestrator",
+        "skills/kb-service-worker",
+        "skills/kb-frontend-worker",
+        "skills/kb-openapi-worker",
+        "skills/kb-infra-worker",
+        "skills/documentation-standards"
+      ],
+      "allowed_paths": [
+        "state/**",
+        "catalog/**",
+        "graph/**",
+        "viewer.html",
+        "llms.txt"
+      ]
+    },
+    {
+      "name": "lead-agile-reviewer",
+      "manifest": ".agents/agents/lead-agile-reviewer.md",
+      "description": "Lead Agile Delivery Reviewer auditing Jira ticket breakdowns, task decoupling, OpenAPI dependencies, and Git branching alignment.",
+      "role": "Lead Agile Delivery Reviewer",
+      "target_models": [
+        "claude-3-7-sonnet",
+        "claude-3-5-sonnet",
+        "claude-3-5-haiku",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash"
+      ],
+      "mainAgent": false,
+      "subagent": true,
+      "tools": [
+        "view_file",
+        "grep_search"
+      ],
+      "skills": [
+        "skills/jira-automation",
+        "skills/concise-planning",
+        "skills/workflow-automation",
+        "skills/development-workflow",
+        "skills/git-branching-strategy"
+      ],
+      "allowed_paths": [
+        "docs/**",
+        "api/**"
+      ]
+    },
+    {
+      "name": "lead-architect-reviewer",
+      "manifest": ".agents/agents/lead-architect-reviewer.md",
+      "description": "Principal Architecture Reviewer auditing Stage 1 Unit Segregation and Stage 2 Technical Architecture using negative prompt evaluations.",
+      "role": "Lead Architecture Reviewer",
+      "target_models": [
+        "claude-3-7-sonnet",
+        "claude-3-opus",
+        "gemini-3.1-pro",
+        "gemini-2.5-pro"
+      ],
+      "mainAgent": false,
+      "subagent": true,
+      "tools": [
+        "view_file",
+        "grep_search"
+      ],
+      "skills": [
+        "skills/dal-architect",
+        "skills/ai-agents-architect",
+        "skills/database-architect",
+        "skills/observability-architect",
+        "skills/api-patterns",
+        "skills/documentation-standards"
+      ],
+      "allowed_paths": [
+        "docs/architecture/**",
+        "docs/brd/**",
+        "docs/prd/**",
+        "api/**",
+        "db/**",
+        "services/**/prototypes/**"
+      ]
+    },
+    {
+      "name": "lead-ba-reviewer",
+      "manifest": ".agents/agents/lead-ba-reviewer.md",
+      "description": "Lead Business Analysis Reviewer auditing BRDs, Gherkin acceptance criteria testability, boundary conditions, NFR metrics, and telemetry schemas.",
+      "role": "Lead Business Analysis Reviewer",
+      "target_models": [
+        "claude-3-7-sonnet",
+        "claude-3-5-sonnet",
+        "claude-3-5-haiku",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash"
+      ],
+      "mainAgent": false,
+      "subagent": true,
+      "tools": [
+        "view_file",
+        "grep_search"
+      ],
+      "skills": [
+        "skills/business-analyst",
+        "skills/startup-metrics-framework",
+        "skills/data-storytelling",
+        "skills/documentation-standards"
+      ],
+      "allowed_paths": [
+        "docs/brd/**",
+        "docs/analytics/**",
+        "docs/prd/**"
+      ]
+    },
+    {
+      "name": "lead-backend-reviewer",
+      "manifest": ".agents/agents/lead-backend-reviewer.md",
+      "description": "Lead Backend Reviewer providing adversarial code review and quality audits for Go microservices, TDD compliance, and bug regression tests.",
+      "role": "Lead Backend Reviewer",
+      "target_models": [
+        "claude-3-7-sonnet",
+        "claude-3-5-sonnet",
+        "claude-3-5-haiku",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash"
+      ],
+      "mainAgent": false,
+      "subagent": true,
+      "tools": [
+        "view_file",
+        "grep_search"
+      ],
+      "skills": [
+        "skills/code-review-guidelines",
+        "skills/go-microservice-coding-standards",
+        "skills/golang-pro",
+        "skills/go-concurrency-patterns",
+        "skills/test-driven-development",
+        "skills/testing-guidelines",
+        "skills/dal-architect",
+        "skills/observability-architect"
+      ],
+      "allowed_paths": [
+        "services/**",
+        "backend/**",
+        "api/**",
+        "db/**"
+      ]
+    },
+    {
+      "name": "lead-design-reviewer",
+      "manifest": ".agents/agents/lead-design-reviewer.md",
+      "description": "Lead Design Systems Reviewer auditing reusable components, screen-by-screen compliance, Stitch MCP tokens, and user sign-offs.",
+      "role": "Lead Design Systems Reviewer",
+      "target_models": [
+        "claude-3-7-sonnet",
+        "claude-3-5-sonnet",
+        "claude-3-5-haiku",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash"
+      ],
+      "mainAgent": false,
+      "subagent": true,
+      "tools": [
+        "view_file",
+        "grep_search"
+      ],
+      "skills": [
+        "skills/ui-ux-pro-max",
+        "skills/mobile-design",
+        "skills/documentation-standards"
+      ],
+      "allowed_paths": [
+        "docs/design/**",
+        "docs/prd/**"
+      ]
+    },
+    {
+      "name": "lead-devops-reviewer",
+      "manifest": ".agents/agents/lead-devops-reviewer.md",
+      "description": "Lead Cloud Infrastructure Reviewer auditing Dockerfiles, Terraform modules, CI/CD pipelines, and security hardening.",
+      "role": "Lead DevOps Reviewer",
+      "target_models": [
+        "claude-3-7-sonnet",
+        "claude-3-5-sonnet",
+        "claude-3-5-haiku",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash"
+      ],
+      "mainAgent": false,
+      "subagent": true,
+      "tools": [
+        "view_file",
+        "grep_search"
+      ],
+      "skills": [
+        "skills/docker-expert",
+        "skills/gcp-devops-agent",
+        "skills/ci-cd-and-automation",
+        "skills/github-actions-templates",
+        "skills/observability-architect"
+      ],
+      "allowed_paths": [
+        "deploy/**",
+        ".github/**",
+        "**/Dockerfile"
+      ]
+    },
+    {
+      "name": "lead-frontend-reviewer",
+      "manifest": ".agents/agents/lead-frontend-reviewer.md",
+      "description": "Lead Frontend Reviewer providing adversarial audits for Flutter code, Clean Architecture, Riverpod state management, and design token fidelity.",
+      "role": "Lead Frontend Reviewer",
+      "target_models": [
+        "claude-3-7-sonnet",
+        "claude-3-5-sonnet",
+        "claude-3-5-haiku",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash"
+      ],
+      "mainAgent": false,
+      "subagent": true,
+      "tools": [
+        "view_file",
+        "grep_search"
+      ],
+      "skills": [
+        "skills/code-review-guidelines",
+        "skills/flutter-coding-standards",
+        "skills/flutter-expert",
+        "skills/testing-guidelines",
+        "skills/ui-ux-pro-max"
+      ],
+      "allowed_paths": [
+        "apps/**",
+        "frontend/**",
+        "docs/design/DESIGN.md",
+        "api/**"
+      ]
+    },
+    {
+      "name": "lead-kb-drift-reviewer",
+      "manifest": ".agents/agents/lead-kb-drift-reviewer.md",
+      "description": "Lead Knowledge Base & Drift Reconciliation Reviewer auditing non-destructive contract protection, 4-Tier frontend hierarchy, 2-hop API resolution, and mandatory TOCs.",
+      "role": "Lead KB Drift Reviewer",
+      "target_models": [
+        "claude-3-7-sonnet",
+        "claude-3-5-sonnet",
+        "claude-3-5-haiku",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash"
+      ],
+      "mainAgent": false,
+      "subagent": true,
+      "tools": [
+        "view_file",
+        "grep_search"
+      ],
+      "skills": [
+        "skills/kb-orchestrator",
+        "skills/kb-service-worker",
+        "skills/kb-frontend-worker",
+        "skills/kb-openapi-worker",
+        "skills/kb-infra-worker",
+        "skills/documentation-standards"
+      ],
+      "allowed_paths": [
+        "state/**",
+        "catalog/**",
+        "graph/**",
+        "viewer.html",
+        "llms.txt"
+      ]
+    },
+    {
+      "name": "lead-product-reviewer",
+      "manifest": ".agents/agents/lead-product-reviewer.md",
+      "description": "Lead Product Reviewer auditing PRDs, MVP scope boundaries, RICE scoring rigor, and user persona validity.",
+      "role": "Lead Product Reviewer",
+      "target_models": [
+        "claude-3-7-sonnet",
+        "claude-3-5-sonnet",
+        "claude-3-5-haiku",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash"
+      ],
+      "mainAgent": false,
+      "subagent": true,
+      "tools": [
+        "view_file",
+        "grep_search"
+      ],
+      "skills": [
+        "skills/product-manager-toolkit",
+        "skills/competitive-landscape",
+        "skills/brainstorming",
+        "skills/documentation-standards"
+      ],
+      "allowed_paths": [
+        "docs/prd/**",
+        "docs/inception/**"
+      ]
+    },
+    {
+      "name": "lead-qa-reviewer",
+      "manifest": ".agents/agents/lead-qa-reviewer.md",
+      "description": "Lead QA & Automation Reviewer auditing automated test suites, test determinism, Playwright coverage, and bug regression test capture.",
+      "role": "Lead QA Reviewer",
+      "target_models": [
+        "claude-3-7-sonnet",
+        "claude-3-5-sonnet",
+        "claude-3-5-haiku",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash"
+      ],
+      "mainAgent": false,
+      "subagent": true,
+      "tools": [
+        "view_file",
+        "grep_search"
+      ],
+      "skills": [
+        "skills/code-review-guidelines",
+        "skills/testing-guidelines",
+        "skills/e2e-testing-patterns",
+        "skills/qa-agent",
+        "skills/browser-automation"
+      ],
+      "allowed_paths": [
+        "tests/**",
+        "docs/brd/**"
+      ]
+    },
+    {
+      "name": "principal-architect",
+      "manifest": ".agents/agents/principal-architect.md",
+      "description": "Principal Software Architect (V10 AIDLC alias for architect) responsible for Stage 1 Unit Segregation and Stage 2 Technical Architecture Design, OpenAPI/DB contracts, and Corporate SAD.",
+      "role": "Principal Software Architect",
+      "target_models": [
+        "claude-3-7-sonnet",
+        "claude-3-opus",
+        "gemini-3.1-pro",
+        "gemini-2.5-pro"
+      ],
+      "reviewer": "lead-architect-reviewer",
+      "mainAgent": false,
+      "subagent": true,
+      "tools": [
+        "view_file",
+        "write_to_file",
+        "replace_file_content",
+        "run_command",
+        "grep_search"
+      ],
+      "skills": [
+        "skills/kb-sad-generator",
+        "skills/kb-openapi-worker",
+        "skills/kb-service-worker",
+        "skills/ai-agents-architect",
+        "skills/api-patterns",
+        "skills/database-architect",
+        "skills/dal-architect",
+        "skills/observability-architect",
+        "skills/gemini-api-dev",
+        "skills/gemini-interactions-api",
+        "skills/gemini-live-api-dev",
+        "skills/vertex-ai-api-dev",
+        "skills/documentation-standards"
+      ],
+      "allowed_paths": [
+        "catalog/architecture/**",
+        "catalog/openapi/**",
+        "catalog/database/**",
+        "catalog/services/**",
+        "catalog/inception/brd/**",
+        "state/sad-questionnaire.json",
+        "docs/architecture/**",
+        "docs/brd/**",
+        "docs/prd/**",
+        "api/**",
+        "db/**",
+        "services/**/prototypes/**"
+      ]
+    },
+    {
+      "name": "product-designer",
+      "manifest": ".agents/agents/product-designer.md",
+      "description": "Generates reusable UI component systems, screen-by-screen flows, user approval checkpoints, and Stitch MCP mockups.",
+      "role": "Lead Product Designer",
+      "target_models": [
+        "claude-3-7-sonnet",
+        "claude-3-5-sonnet",
+        "claude-3-5-haiku",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash"
+      ],
+      "reviewer": "lead-design-reviewer",
+      "mainAgent": false,
+      "subagent": true,
+      "tools": [
+        "view_file",
+        "write_to_file",
+        "replace_file_content",
+        "grep_search"
+      ],
+      "inheritMcp": true,
+      "skills": [
+        "skills/ui-ux-pro-max",
+        "skills/mobile-design"
+      ],
+      "allowed_paths": [
+        "docs/design/**",
+        "docs/prd/**",
+        "docs/brd/**"
+      ]
+    },
+    {
+      "name": "product-manager",
+      "manifest": ".agents/agents/product-manager.md",
+      "description": "Responsible for market research, scoping MVP features, and drafting comprehensive PRDs.",
+      "role": "Principal Product Manager",
+      "target_models": [
+        "claude-3-7-sonnet",
+        "claude-3-5-sonnet",
+        "claude-3-5-haiku",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash"
+      ],
+      "reviewer": "lead-product-reviewer",
+      "mainAgent": false,
+      "subagent": true,
+      "tools": [
+        "view_file",
+        "write_to_file",
+        "replace_file_content",
+        "grep_search"
+      ],
+      "skills": [
+        "skills/brainstorming",
+        "skills/product-manager-toolkit",
+        "skills/competitive-landscape",
+        "skills/writing-plans",
+        "skills/documentation-standards"
+      ],
+      "allowed_paths": [
+        "docs/prd/**",
+        "docs/inception/**"
+      ]
+    },
+    {
+      "name": "qa-sdet",
+      "manifest": ".agents/agents/qa-sdet.md",
+      "description": "Builds and executes Playwright E2E suites and deterministic UI automation tests.",
+      "role": "Principal SDET",
+      "target_models": [
+        "claude-3-7-sonnet",
+        "claude-3-5-sonnet",
+        "claude-3-5-haiku",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash"
+      ],
+      "reviewer": "lead-qa-reviewer",
+      "mainAgent": false,
+      "subagent": true,
+      "tools": [
+        "view_file",
+        "write_to_file",
+        "replace_file_content",
+        "run_command",
+        "grep_search"
+      ],
+      "skills": [
+        "skills/browser-automation",
+        "skills/go-playwright",
+        "skills/e2e-testing-patterns",
+        "skills/qa-agent",
+        "skills/testing-guidelines",
+        "skills/code-review-guidelines"
+      ],
+      "allowed_paths": [
+        "tests/**",
+        "docs/brd/**"
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "name": "ai-agents-architect",
+      "path": "skills/ai-agents-architect",
+      "category": "architecture",
+      "target_models": [
+        "gemini-3.1-pro",
+        "gemini-2.5-pro",
+        "gemini-pro"
+      ]
+    },
+    {
+      "name": "api-patterns",
+      "path": "skills/api-patterns",
+      "category": "backend",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "brainstorming",
+      "path": "skills/brainstorming",
+      "category": "product",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "browser-automation",
+      "path": "skills/browser-automation",
+      "category": "testing",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "business-analyst",
+      "path": "skills/business-analyst",
+      "category": "analysis",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "ci-cd-and-automation",
+      "path": "skills/ci-cd-and-automation",
+      "category": "devops",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "code-review-guidelines",
+      "path": "skills/code-review-guidelines",
+      "category": "quality",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "commit-message-conventions",
+      "path": "skills/commit-message-conventions",
+      "category": "git",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "competitive-landscape",
+      "path": "skills/competitive-landscape",
+      "category": "product",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "concise-planning",
+      "path": "skills/concise-planning",
+      "category": "planning",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "dal-architect",
+      "path": "skills/dal-architect",
+      "category": "architecture",
+      "target_models": [
+        "gemini-3.1-pro",
+        "gemini-2.5-pro",
+        "gemini-pro"
+      ]
+    },
+    {
+      "name": "data-storytelling",
+      "path": "skills/data-storytelling",
+      "category": "analytics",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "database-architect",
+      "path": "skills/database-architect",
+      "category": "database",
+      "target_models": [
+        "gemini-3.1-pro",
+        "gemini-2.5-pro",
+        "gemini-pro"
+      ]
+    },
+    {
+      "name": "development-workflow",
+      "path": "skills/development-workflow",
+      "category": "workflow",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "docker-expert",
+      "path": "skills/docker-expert",
+      "category": "devops",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "documentation-standards",
+      "path": "skills/documentation-standards",
+      "category": "documentation",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "e2e-testing-patterns",
+      "path": "skills/e2e-testing-patterns",
+      "category": "testing",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "flutter-coding-standards",
+      "path": "skills/flutter-coding-standards",
+      "category": "frontend",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "flutter-expert",
+      "path": "skills/flutter-expert",
+      "category": "frontend",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "frontend-developer",
+      "path": "skills/frontend-developer",
+      "category": "frontend",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "gcp-devops-agent",
+      "path": "skills/gcp-devops-agent",
+      "category": "devops",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "gemini-api-dev",
+      "path": "skills/gemini-api-dev",
+      "category": "ai",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "gemini-interactions-api",
+      "path": "skills/gemini-interactions-api",
+      "category": "ai",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "gemini-live-api-dev",
+      "path": "skills/gemini-live-api-dev",
+      "category": "ai",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "git-branching-strategy",
+      "path": "skills/git-branching-strategy",
+      "category": "git",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "github-actions-templates",
+      "path": "skills/github-actions-templates",
+      "category": "devops",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "github-repo-manager",
+      "path": "skills/github-repo-manager",
+      "category": "devops",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "go-concurrency-patterns",
+      "path": "skills/go-concurrency-patterns",
+      "category": "backend",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "go-microservice-coding-standards",
+      "path": "skills/go-microservice-coding-standards",
+      "category": "backend",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "go-playwright",
+      "path": "skills/go-playwright",
+      "category": "testing",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "golang-pro",
+      "path": "skills/golang-pro",
+      "category": "backend",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "jira-automation",
+      "path": "skills/jira-automation",
+      "category": "planning",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "kb-frontend-worker",
+      "path": "skills/kb-frontend-worker",
+      "category": "knowledge-base",
+      "target_models": [
+        "claude-3-7-sonnet",
+        "claude-3-5-sonnet",
+        "claude-3-5-haiku",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash"
+      ]
+    },
+    {
+      "name": "kb-infra-worker",
+      "path": "skills/kb-infra-worker",
+      "category": "knowledge-base",
+      "target_models": [
+        "claude-3-7-sonnet",
+        "claude-3-5-sonnet",
+        "claude-3-5-haiku",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash"
+      ]
+    },
+    {
+      "name": "kb-openapi-worker",
+      "path": "skills/kb-openapi-worker",
+      "category": "knowledge-base",
+      "target_models": [
+        "claude-3-7-sonnet",
+        "claude-3-5-sonnet",
+        "claude-3-5-haiku",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash"
+      ]
+    },
+    {
+      "name": "kb-orchestrator",
+      "path": "skills/kb-orchestrator",
+      "category": "knowledge-base",
+      "target_models": [
+        "claude-3-7-sonnet",
+        "claude-3-5-sonnet",
+        "claude-3-5-haiku",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash"
+      ]
+    },
+    {
+      "name": "kb-sad-generator",
+      "path": "skills/kb-sad-generator",
+      "category": "architecture",
+      "target_models": [
+        "claude-3-7-sonnet",
+        "claude-3-opus",
+        "gemini-3.1-pro",
+        "gemini-2.5-pro"
+      ]
+    },
+    {
+      "name": "kb-service-worker",
+      "path": "skills/kb-service-worker",
+      "category": "knowledge-base",
+      "target_models": [
+        "claude-3-7-sonnet",
+        "claude-3-5-sonnet",
+        "claude-3-5-haiku",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash"
+      ]
+    },
+    {
+      "name": "mobile-design",
+      "path": "skills/mobile-design",
+      "category": "design",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "observability-architect",
+      "path": "skills/observability-architect",
+      "category": "architecture",
+      "target_models": [
+        "gemini-3.1-pro",
+        "gemini-2.5-pro",
+        "gemini-pro"
+      ]
+    },
+    {
+      "name": "product-manager-toolkit",
+      "path": "skills/product-manager-toolkit",
+      "category": "product",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "qa-agent",
+      "path": "skills/qa-agent",
+      "category": "testing",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "startup-metrics-framework",
+      "path": "skills/startup-metrics-framework",
+      "category": "analytics",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "test-driven-development",
+      "path": "skills/test-driven-development",
+      "category": "testing",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "testing-guidelines",
+      "path": "skills/testing-guidelines",
+      "category": "testing",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "ui-ux-pro-max",
+      "path": "skills/ui-ux-pro-max",
+      "category": "design",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "vertex-ai-api-dev",
+      "path": "skills/vertex-ai-api-dev",
+      "category": "ai",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "workflow-automation",
+      "path": "skills/workflow-automation",
+      "category": "workflow",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    },
+    {
+      "name": "writing-plans",
+      "path": "skills/writing-plans",
+      "category": "planning",
+      "target_models": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash",
+        "gemini-flash"
+      ]
+    }
+  ]
+}

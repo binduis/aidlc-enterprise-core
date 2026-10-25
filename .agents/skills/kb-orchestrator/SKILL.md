@@ -1,0 +1,137 @@
+---
+name: kb-orchestrator
+description: Master orchestrator for the Dual-Process Knowledge Base (Forward-Engineering AIDLC + Reverse-Engineering Code Discovery). Coordinates 3-tier incremental git-diff scanning, non-destructive contract protection, AIDLC lineage gates, cross-layer graph assembly, and offline viewer bundling.
+degrees_of_freedom: low
+target_models:
+  - claude-3-7-sonnet
+  - claude-3-5-sonnet
+  - claude-3-5-haiku
+  - gemini-3.8-flash
+  - gemini-3.5-flash
+---
+
+# Knowledge Base Orchestrator (`kb-orchestrator`)
+
+## Contents & Quick Index
+1. [Purpose & Dual-Process Architecture](#1-purpose--dual-process-architecture)
+2. [Degrees of Freedom & Operational Guardrails](#2-degrees-of-freedom--operational-guardrails)
+3. [Environment Pre-Flight Verification](#3-environment-pre-flight-verification)
+4. [Execution Pipeline & Deterministic Scripts](#4-execution-pipeline--deterministic-scripts)
+5. [Document Lifecycle State Machine & Non-Destructive Protection](#5-document-lifecycle-state-machine--non-destructive-protection)
+6. [Agent-First Markdown & Mandatory TOC Standard](#6-agent-first-markdown--mandatory-toc-standard)
+7. [Self-Verification & Quality Checklist](#7-self-verification--quality-checklist)
+
+---
+
+## 1. Purpose & Dual-Process Architecture
+The `kb-orchestrator` skill governs the **Platform Knowledge Base (`platform-knowledge-base`)** as a unified, deterministic truth engine bridging two continuous engineering streams:
+- **Forward-Engineering (AIDLC Phase 1 & Phase 2)**: Product Managers, Business Analysts, Product Designers, and Principal Architects author `PROPOSED` artifacts in `catalog/inception/`, `catalog/frontend/`, `catalog/database/`, `catalog/openapi/`, and `catalog/architecture/`. The orchestrator validates end-to-end lineage (`PRD -> BRD -> UI Route/Design -> DB Schema -> OpenAPI Contract`) via `validate_aidlc_gate.py` and promotes complete sets to `APPROVED`.
+- **Reverse-Engineering & Drift Reconciliation (AIDLC Phase 3)**: Extracts actual routes, components, services, database tables, and OpenAPI endpoints from polyglot application repositories (`../<repo-name>` or workspace submodules), compares them against `APPROVED`/`IMPLEMENTED` contracts, logs drift to `state/diffs/<repo_name>.patch`, and assembles the unified cross-layer system graph (`graph/system-graph.json`) and self-contained offline portal (`viewer.html`).
+
+---
+
+## 2. Degrees of Freedom & Operational Guardrails
+- **Degree of Freedom**: **LOW**
+- **Strict Script Execution**: Always run the four deterministic Python 3 standard-library scripts in `skills/kb-orchestrator/scripts/` rather than improvising ad-hoc shell regexes or manually editing `graph/system-graph.json`.
+- **Zero External Dependencies**: All scripts in `skills/kb-orchestrator/scripts/` use **100% Python 3 standard library** (`os`, `sys`, `json`, `re`, `subprocess`, `hashlib`, `datetime`, `pathlib`) so they execute reliably in air-gapped or fresh environments.
+- **Non-Destructive Contract Protection**: NEVER overwrite a `PROPOSED` or `APPROVED` specification in `catalog/` when source code has not yet implemented the feature.
+
+---
+
+## 3. Environment Pre-Flight Verification
+Before running any Knowledge Base orchestration step, verify Python 3 availability:
+
+```powershell
+# PowerShell Pre-Flight Check
+if (-not (Get-Command python -ErrorAction SilentlyContinue)) {
+    Write-Error "Python 3 is required to run kb-orchestrator scripts."
+    exit 1
+}
+python --version
+```
+
+---
+
+## 4. Execution Pipeline & Deterministic Scripts
+
+### Step 1: 3-Tier Incremental Git-Diff & Lifecycle-Aware Scan
+Run [`scripts/scan_workspace.py`](file:///c:/Projects/AG/AG_Skills_Rules/skills/kb-orchestrator/scripts/scan_workspace.py) to inspect sibling/target repositories and `catalog/` specs:
+```powershell
+python .agents/skills/kb-orchestrator/scripts/scan_workspace.py --workspace-root .
+```
+- **Tier 1 (Git Commit Hash Check)**: Compares `git rev-parse HEAD` against `last_indexed_commit` in `state/work-queue.json`. If identical and no lifecycle changes exist, sets `status: "UP_TO_DATE"`.
+- **Tier 2 (Targeted `git diff --name-status` Filter)**: Maps modified files to `affected_targets`:
+  - `*.sql`, `*.prisma`, `*migration*`, `*entity*` -> `["database", "service"]`
+  - `*controller*`, `*route*`, `*api*`, `*openapi*`, `*swagger*` -> `["openapi", "service"]`
+  - `*.component.ts`, `*.component.html`, `*.dart`, `*.tsx`, `*.scss`, `*theme*` -> `["frontend"]`
+  - `Dockerfile`, `docker-compose*`, `*.tf`, `k8s/*`, `helm/*` -> `["infra"]`
+- **Tier 3 (Non-Destructive Contract Protection)**: Scans `catalog/**` for `status: PROPOSED` or `status: APPROVED` (`info.x-lifecycle-status` in OpenAPI JSON, `-- @status:` in SQL) and populates `protected_contracts` so worker skills never overwrite unimplemented forward-engineering specs.
+
+### Step 2: Automated AIDLC Lineage Gate Verification
+Before transitioning from Phase 1 (Inception) to Phase 2 (Construction), run [`scripts/validate_aidlc_gate.py`](file:///c:/Projects/AG/AG_Skills_Rules/skills/kb-orchestrator/scripts/validate_aidlc_gate.py):
+```powershell
+python .agents/skills/kb-orchestrator/scripts/validate_aidlc_gate.py --kb-root . --promote
+```
+- Verifies that every `PROPOSED` feature has a complete, unbroken `upstream_refs` chain (`PRD -> BRD -> UI Route/Screen -> DB Schema -> OpenAPI Contract`).
+- Writes `state/aidlc-gate-status.json` (`PASS` or `BLOCKED` with missing link diagnostics).
+- When `--promote` is passed and status is `PASS`, automatically transitions validated `PROPOSED` artifacts to `APPROVED`.
+
+### Step 3: Worker Dispatch (Incremental Only)
+Dispatch specialized worker skills (`kb-service-worker`, `kb-frontend-worker`, `kb-openapi-worker`, `kb-infra-worker`, `kb-sad-generator`) **only** for repositories in `state/work-queue.json` with `status == "PENDING"` and only for domains listed in `affected_targets`.
+
+### Step 4: Master Graph Assembly, Auto-TOC & Offline Viewer Bundling
+After workers emit their fragments in `graph/fragments/`, execute [`scripts/build_master_graph.py`](file:///c:/Projects/AG/AG_Skills_Rules/skills/kb-orchestrator/scripts/build_master_graph.py):
+```powershell
+python .agents/skills/kb-orchestrator/scripts/build_master_graph.py --kb-root .
+```
+This script:
+1. Parses YAML frontmatter across `catalog/**/*.md`, `catalog/openapi/*.json`, and `catalog/database/*.sql` to emit `graph/fragments/requirements-trace.json`.
+2. Merges all `graph/fragments/*.json` into `graph/system-graph.json` with all 7 cross-layer edge types (`satisfies_requirement`, `maps_to_ui_route`, `renders_component`, `calls_endpoint`, `implemented_by`, `reads_writes_table`, `publishes_Consumes_event`).
+3. Enforces and auto-injects the mandatory `## Table of Contents` at the top of every `catalog/**/*.md` file.
+4. Generates `llms.txt`, `catalog/SYSTEM_MAP.md`, `catalog/database/ER_DIAGRAMS.md`, and `catalog/openapi/OPENAPI_SPECIFICATION_GUIDE.md`.
+5. Invokes [`scripts/bundle_viewer_data.py`](file:///c:/Projects/AG/AG_Skills_Rules/skills/kb-orchestrator/scripts/bundle_viewer_data.py) to compile `graph/viewer-bundle.js` (`window.__KB_DATA__`) and ensure the self-contained 5-Tab `viewer.html` portal is up to date.
+
+---
+
+## 5. Document Lifecycle State Machine & Non-Destructive Protection
+Every artifact in `catalog/` and `state/` is governed by five states:
+- `PROPOSED`: Drafted during Phase 1 (Inception) by PM, BA, Designer, or Architect.
+- `APPROVED`: Verified by `validate_aidlc_gate.py` with 100% traceability and Lead Reviewer `STATUS: OK`.
+- `IMPLEMENTED`: Verified by `kb-drift-auditor` / worker skills as 100% present in production code.
+- `DRIFTED`: Production code diverged from an `APPROVED` or `IMPLEMENTED` contract; unified diff written to `state/diffs/<repo_name>.patch`.
+- `DEPRECATED`: Superseded by a newer specification or retired service.
+
+### Mandatory YAML Frontmatter Schema for Markdown Artifacts
+```yaml
+---
+id: BRD-AUTH-001
+type: BRD # PRD | BRD | ANALYTICS | WIREFRAME | DESIGN_TOKENS | FRONTEND_SPEC | DB_SCHEMA | OPENAPI | SAD | ADR | SERVICE_SPEC
+status: PROPOSED # PROPOSED | APPROVED | IMPLEMENTED | DRIFTED | DEPRECATED
+owner_role: business-analyst
+upstream_refs:
+  - PRD-AUTH-001
+downstream_services:
+  - identity-service
+last_verified: 2026-10-25
+---
+```
+
+---
+
+## 6. Agent-First Markdown & Mandatory TOC Standard
+To enable O(1) token-efficient reading by subagents (`read_file` with `StartLine`/`EndLine`), **every** Markdown document in `catalog/` MUST contain an explicit `## Table of Contents` immediately after its YAML frontmatter and H1 title. `build_master_graph.py` automatically validates and repairs missing TOC blocks.
+
+---
+
+## 7. Self-Verification & Quality Checklist
+Copy and tick this checklist before completing any `kb-orchestrator` run:
+
+```markdown
+- [ ] Pre-flight Python 3 check passed (`python --version`).
+- [ ] `scan_workspace.py` executed; `state/stack-profiles.json`, `state/work-queue.json`, and `state/feature-lifecycle-ledger.json` updated.
+- [ ] No `PROPOSED` or `APPROVED` contracts in `protected_contracts` were overwritten by unimplemented code scans.
+- [ ] `validate_aidlc_gate.py` executed; `state/aidlc-gate-status.json` verified.
+- [ ] `build_master_graph.py` & `bundle_viewer_data.py` executed with 0 errors.
+- [ ] Every Markdown file in `catalog/` contains valid YAML frontmatter and a `## Table of Contents` section.
+- [ ] `graph/system-graph.json`, `graph/viewer-bundle.js`, `viewer.html`, and `llms.txt` are generated and synchronized.
+```
