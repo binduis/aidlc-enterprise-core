@@ -5,10 +5,10 @@ status: IMPLEMENTED
 owner_agent: principal-architect
 upstream_refs: []
 downstream_services: []
-last_verified: 2026-10-25
+last_verified: 2026-11-08
 ---
 
-# Platform Knowledge Base & V10 Autonomous AIDLC Control Plane (`README.md`)
+# Platform Knowledge Base & V10.1 Autonomous AIDLC Control Plane (`README.md`)
 
 ## Table of Contents
 - [1. Repository Purpose & Multi-Repo Parent Folder Model](#1-repository-purpose--multi-repo-parent-folder-model) — How this repository acts as the centralized Knowledge Base alongside sibling code repositories
@@ -17,11 +17,12 @@ last_verified: 2026-10-25
 - [4. Full Annotated Directory Hierarchy](#4-full-annotated-directory-hierarchy) — Complete directory tree of `.agents/`, `state/`, `catalog/`, `graph/`, and root playbooks
 - [5. Document Lifecycle & Non-Destructive Contract Protection](#5-document-lifecycle--non-destructive-contract-protection) — `PROPOSED -> APPROVED -> IMPLEMENTED -> DRIFTED` governance
 - [6. Declarative Agent Personas & Paired Reviewers (21 Personas, 49 Skills)](#6-declarative-agent-personas--paired-reviewers-21-personas-49-skills) — Full agent roster and paired adversarial reviewers
+- [7. Framework Release History & Versioning](#7-framework-release-history--versioning) — Version progression and release notes
 
 ---
 
 ## 1. Repository Purpose & Multi-Repo Parent Folder Model
-This repository is the **Authoritative Platform Knowledge Base & V10 AIDLC Control Plane**. No application source code lives inside this repository. Instead, **you place this repository inside a parent workspace folder alongside all of your application, microservice, frontend, workflow, and infrastructure repositories**:
+This repository is the **Authoritative Platform Knowledge Base & V10.1 AIDLC Control Plane**. No application source code lives inside this repository. Instead, **you place this repository inside a parent workspace folder alongside all of your application, microservice, frontend, workflow, and infrastructure repositories**:
 
 ```text
 <Parent-Workspace-Folder>/                  <-- Contains all your project repositories
@@ -30,7 +31,7 @@ This repository is the **Authoritative Platform Knowledge Base & V10 AIDLC Contr
 │   ├── state/                              <-- Incremental Git-Diff Ledgers, Work Queue & Drift Patches
 │   ├── catalog/                            <-- Generated & Forward-Authored Docs, OpenAPI, DB Schemas & 4-Tier UI
 │   ├── graph/                              <-- Stitched Cross-Layer System Graph & Offline Bundle
-│   ├── AIDLC_BLUEPRINT.md                  <-- V10 Multi-Agent Software Factory Blueprint
+│   ├── AIDLC_BLUEPRINT.md                  <-- V10.1 Multi-Agent Software Factory Blueprint
 │   ├── KB_PLAYBOOK.md                      <-- 9-Step Prompt Playbook to Generate & Sync the Knowledge Base
 │   ├── viewer.html                         <-- Self-Contained 5-Tab Offline Interactive Portal
 │   └── llms.txt                            <-- Root AI Context Index
@@ -137,8 +138,8 @@ Open [`KB_PLAYBOOK.md`](file:///c:/Projects/AG/AG_Skills_Rules/KB_PLAYBOOK.md) a
 ## 4. Full Annotated Directory Hierarchy
 ```text
 platform-knowledge-base/
-├── .agents/                                        # Reusable Antigravity V10 Agent & Skill Control Plane
-│   ├── aas-stack.json                              # Master V10 Registry (21 Personas, 49 Skills)
+├── .agents/                                        # Reusable Antigravity V10.1 Agent & Skill Control Plane
+│   ├── aas-stack.json                              # Master V10.1 Registry (21 Personas, 49 Skills)
 │   ├── agents/                                     # 21 Declarative Agent-Level Personas + Paired Reviewers
 │   ├── skills/                                     # 49 Centralized Skills (Isolated per Agent)
 │   │   ├── kb-orchestrator/scripts/                # scan_workspace.py, validate_aidlc_gate.py, build_master_graph.py, bundle_viewer_data.py
@@ -175,7 +176,7 @@ platform-knowledge-base/
 │   ├── system-graph.json
 │   ├── viewer-bundle.js
 │   └── fragments/{requirements-trace.json,inception-lineage.json}
-├── AIDLC_BLUEPRINT.md                              # V10 Multi-Agent Software Factory Blueprint (with TOC)
+├── AIDLC_BLUEPRINT.md                              # V10.1 Multi-Agent Software Factory Blueprint (with TOC)
 ├── KB_PLAYBOOK.md                                  # 9-Step Dual-Process Knowledge Base Prompt Playbook (with TOC)
 ├── plan.md                                         # Dual-Process Checklist & Execution Plan
 ├── llms.txt                                        # AI-Optimized Context Index
@@ -195,7 +196,7 @@ status: PROPOSED # PROPOSED | APPROVED | IMPLEMENTED | DRIFTED | DEPRECATED
 owner_agent: principal-architect
 upstream_refs: []
 downstream_services: []
-last_verified: 2026-10-25
+last_verified: 2026-11-08
 ---
 ```
 - **Non-Destructive Protection**: `PROPOSED` and `APPROVED` specifications in `catalog/` are listed under `protected_contracts` in `state/work-queue.json` and are **never** overwritten by unimplemented code scans.
@@ -209,10 +210,18 @@ last_verified: 2026-10-25
 | `product-manager` | `lead-product-reviewer` | `catalog/inception/prd/**` |
 | `business-analyst` | `lead-ba-reviewer` | `catalog/inception/brd/**`, `catalog/inception/analytics/**` |
 | `principal-architect` | `lead-architect-reviewer` | Stage 1 Unit Segregation & Stage 2 9-Pattern Matrix, OpenAPI, DB, SAD |
-| `product-designer` | `lead-design-reviewer` | `catalog/frontend/**`, Stitch MCP, 2-Screen User Checkpoint |
+| `product-designer` | `lead-design-reviewer` | `catalog/frontend/**`, Stitch MCP, 2-Screen User Checkpoint, Two-Pillar UI/UX & Enterprise Security Invariants, 7-Probe Adversarial Reviews |
 | `agile-planner` | `lead-agile-reviewer` | `state/agile-backlog.json`, Jira MCP |
 | `backend-developer` | `lead-backend-reviewer` | Go/Backend services, TDD suites, `catalog/services/**`, `catalog/database/**` |
 | `frontend-developer` | `lead-frontend-reviewer` | Flutter/Angular 4-Tier UI, `catalog/frontend/**` |
 | `qa-sdet` | `lead-qa-reviewer` | Playwright E2E suites, Bug reproduction tests |
 | `devops-engineer` | `lead-devops-reviewer` | IaC, Dockerfiles, CI/CD, `catalog/infrastructure/**` |
 | `kb-drift-auditor` | `lead-kb-drift-reviewer` | Phase 3 Continuous Drift Reconciliation (`state/**`, `catalog/**`, `graph/**`) |
+
+---
+
+## 7. Framework Release History & Versioning
+| Version | Release Date | Description / Key Capabilities |
+| :--- | :--- | :--- |
+| **v10.1.0** | 2026-11-08 | **Enterprise UI/UX Invariants & Adversarial Design Auditing Upgrade**:<br>• Introduced **Two Mandatory Pillars** for UI reviews: **Pillar A** (7 Core UI/UX Foundations: goal clarity, information architecture, interaction heuristics, visual hierarchy, accessibility, performance, feedback) & **Pillar B** (Mandatory Adversarial Security & Enterprise Invariants: Zero Pre-Auth Leakage, Federated SSO standards with zero vendor shouting, Zero Feature Hallucination, Cross-Device Visual Parity / Anti-Dullness).<br>• Expanded `lead-design-reviewer` with **7 adversarial negative probes** and a standardized evaluation rubric and report format.<br>• Integrated `skills/mobile-design` and pre-delivery verification checklists into `product-designer` and `.agents/rules/autonomous-sdlc.md`.<br>• Updated stack registry (`.agents/aas-stack.json`) to v10.1.0 with enriched agent descriptions and role definitions. |
+| **v10.0.0** | 2026-10-25 | Initial release of the Closed-Loop Autonomous AIDLC & Dual-Process Knowledge Base architecture: 21 Declarative Agent Personas (1 Master Coordinator + 10 Builders + 10 Paired Read-Only Adversarial Reviewers), 49 isolated skills, 3-Phase Software Factory orchestration (`/sdlc-orchestration`), and 9-Step prompt playbook (`KB_PLAYBOOK.md`). |

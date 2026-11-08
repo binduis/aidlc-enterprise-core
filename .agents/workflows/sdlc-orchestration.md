@@ -56,7 +56,12 @@ Before dispatching subagents, `sdlc-coordinator` evaluates the scope of the requ
 1. Dispatch `product-designer` to:
    - Author foundational reusable components (Tier 4 Shared Atomic Components) and design tokens first (`catalog/frontend/design-tokens/<app>-tokens.md`, `/docs/design/DESIGN.md`).
    - Author 4-Tier Frontend route/component specs (`Route -> Page -> Feature Component -> Shared Atomic Component`) in `catalog/frontend/<app>.md` and wireframes in `catalog/frontend/wireframes/<feature>-wireframes.md`.
-   - Submit each screen sequentially to `lead-design-reviewer`.
+   - **Enforce Non-Negotiable Enterprise UI Invariants**:
+     - *Zero Pre-Auth Information Leakage*: Unauthenticated screens must NEVER expose staff names, avatars, shift rosters, tenant company names, or workstation hardware/latency telemetry.
+     - *Enterprise Auth Standards & Zero Vendor Shouting*: Use modern federated SSO (Google, Microsoft, Okta) and corporate email; NEVER place consumer PIN pads on enterprise auth; NEVER disclose backend vendor names ("Firebase", "Cognito") on user-facing copy; always provide an active sign-up or invite path.
+     - *Zero Feature Hallucination*: Every UI element, launcher, and tool must trace to an upstream PRD/BRD user story; never invent unbacked diagnostic tools or emergency modes.
+     - *Cross-Device Visual Parity*: Tablet and mobile layouts must maintain the same visual depth, high contrast, brand assets, and aesthetic appeal as desktop layouts rather than being reduced to dull, washed-out wireframes.
+   - Submit each screen sequentially to `lead-design-reviewer` (which executes all 7 adversarial negative probes).
    - **Mandatory User Checkpoint**: Pause after completing the **first 2 main screens** (1 per phase if multi-phase) to obtain explicit user approval before designing remaining screens.
    - Export Google Stitch MCP design links and bundle all `STATUS: OK` proofs.
 

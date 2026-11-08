@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "version": "10.0.0",
+  "version": "10.1.0",
   "name": "Antigravity Autonomous SDLC Stack Manifest Registry",
-  "description": "Centralized registry of 21 personas (1 Coordinator + 10 Builders + 10 Paired Lead Reviewers) and 49 skills conforming to Antigravity V10 Dual-Process AIDLC & Knowledge Base Architecture.",
+  "description": "Centralized registry of 21 personas (1 Coordinator + 10 Builders + 10 Paired Lead Reviewers) and 49 skills conforming to Antigravity V10.1 Dual-Process AIDLC & Knowledge Base Architecture.",
   "orchestration": {
     "coordinator": "sdlc-coordinator",
     "workflow": ".agents/workflows/sdlc-orchestration.md",
@@ -397,7 +397,7 @@
     {
       "name": "lead-design-reviewer",
       "manifest": ".agents/agents/lead-design-reviewer.md",
-      "description": "Lead Design Systems Reviewer auditing reusable components, screen-by-screen compliance, Stitch MCP tokens, and user sign-offs.",
+      "description": "Lead Design Systems Reviewer auditing reusable components, 4-Tier UI specs, Stitch MCP tokens, enterprise invariants, and 7-probe adversarial reviews.",
       "role": "Lead Design Systems Reviewer",
       "target_models": [
         "claude-3-7-sonnet",
@@ -632,8 +632,8 @@
     {
       "name": "product-designer",
       "manifest": ".agents/agents/product-designer.md",
-      "description": "Generates reusable UI component systems, screen-by-screen flows, user approval checkpoints, and Stitch MCP mockups.",
-      "role": "Lead Product Designer",
+      "description": "Generates reusable UI component systems, screen-by-screen flows, user approval checkpoints, Stitch MCP mockups, and enforces enterprise UI/UX and security invariants.",
+      "role": "Lead UI/UX Product Designer",
       "target_models": [
         "claude-3-7-sonnet",
         "claude-3-5-sonnet",

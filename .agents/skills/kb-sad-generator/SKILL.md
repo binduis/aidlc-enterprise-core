@@ -39,9 +39,9 @@ Initialize or load `state/sad-questionnaire.json` before drafting `catalog/SOFTW
 
 ```json
 {
-  "version": "10.0.0",
+  "version": "10.1.0",
   "overall_status": "IN_PROGRESS",
-  "last_updated": "2026-10-25T00:00:00Z",
+  "last_updated": "2026-11-08T00:00:00Z",
   "questions": [
     {
       "id": "SAD-Q1",

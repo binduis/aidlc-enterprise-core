@@ -166,6 +166,22 @@ If **any of the following are not explicitly stated**, you MUST ask before proce
 | Hardcoded secrets      | Reverse engineered | Env + secure storage   |
 | No SSL pinning         | MITM risk          | Cert pinning           |
 | Log sensitive data     | PII leakage        | Never log secrets      |
+| Pre-auth PII/telemetry | Reconnaissance     | Zero pre-auth leakage  |
+| PIN pads on enterprise | Insecure / Kiosk   | Federated SSO / Email  |
+| Raw vendor shouting    | Implementation leak| Platform identity copy |
+
+---
+
+### 🚫 Responsive & Tablet Anti-Patterns (The "Dull Tablet" Ban)
+
+| ❌ Never                                      | Why                                 | ✅ Always                                    |
+| -------------------------------------------- | ----------------------------------- | ------------------------------------------- |
+| Dull, washed-out white card on tablet        | Degrades brand & visual appeal      | Maintain high-contrast luxury depth & craft |
+| Inconsistent logos/monograms across devices  | Fragmented brand recognition        | 100% identical brand marks & vector icons   |
+| Discarding desktop hero panels on tablet     | Destroys visual storytelling        | Adapt 40/60 dual-panel to landscape tablet  |
+| Small touch targets (<48–56dp)               | High error rate on POS/tablets      | Touch-first 50–56dp touch targets           |
+| Dead-end auth copy ("Contact administrator") | Blocks self-serve onboarding        | Clear active sign-up / register link        |
+| Inventing unbacked diagnostic / debug tools  | Scope bloat & unverified features   | Zero hallucination (trace to PRD/BRD)       |
 
 ---
 

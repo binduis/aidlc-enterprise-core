@@ -5,10 +5,10 @@ status: IMPLEMENTED
 owner_agent: sdlc-coordinator
 upstream_refs: []
 downstream_services: []
-last_verified: 2026-10-25
+last_verified: 2026-11-08
 ---
 
-# Blueprint for an Agent-Driven Software Factory: Governing Multi-Agent Development Lifecycles (V10)
+# Blueprint for an Agent-Driven Software Factory: Governing Multi-Agent Development Lifecycles (V10.1)
 
 ## Table of Contents
 - [1. End-to-End Bidirectional AIDLC Topology](#1-end-to-end-bidirectional-aidlc-topology) — Closed-loop Phase 1 Forward Specification, Phase 2 Parallel Execution, and Phase 3 Drift Reconciliation
@@ -248,7 +248,7 @@ upstream_refs:
 downstream_services:
   - auth-service
 target_repo: auth-service
-last_verified: 2026-10-25
+last_verified: 2026-11-08
 last_verified_commit: null
 ---
 ```
@@ -362,6 +362,7 @@ tools:
   - stitch_mcp
 skills:
   - skills/ui-ux-pro-max
+  - skills/mobile-design
   - skills/kb-frontend-worker
 permissions:
   allowed_paths:
@@ -369,8 +370,9 @@ permissions:
     - catalog/frontend/**
 ---
 
-You are the Lead Product Designer.
+You are the Lead UI/UX Product Designer.
 Use Google Stitch MCP to translate PRDs and BRDs into design tokens in `catalog/frontend/DESIGN.md`, route maps in `<frontend_repo>-PAGES_AND_ROUTING.md`, and component specs in `<frontend_repo>-REUSABLE_COMPONENTS.md`.
+Enforce non-negotiable enterprise UI invariants (Strict Zero Pre-Auth Leakage, enterprise federated SSO/email standards with zero vendor shouting, zero feature hallucination, and cross-device visual parity so tablet/mobile layouts never become dull or stripped-down).
 Enforce the 2-Screen User Checkpoint and obtain `STATUS: OK` from `lead-design-reviewer`.
 ````
 

@@ -25,6 +25,11 @@ Govern multi-agent autonomous development workflows and Dual-Process Knowledge B
 5. **Two-Stage Architecture, 4-Tier Frontend & 2-Screen UI Checkpoint**:
    - **Architect Stage 1**: Segregate requirements into cohesive units and release phases with 100% user story traceability and zero premature technical design.
    - **Product Designer**: Author reusable Tier 4 atomic components and design tokens first, map the 4-Tier Frontend Hierarchy (`Route -> Page -> Feature Component -> Shared Atomic Component`), enforce screen-by-screen review by `lead-design-reviewer`, and pause for **explicit user approval after the first 2 main screens**.
+   - **Enterprise UI & Pre-Auth Security Invariants**:
+     - *Zero Pre-Auth Information Leakage*: Unauthenticated screens must NEVER expose staff names/avatars/shifts, tenant company names, or workstation/hardware telemetry.
+     - *Enterprise Auth Standards*: Use modern federated SSO (Google, Microsoft, Okta) and corporate email; NEVER place consumer PIN pads on enterprise auth; NEVER disclose backend vendor names ("Firebase", "Cognito") on user-facing copy; always provide an active sign-up or invite path.
+     - *Zero Feature Hallucination*: Every UI element, launcher, and tool must trace to an upstream PRD/BRD user story; never invent unbacked diagnostic tools or emergency modes.
+     - *Cross-Device Visual Parity*: Tablet and mobile layouts must maintain the same visual depth, high contrast, brand assets, and aesthetic appeal as desktop layouts rather than being reduced to dull, washed-out wireframes.
    - **Architect Stage 2**: Validate UI component fulfillment, evaluate topology against the 9-Pattern Matrix, author OpenAPI 3.x and SQL contracts, and synthesize the 15-section Corporate SAD (`catalog/architecture/SAD.md` + resumable 4-question interview in `state/sad-questionnaire.json`).
 
 6. **Deterministic TDD, Bug Regression Capture & Git Hygiene**:

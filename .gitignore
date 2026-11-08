@@ -1,4 +1,5 @@
 # Local backup directory & transient plans (excluded from git)
+Skills_BK/
 plan.md
 __pycache__/
 *.pyc

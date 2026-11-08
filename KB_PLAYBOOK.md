@@ -5,7 +5,7 @@ status: IMPLEMENTED
 owner_agent: kb-drift-auditor
 upstream_refs: []
 downstream_services: []
-last_verified: 2026-10-25
+last_verified: 2026-11-08
 ---
 
 # Universal Antigravity Prompt Playbook: Dual-Process Knowledge Base (Forward Specs + Reverse-Engineered Architecture, OpenAPI, Database Contracts & 4-Tier Frontend Catalog)

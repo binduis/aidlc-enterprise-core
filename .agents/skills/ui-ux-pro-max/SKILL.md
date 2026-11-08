@@ -343,9 +343,47 @@ These are frequently overlooked issues that make UI look unprofessional:
 
 ---
 
+## Enterprise Authentication, Pre-Auth Zero-Leakage & SaaS UI Invariants
+
+These mandatory invariants prevent critical security vulnerabilities, privacy leaks, vendor exposure, and visual degradation in enterprise applications:
+
+### 1. Strict Zero Pre-Authentication Information Leakage
+- **Never expose personnel or shift data**: Unauthenticated screens (Login, Reset Password, Workstation Lock) must NEVER show staff names, avatars, active shift rosters, or on-duty employee cards.
+- **Never expose tenant or customer data**: Multi-tenant SaaS login screens must NEVER display a specific client company name, tenant brand, or branch studio identifier prior to authentication (unless running on an explicit tenant-scoped vanity subdomain).
+- **Never expose workstation or hardware telemetry**: Strip away terminal IDs, local Edge AI inference latency badges, printer readiness indicators (Zebra, Ingenico), and network sync pills from unauthenticated surfaces.
+- **SaaS Platform Framing**: Pre-auth surfaces must showcase the overarching SaaS platform product brand, its core value propositions, and enterprise security certifications (SOC 2, 256-bit encryption).
+
+### 2. Enterprise Authentication Standards & Vendor Abstraction
+- **Modern Federated SSO & Corporate Email**: Support standard enterprise identity providers (Google Workspace, Microsoft Entra ID / 365, Apple, Okta) alongside corporate work email and password.
+- **No Consumer PIN Pads**: NEVER place 6-digit numeric keypad/PIN boxes on enterprise authentication screens.
+- **No Unsafe Hardware Unlock**: NEVER introduce physical NFC, RFID badge tap, or biometric unlock without explicit cryptographic challenge-response and replay attack safeguards detailed in approved BRDs.
+- **Zero Vendor Shouting**: NEVER display backend infrastructure vendor or SDK names in UI copy (e.g., do NOT write "Firebase Authentication", "signInWithCustomToken", "AWS Cognito", or "Supabase"). Use clean, professional labels: *"Sign in with Google"*, *"Sign in with Microsoft"*, *"Work Email Address"*.
+- **Clear Onboarding & Registration**: Always provide an active sign-up path (*"Don't have an account? Sign up"*) or organization invite route rather than dead-ends like *"Contact your platform administrator"*.
+
+### 3. Upstream Traceability & Zero Hallucination
+- Every screen, section, card, quick-action launcher, button, and status pill MUST trace directly to an upstream PRD / BRD user story or accepted NFR.
+- NEVER invent unrequested diagnostic tools (e.g., "Emergency tablet diagnosis"), offline disaster modes, or speculative features without an explicit user story.
+
+### 4. Cross-Device Visual Parity & Brand Consistency (Anti-Dullness Law)
+- Responsive viewports (Desktop, Tablet, Mobile) must maintain 100% brand consistency: identical brand logo marks, monogram badges, icons, typography hierarchy, and color depth.
+- Tablet and mobile layouts must NEVER be degraded into dull, washed-out wireframes or plain white cards when desktop has a rich, high-contrast, branded layout.
+- Adapt desktop's visual elegance (e.g., dark obsidian showcase hero + elevated auth card) to tablet touch ergonomics (50–56dp touch targets, responsive multi-column or elevated surfaces).
+
+---
+
 ## Pre-Delivery Checklist
 
 Before delivering UI code, verify these items:
+
+### Pre-Auth Security & Enterprise UX
+- [ ] Zero pre-auth leakage: No staff names, avatars, shift rosters, tenant names, or hardware telemetry visible
+- [ ] No consumer PIN pads on enterprise login screens
+- [ ] No insecure hardware tap (NFC/RFID) without cryptographic replay protection in BRD
+- [ ] No backend vendor names displayed in user-facing copy (no Firebase, Cognito, Supabase)
+- [ ] Active sign-up link provided (*"Don't have an account? Sign up"*)
+- [ ] Zero hallucinated features: all screens and tools trace to approved PRD/BRD user stories
+- [ ] Tablet/mobile layouts match desktop visual impact, depth, and branding (no dull white wireframes)
+- [ ] Brand marks, monogram emblems, and icons are 100% consistent across all viewports
 
 ### Visual Quality
 - [ ] No emojis used as icons (use SVG instead)
