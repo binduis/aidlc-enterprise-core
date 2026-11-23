@@ -1,5 +1,6 @@
 ---
-target_models: [claude-3-7-sonnet, claude-3-5-sonnet, claude-3-5-haiku, gemini-3.8-flash, gemini-3.5-flash]
+target_models: [gemini-4-argon, claude-sonnet-5-5, gemini-4-neon, gpt-oss-120b]
+model_tier: balanced
 name: kb-drift-auditor
 degrees_of_freedom: low
 description: Phase 3 Continuous Drift & Reverse-Engineering Agent. Scans codebases incrementally via scan_workspace.py, reconciles APPROVED contracts against production implementations non-destructively, logs drift patches, and rebuilds the Master Knowledge Base Graph and 5-Tab Offline Viewer.
@@ -20,6 +21,7 @@ skills:
   - skills/documentation-standards
 permissions:
   allowed_paths:
+    - docs/**
     - state/**
     - catalog/**
     - graph/**

@@ -5,13 +5,14 @@ status: IMPLEMENTED
 owner_agent: sdlc-coordinator
 upstream_refs: []
 downstream_services: []
-last_verified: 2026-11-08
+last_verified: 2026-11-23
 ---
 
-# Blueprint for an Agent-Driven Software Factory: Governing Multi-Agent Development Lifecycles (V10.1)
+# Blueprint for an Agent-Driven Software Factory: Governing Multi-Agent Development Lifecycles (V10.2)
 
 ## Table of Contents
-- [1. End-to-End Bidirectional AIDLC Topology](#1-end-to-end-bidirectional-aidlc-topology) — Closed-loop Phase 1 Forward Specification, Phase 2 Parallel Execution, and Phase 3 Drift Reconciliation
+- [1. End-to-End Bidirectional AIDLC Topology](#1-end-to-end-bidirectional-aidlc-topology) — Closed-loop Phase 1 Forward Specification, CR Delivery, Phase 2 Parallel Execution, and Phase 3 Drift Reconciliation
+  - [1.1 Scope, Tool Portability & Pluggable Adapter Architecture](#11-scope-tool-portability--pluggable-adapter-architecture)
 - [2. Unified Repository Architecture (`platform-knowledge-base`)](#2-unified-repository-architecture-platform-knowledge-base) — Authoritative control plane directory layout (`.agents/`, `state/`, `catalog/`, `graph/`)
 - [3. Lifecycle State Machine & Document Governance](#3-lifecycle-state-machine--document-governance) — YAML frontmatter schema and `PROPOSED -> APPROVED -> IMPLEMENTED -> DRIFTED` state transitions
   - [3.1 State Transitions](#31-state-transitions)
@@ -25,7 +26,7 @@ last_verified: 2026-11-08
     - [Agile Planner (`agile-planner.md`)](#agile-planner-agile-plannermd)
   - [4.3 Execution & Engineering Agents (Cross-Workspace Execution)](#43-execution--engineering-agents-cross-workspace-execution)
   - [4.4 Continuous Reconciliation Agent (`kb-drift-auditor.md`)](#44-continuous-reconciliation-agent-kb-drift-auditormd)
-- [5. Orchestration Scripts & Gate Governance](#5-orchestration-scripts--gate-governance) — How `validate_aidlc_gate.py`, `scan_workspace.py`, `build_master_graph.py`, and `bundle_viewer_data.py` govern the factory
+- [5. Orchestration Scripts & Gate Governance](#5-orchestration-scripts--gate-governance) — How `validate_aidlc_gate.py`, `scan_workspace.py`, `build_master_graph.py`, `bundle_viewer_data.py`, and `sync_models.py` govern the factory
 
 ---
 
@@ -107,6 +108,20 @@ The V10 lifecycle operates as a continuous feedback loop between the **Central K
 
 ---
 
+### 1.1 Scope, Tool Portability & Pluggable Adapter Architecture
+
+- **Reference Stack & Limitations**: The default configuration targets **Google Antigravity**, **Google Stitch MCP**, and **Jira**, while keeping every domain persona and catalog standard tool-agnostic so teams can adopt the same `.agents/` control plane in other AI coding tools, design platforms, or issue trackers.
+- **Separated Tool-Adapter Skills (`category: "tool-adapter"`)**:
+  - **UI Design Adapter (`tool-stitch-mcp`)**: Encapsulates Stitch MCP operations, Progressive Disclosure / Screen Decomposition rules, and Post-Stitch Field Fidelity verification. Easily swapped for Figma or Markdown wireframes.
+  - **Task Tracker Adapters (`jira-automation` & `tool-repo-task-tracker`)**: Implement one bidirectional interface (generate tasks outbound + pull/transition tasks inbound, supporting both `scrum` and `kanban`). `tool-repo-task-tracker` (`state/agile-backlog.json` + `state/TASKS.md`) acts both as a first-class tracker for single users / Git-native teams and as an automatic offline fallback when Jira MCP is unavailable.
+- **Supported Repository Topologies (`workspace.repo_topology`)**:
+  - **`single_repo`** *(Embedded KB inside an Application or Monorepo)*: Installed non-destructively via `install_into_repo.py --mode single-repo` — keeps app root clean with only `.agents/` and `docs/` (`docs/catalog/`, `docs/state/`, `docs/graph/`, `docs/framework/`, `docs/viewer.html`, `docs/llms.txt`) without touching existing `README.md`, `.gitignore`, or source folders. All scripts auto-detect `kb_root = "docs"`, scan only the current repo (ignoring `docs/` KB folders), and never scan `../` siblings. App `README.md` follows the Two-Part Standard (Part 1: Developer/QA Setup & Testing; Part 2: KB & Development Workflow).
+  - **`multi_repo`** *(Dedicated Platform KB Control Plane)*: Dedicated KB repo sitting alongside sibling microservice, frontend, shared library, and infrastructure repos in `../`.
+- **Project Setup & Persona Prioritization (`/project-setup`)**: Persists `operating_mode` (default: `solo_full_project`), `user_persona`, `repo_topology`, `app_source_roots`, `team_composition`, `BRD`/`FRS` preference (BRD = FRS; emit FRS for external client sign-off), stored `design_criteria`, shared FE/BE library repos, legacy constraints, and baseline TPS floors inside `state/project-config.json`.
+- **Change Request (CR) Flow (`/cr-orchestration`)**: Co-locates all 7 CR documents inside `catalog/change-requests/<CR-ID>-<slug>/`: `01-PRD.md` *(mandatory)*, `02-BRD.md` *(or `02-FRS.md`)*, `03-SDD.md` *(+ chat-only Adversarial Solution Review)*, `04-HLE.md` *(non-technical, 1:1 BRD/FRS aligned)*, `05-WBS.md` *(BE microservice-level with AI context packs, FE UI-level, Dev Lead)*, `06-Executive-Solution-Deck.md`, and `07-Solution-Proposal.md`.
+
+---
+
 ## 2. Unified Repository Architecture (`platform-knowledge-base`)
 
 No application source code lives inside the knowledge base repository. Instead, it acts as the authoritative control plane, housing all agent definitions, centralized skills, forward specifications, reverse-scan ledgers, and interactive traceability graphs.
@@ -151,25 +166,35 @@ platform-knowledge-base/
 │   │   ├── flutter-expert/
 │   │   ├── browser-automation/
 │   │   ├── docker-expert/
-│   │   ├── kb-orchestrator/                        # Graph & Gate Validation Scripts
+│   │   ├── kb-orchestrator/                        # Graph, Gate & Model Sync Scripts
 │   │   │   ├── SKILL.md
 │   │   │   └── scripts/
 │   │   │       ├── scan_workspace.py
 │   │   │       ├── validate_aidlc_gate.py
 │   │   │       ├── build_master_graph.py
-│   │   │       └── bundle_viewer_data.py
+│   │   │       ├── bundle_viewer_data.py
+│   │   │       └── sync_models.py
+│   │   ├── cr-solution-delivery/                   # 7-Document CR Suite & Adversarial Review
+│   │   ├── tool-stitch-mcp/                        # Tool Adapter: Google Stitch MCP
+│   │   ├── tool-repo-task-tracker/                 # Tool Adapter: In-Repo Task List (Primary & Fallback)
+│   │   ├── jira-automation/                        # Tool Adapter: Jira Scrum/Kanban
 │   │   ├── kb-service-worker/
 │   │   ├── kb-frontend-worker/
 │   │   ├── kb-openapi-worker/
 │   │   ├── kb-infra-worker/
 │   │   └── kb-sad-generator/
 │   ├── workflows/
+│   │   ├── project-setup.md
 │   │   ├── sdlc-orchestration.md
+│   │   ├── cr-orchestration.md
 │   │   └── kb-dual-process-playbook.md
 │   └── rules/
 │       ├── autonomous-sdlc.md
 │       └── qa-agent.md
-├── state/                                          # Execution Ledgers & Drift Tracking (Populated on Scan)
+├── state/                                          # Project Config, Task Boards, Ledgers & Drift Tracking
+│   ├── project-config.template.json                # Schema/template for state/project-config.json (/project-setup)
+│   ├── agile-backlog.json                          # Structured Task Backlog (Jira / tool-repo-task-tracker)
+│   ├── TASKS.md                                    # Human-Readable Kanban/Scrum Task Board
 │   ├── stack-profiles.json
 │   ├── scan-ledger.json
 │   ├── work-queue.json
@@ -180,7 +205,7 @@ platform-knowledge-base/
 │   ├── infra-survey-questionnaire.json             # Resumable 4-question Cloud CMP & Site Survey state
 │   └── diffs/
 │       └── <repo_name>.patch                       # Spec-vs-Implementation drift reports
-├── catalog/                                        # Single Source of Truth (Specs + Reality)
+├── catalog/                                        # Single Source of Truth (Specs + CRs + Reality)
 │   ├── SYSTEM_MAP.md
 │   ├── FULL_PLATFORM_ARCHITECTURE.md
 │   ├── SOFTWARE_ARCHITECTURE_DOCUMENT.md
@@ -192,6 +217,8 @@ platform-knowledge-base/
 │   │   │   └── <feature_slug>.brd.md
 │   │   └── analytics/
 │   │       └── <feature_slug>.events.md
+│   ├── change-requests/                            # Self-Contained Change Request Suites
+│   │   └── <CR-ID>-<slug>/                         # 01-PRD, 02-BRD/FRS, 03-SDD, 04-HLE, 05-WBS, 06-Executive-Solution-Deck, 07-Solution-Proposal
 │   ├── domains/                                    # DDD Bounded Contexts
 │   │   └── <domain_name>.md
 │   ├── database/                                   # Target & Actual Data Models
@@ -483,12 +510,16 @@ Always run `build_master_graph.py` and `bundle_viewer_data.py` after completing 
 The Python tooling inside `.agents/skills/kb-orchestrator/scripts/` powers automated governance across the repository using only the Python 3 standard library:
 
 1. **`validate_aidlc_gate.py`**:
-   - Parses YAML frontmatter across `catalog/inception/`, `catalog/openapi/`, `catalog/database/`, and `catalog/frontend/`.
-   - Verifies that every `PROPOSED` feature has a complete lineage chain (`PRD -> BRD -> UI Route/Design -> DB Schema -> OpenAPI Contract`).
-   - Promotes validated specifications to `status: APPROVED` and updates `state/aidlc-gate-status.json`.
+   - Parses YAML frontmatter across `catalog/inception/`, `catalog/change-requests/`, `catalog/domains/`, `catalog/openapi/`, `catalog/database/`, `catalog/services/`, and `catalog/frontend/`.
+   - Verifies that every `PROPOSED` feature or CR has a valid lineage chain (`PRD -> BRD/FRS -> UI/SDD -> DB Schema -> OpenAPI Contract`).
+   - Promotes all validated `PROPOSED` specifications under `catalog/` to `status: APPROVED` and updates `state/aidlc-gate-status.json`.
 2. **`scan_workspace.py`**:
    - Compares each sibling repository's `git rev-parse HEAD` against `state/scan-ledger.json` and classifies repositories into `FULL_SCAN`, `DELTA_SCAN`, `CONTRACT_AUDIT_ONLY`, or `SKIP`.
    - Respects frontmatter lock states (`protected_contracts`) so forward-authored `PROPOSED` and `APPROVED` specs are protected from premature reverse-scan overwrites.
 3. **`build_master_graph.py` & `bundle_viewer_data.py`**:
    - Merges `graph/fragments/inception-lineage.json` and `requirements-trace.json` with service, frontend, OpenAPI, and infrastructure fragments into `graph/system-graph.json`.
-   - Compiles `graph/viewer-bundle.js` (`window.__KB_DATA__`) and renders full end-to-end impact analysis in `viewer.html`—allowing teams to click a Product Requirement and visually trace every affected BRD rule, UI screen, OpenAPI endpoint, database table, microservice, and cloud environment resource.
+   - Compiles `graph/viewer-bundle.js` (`window.__KB_DATA__`) and renders full end-to-end impact analysis in `viewer.html`.
+4. **`sync_models.py`**:
+   - Reads the single-source-of-truth `model_tiers` from `.agents/aas-stack.json` and keeps `target_models` synchronized across `.agents/aas-stack.json`, all 21 `.agents/agents/*.md`, and all 52 `.agents/skills/*/SKILL.md` (`--apply` / `--check`).
+5. **`install_into_repo.py`**:
+   - Non-destructively installs `.agents/`, `catalog/`, `graph/`, `state/project-config.template.json`, and `docs/framework/` into any `single-repo` app/monorepo or `multi-repo` KB without modifying existing `README.md`, `.gitignore`, or source code (`--dry-run` and `--update-agents` supported).

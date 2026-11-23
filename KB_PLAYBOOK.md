@@ -39,26 +39,41 @@ last_verified: 2026-11-08
 
 ## 1. Overview & Expected Workspace Structure
 
-This standardized playbook works across **any multi-repository system** (50+ microservices, monorepo AWS Step Function workflows, Angular & Flutter frontends, and optional infrastructure repositories or live cloud environments) using **100% native Antigravity sessions** (zero external LLM API keys).
+This standardized playbook works across **both single-repository applications/monorepos (`single_repo`) and multi-repository platforms (`multi_repo`)** (Flutter, Native Android, Angular, Go, Java, Python, PHP, AWS Step Functions, and optional IaC/live cloud environments) using **100% native AI IDE sessions** (zero external LLM API keys).
 
 It operates a **Dual-Process Single Source of Truth (SSOT) Architecture**:
-1. **Forward Specifications ("As-Planned")**: Product managers, architects, and designers author upstream PRDs, BRDs, and analytics tracking specs (`catalog/inception/`), UI design tokens (`catalog/frontend/DESIGN.md`), and target API/DB schemas (`catalog/openapi/`, `catalog/database/`) *before* code is written in external repositories.
-2. **System Introspection & Drift Auditing ("As-Built")**: Automated Antigravity workers scan sibling repositories (and optional live cloud environments) to build 4-Tier Frontend catalogs, microservice module maps, OpenAPI/DB specs, and Configuration Management / Deployment Site Survey documentation—**without overwriting `PROPOSED` or `APPROVED` contracts**, logging implementation gaps or architectural drift to `state/diffs/<repo_name>.patch`.
+1. **Forward Specifications ("As-Planned")**: Product managers, architects, and designers author upstream PRDs, BRDs/FRS, Change Requests (`catalog/change-requests/`), analytics specs (`catalog/inception/`), UI design tokens (`catalog/frontend/DESIGN.md`), and target API/DB schemas (`catalog/openapi/`, `catalog/database/`) *before* code is written.
+2. **System Introspection & Drift Auditing ("As-Built")**: Automated workers scan either the embedded application repo (`--mode single-repo`) or sibling repos in `../` (`--mode multi-repo`) to build 4-Tier Frontend catalogs, service module maps, OpenAPI/DB specs, and CMP/Site Survey docs—**without overwriting `PROPOSED` or `APPROVED` contracts**, logging drift to `state/diffs/<repo_name>.patch`.
 
-### Expected Workspace Layout
+### Expected Workspace Layouts (Both Topologies Supported)
 
-Ensure your parent workspace root looks like this when opened in Antigravity:
+**Topology A — Single-Repo / Monorepo (`workspace.repo_topology: "single_repo"`, `kb_root: "docs"`):**
+```text
+my-app-repo/                        <-- App code + Embedded KB live together (never scans ../)
+├── lib/ | android/ | src/ | test/  <-- Existing application source code & tests (100% untouched)
+├── README.md                       <-- Part 1: Developer/QA Setup & Tests | Part 2: KB & Workflow
+├── .agents/                        <-- Installed via install_into_repo.py --mode single-repo
+└── docs/                           <-- Unified KB root (auto-detected by all kb-orchestrator scripts)
+    ├── catalog/                    <-- Forward specs, CRs & reverse-engineered architecture docs
+    ├── state/                      <-- project-config.json, agile-backlog.json, TASKS.md, scan ledgers
+    ├── graph/                      <-- system-graph.json & viewer-bundle.js
+    ├── framework/                  <-- AIDLC_BLUEPRINT.md & KB_PLAYBOOK.md
+    ├── llms.txt                    <-- AI context index
+    └── viewer.html                 <-- Offline 5-tab interactive portal
+```
 
+**Topology B — Multi-Repo Platform (`workspace.repo_topology: "multi_repo"`):**
 ```text
 workspace-root/
 ├── platform-knowledge-base/       <-- Dedicated Git repo for Dual-Process specs, OpenAPI/DB contracts & docs
+├── shared-ui-kit/                 <-- Optional Frontend shared library repo
+├── shared-backend-sdk/            <-- Optional Backend shared library repo
 ├── customer-portal-ui/            <-- Frontend repo (e.g., Angular / Flutter)
-├── mobile-app-flutter/            <-- (Optional) Flutter mobile/web repo
+├── mobile-app-flutter/            <-- (Optional) Flutter / Native Android mobile repo
 ├── user-service/                  <-- Backend microservice repo (e.g., Python / Java / Go / PHP)
 ├── billing-service/               <-- Backend microservice repo
-├── data-extraction-stepfuncs/     <-- Single repo containing AWS Step Functions, Lambdas & Scheduled Tasks
-├── <INFRA_REPO_NAME>/             <-- Infrastructure / Terraform / EKS / K8s / Helm repo (existing OR bootstrapped via Step 5B)
-└── ... (35+ other sibling repositories)
+├── data-extraction-stepfuncs/     <-- AWS Step Functions, Lambdas & Scheduled Tasks
+└── <INFRA_REPO_NAME>/             <-- Infrastructure / Terraform / K8s / Helm repo
 ```
 
 ---

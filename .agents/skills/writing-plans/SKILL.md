@@ -1,5 +1,5 @@
 ---
-target_models: [claude-3-7-sonnet, claude-3-5-sonnet, claude-3-5-haiku, gemini-3.8-flash, gemini-3.5-flash]
+target_models: [gemini-4-argon, claude-sonnet-5-5, gemini-4-neon, gpt-oss-120b]
 name: writing-plans
 degrees_of_freedom: high
 description: "Use when you have a spec or requirements for a multi-step task, before touching code"

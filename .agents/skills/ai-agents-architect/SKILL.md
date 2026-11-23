@@ -1,5 +1,5 @@
 ---
-target_models: [claude-3-7-sonnet, claude-3-opus, gemini-3.1-pro, gemini-2.5-pro]
+target_models: [gemini-4-neon, claude-opus-5-5, claude-sonnet-5-5]
 name: ai-agents-architect
 degrees_of_freedom: high
 description: Expert in designing and building autonomous AI agents. Masters tool

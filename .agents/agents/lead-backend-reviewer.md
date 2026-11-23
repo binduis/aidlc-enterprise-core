@@ -1,5 +1,6 @@
 ---
-target_models: [claude-3-7-sonnet, claude-3-5-sonnet, claude-3-5-haiku, gemini-3.8-flash, gemini-3.5-flash]
+target_models: [gemini-4-neon, claude-opus-5-5, claude-sonnet-5-5]
+model_tier: reasoning
 name: lead-backend-reviewer
 degrees_of_freedom: high
 description: Lead Backend Reviewer providing adversarial code review and quality audits for Go/polyglot microservices, TDD compliance, OpenAPI/DB contract adherence, and bug regression tests.
@@ -21,11 +22,18 @@ skills:
   - skills/observability-architect
 permissions:
   allowed_paths:
+    - docs/**
     - services/**
     - backend/**
+    - src/**
+    - lib/**
+    - app/**
+    - test/**
+    - tests/**
     - catalog/services/**
     - catalog/database/**
     - catalog/openapi/**
+    - catalog/change-requests/**
     - api/**
     - db/**
 ---

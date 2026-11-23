@@ -1,5 +1,5 @@
 ---
-target_models: [claude-3-7-sonnet, claude-3-opus, gemini-3.1-pro, gemini-2.5-pro]
+target_models: [gemini-4-neon, claude-opus-5-5, claude-sonnet-5-5]
 name: observability-architect
 degrees_of_freedom: medium
 description: Expert Cloud-Native Architect and Senior Go Developer specializing in high-performance microservices and serverless (Lambda) observability environments.

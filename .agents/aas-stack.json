@@ -1,26 +1,29 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "version": "10.1.0",
+  "version": "10.2.2",
   "name": "Antigravity Autonomous SDLC Stack Manifest Registry",
-  "description": "Centralized registry of 21 personas (1 Coordinator + 10 Builders + 10 Paired Lead Reviewers) and 49 skills conforming to Antigravity V10.1 Dual-Process AIDLC & Knowledge Base Architecture.",
+  "description": "Centralized registry of 21 personas (1 Coordinator + 10 Builders + 10 Paired Lead Reviewers) and 52 skills (including pluggable tool-adapter skills and CR delivery) conforming to V10.2.1 Dual-Process AIDLC & Knowledge Base Architecture (Single-Repo & Multi-Repo).",
   "orchestration": {
     "coordinator": "sdlc-coordinator",
+    "project_setup": ".agents/workflows/project-setup.md",
+    "project_config_template": "state/project-config.template.json",
     "workflow": ".agents/workflows/sdlc-orchestration.md",
+    "cr_workflow": ".agents/workflows/cr-orchestration.md",
     "kb_playbook": ".agents/workflows/kb-dual-process-playbook.md",
-    "gate_script": ".agents/skills/kb-orchestrator/scripts/validate_aidlc_gate.py"
+    "gate_script": ".agents/skills/kb-orchestrator/scripts/validate_aidlc_gate.py",
+    "model_sync_script": ".agents/skills/kb-orchestrator/scripts/sync_models.py",
+    "installer_script": ".agents/skills/kb-orchestrator/scripts/install_into_repo.py"
   },
   "personas": [
     {
       "name": "sdlc-coordinator",
       "manifest": ".agents/agents/sdlc-coordinator.md",
-      "description": "Master orchestrator delegating feature requirements across specialized SDLC agents and enforcing phase verification gates.",
+      "description": "Primary orchestrator managing V10.2 AIDLC phase transitions, persona-prioritized workflows, Change Request (/cr-orchestration) flows, automated verification gates (validate_aidlc_gate.py), pluggable task tracker sync, and paired reviewer STATUS OK gates.",
       "role": "Master SDLC Coordinator",
       "target_models": [
-        "claude-3-7-sonnet",
-        "claude-3-5-sonnet",
-        "claude-3-5-haiku",
-        "gemini-3.8-flash",
-        "gemini-3.5-flash"
+        "gemini-4-neon-extra-high",
+        "gemini-4-neon",
+        "claude-opus-5-5"
       ],
       "mainAgent": true,
       "subagent": false,
@@ -35,20 +38,29 @@
       "skills": [
         "skills/kb-orchestrator",
         "skills/development-workflow",
-        "skills/git-branching-strategy"
+        "skills/git-branching-strategy",
+        "skills/tool-repo-task-tracker",
+        "skills/jira-automation"
+      ],
+      "model_tier": "orchestrator",
+      "allowed_paths": [
+        "docs/**",
+        "state/**",
+        "catalog/**",
+        "graph/**",
+        ".agents/workflows/**"
       ]
     },
     {
       "name": "agile-planner",
       "manifest": ".agents/agents/agile-planner.md",
-      "description": "Translates architectural specs and requirements into structured Jira issue backlogs.",
+      "description": "Translates APPROVED specs and CR Solution Designs into Engineering WBS (05-WBS.md with AI Context Packs & Day-1 team plans) and bidirectionally syncs tasks via pluggable trackers (Jira via jira-automation OR in-repo task list via tool-repo-task-tracker).",
       "role": "Agile Delivery Lead",
       "target_models": [
-        "claude-3-7-sonnet",
-        "claude-3-5-sonnet",
-        "claude-3-5-haiku",
-        "gemini-3.8-flash",
-        "gemini-3.5-flash"
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
       ],
       "reviewer": "lead-agile-reviewer",
       "mainAgent": false,
@@ -61,29 +73,35 @@
       ],
       "inheritMcp": true,
       "skills": [
+        "skills/cr-solution-delivery",
         "skills/concise-planning",
         "skills/jira-automation",
+        "skills/tool-repo-task-tracker",
         "skills/workflow-automation",
         "skills/development-workflow",
         "skills/git-branching-strategy",
         "skills/commit-message-conventions"
       ],
       "allowed_paths": [
+        "state/agile-backlog.json",
+        "state/TASKS.md",
+        "state/project-config.json",
+        "catalog/**",
         "docs/**",
         "api/**"
-      ]
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "backend-developer",
       "manifest": ".agents/agents/backend-developer.md",
-      "description": "Implements Go microservices, DB migrations, and table-driven unit tests matching OpenAPI contracts.",
+      "description": "Implements backend microservices (Go / polyglot), DB migrations, and table-driven unit tests matching APPROVED OpenAPI contracts in catalog/openapi/ and api/.",
       "role": "Senior Backend Engineer",
       "target_models": [
-        "claude-3-7-sonnet",
-        "claude-3-5-sonnet",
-        "claude-3-5-haiku",
-        "gemini-3.8-flash",
-        "gemini-3.5-flash"
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
       ],
       "reviewer": "lead-backend-reviewer",
       "mainAgent": false,
@@ -96,6 +114,11 @@
         "grep_search"
       ],
       "skills": [
+        "skills/kb-service-worker",
+        "skills/kb-openapi-worker",
+        "skills/development-workflow",
+        "skills/jira-automation",
+        "skills/tool-repo-task-tracker",
         "skills/golang-pro",
         "skills/go-concurrency-patterns",
         "skills/test-driven-development",
@@ -109,23 +132,38 @@
         "skills/commit-message-conventions"
       ],
       "allowed_paths": [
+        "docs/**",
         "services/**",
         "backend/**",
+        "src/**",
+        "lib/**",
+        "app/**",
+        "test/**",
+        "tests/**",
+        "catalog/services/**",
+        "catalog/database/**",
+        "catalog/openapi/**",
+        "catalog/change-requests/**",
+        "state/agile-backlog.json",
+        "state/TASKS.md",
+        "state/project-config.json",
+        "graph/fragments/**",
         "api/**",
         "db/**"
-      ]
+      ],
+      "model_tier": "balanced",
+      "inheritMcp": true
     },
     {
       "name": "business-analyst",
       "manifest": ".agents/agents/business-analyst.md",
-      "description": "Formulates mathematically sound business rules, Gherkin acceptance criteria, comprehensive NFRs, and analytics tracking.",
+      "description": "Formulates mathematically sound business rules, BRDs/FRS (equivalent for external clients), Gherkin acceptance criteria, comprehensive NFRs, non-technical HLE alignment, and analytics tracking in catalog/inception/ and catalog/change-requests/.",
       "role": "Lead Business Analyst",
       "target_models": [
-        "claude-3-7-sonnet",
-        "claude-3-5-sonnet",
-        "claude-3-5-haiku",
-        "gemini-3.8-flash",
-        "gemini-3.5-flash"
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
       ],
       "reviewer": "lead-ba-reviewer",
       "mainAgent": false,
@@ -140,25 +178,32 @@
         "skills/business-analyst",
         "skills/startup-metrics-framework",
         "skills/data-storytelling",
+        "skills/cr-solution-delivery",
         "skills/documentation-standards"
       ],
       "allowed_paths": [
+        "docs/**",
+        "catalog/inception/brd/**",
+        "catalog/inception/analytics/**",
+        "catalog/inception/prd/**",
+        "catalog/change-requests/**",
+        "state/project-config.json",
         "docs/brd/**",
         "docs/analytics/**",
         "docs/prd/**"
-      ]
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "devops-engineer",
       "manifest": ".agents/agents/devops-engineer.md",
-      "description": "Automates cloud infrastructure, Dockerfiles, GCP services, CI/CD pipelines, and catalog/infrastructure/ specs (V10 AIDLC alias for devops).",
+      "description": "Automates cloud infrastructure, Dockerfiles, GCP services, CI/CD deployment pipelines, and catalog/infrastructure/ topology specs (V10 AIDLC alias for devops).",
       "role": "Staff DevOps & Infrastructure Engineer",
       "target_models": [
-        "claude-3-7-sonnet",
-        "claude-3-5-sonnet",
-        "claude-3-5-haiku",
-        "gemini-3.8-flash",
-        "gemini-3.5-flash"
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
       ],
       "reviewer": "lead-devops-reviewer",
       "mainAgent": false,
@@ -172,6 +217,9 @@
       ],
       "skills": [
         "skills/kb-infra-worker",
+        "skills/development-workflow",
+        "skills/jira-automation",
+        "skills/tool-repo-task-tracker",
         "skills/github-actions-templates",
         "skills/docker-expert",
         "skills/ci-cd-and-automation",
@@ -182,24 +230,30 @@
         "skills/commit-message-conventions"
       ],
       "allowed_paths": [
+        "docs/**",
         "catalog/infrastructure/**",
+        "catalog/change-requests/**",
+        "state/agile-backlog.json",
+        "state/TASKS.md",
+        "state/project-config.json",
         "graph/fragments/**",
         "deploy/**",
         ".github/**",
         "**/Dockerfile"
-      ]
+      ],
+      "model_tier": "balanced",
+      "inheritMcp": true
     },
     {
       "name": "frontend-developer",
       "manifest": ".agents/agents/frontend-developer.md",
-      "description": "Constructs responsive Flutter applications implementing Clean Architecture and Riverpod state management.",
+      "description": "Constructs responsive Flutter and Angular applications implementing Clean Architecture, 4-Tier Frontend Hierarchy, Riverpod/NgRx state management, and design tokens from catalog/frontend/.",
       "role": "Senior Flutter Engineer",
       "target_models": [
-        "claude-3-7-sonnet",
-        "claude-3-5-sonnet",
-        "claude-3-5-haiku",
-        "gemini-3.8-flash",
-        "gemini-3.5-flash"
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
       ],
       "reviewer": "lead-frontend-reviewer",
       "mainAgent": false,
@@ -212,6 +266,10 @@
         "grep_search"
       ],
       "skills": [
+        "skills/kb-frontend-worker",
+        "skills/development-workflow",
+        "skills/jira-automation",
+        "skills/tool-repo-task-tracker",
         "skills/flutter-expert",
         "skills/frontend-developer",
         "skills/ui-ux-pro-max",
@@ -221,23 +279,41 @@
         "skills/commit-message-conventions"
       ],
       "allowed_paths": [
+        "docs/**",
         "apps/**",
         "frontend/**",
-        "docs/design/DESIGN.md",
+        "lib/**",
+        "src/**",
+        "app/**",
+        "android/**",
+        "ios/**",
+        "web/**",
+        "assets/**",
+        "test/**",
+        "integration_test/**",
+        "pubspec.yaml",
+        "catalog/frontend/**",
+        "catalog/change-requests/**",
+        "state/agile-backlog.json",
+        "state/TASKS.md",
+        "state/project-config.json",
+        "graph/fragments/**",
+        "docs/design/**",
         "api/**"
-      ]
+      ],
+      "model_tier": "balanced",
+      "inheritMcp": true
     },
     {
       "name": "kb-drift-auditor",
       "manifest": ".agents/agents/kb-drift-auditor.md",
-      "description": "Phase 3 Continuous Drift & Reverse-Engineering Agent scanning workspaces incrementally, reconciling APPROVED contracts non-destructively, and building the Master Graph and Offline Viewer.",
+      "description": "Phase 3 Continuous Drift & Reverse-Engineering Agent. Scans codebases incrementally via scan_workspace.py, reconciles APPROVED contracts against production implementations non-destructively, logs drift patches, and rebuilds the Master Knowledge Base Graph and 5-Tab Offline Viewer.",
       "role": "Principal KB Drift Auditor",
       "target_models": [
-        "claude-3-7-sonnet",
-        "claude-3-5-sonnet",
-        "claude-3-5-haiku",
-        "gemini-3.8-flash",
-        "gemini-3.5-flash"
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
       ],
       "reviewer": "lead-kb-drift-reviewer",
       "mainAgent": false,
@@ -258,24 +334,24 @@
         "skills/documentation-standards"
       ],
       "allowed_paths": [
+        "docs/**",
         "state/**",
         "catalog/**",
         "graph/**",
         "viewer.html",
         "llms.txt"
-      ]
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "lead-agile-reviewer",
       "manifest": ".agents/agents/lead-agile-reviewer.md",
-      "description": "Lead Agile Delivery Reviewer auditing Jira ticket breakdowns, task decoupling, OpenAPI dependencies, and Git branching alignment.",
+      "description": "Lead Agile Delivery Reviewer auditing CR 05-WBS.md, Jira/repo-tracker ticket breakdowns, Day-1 team parallelization, Dev Lead tasks, AI Context Packs, task decoupling, OpenAPI dependencies, and Git branching alignment.",
       "role": "Lead Agile Delivery Reviewer",
       "target_models": [
-        "claude-3-7-sonnet",
-        "claude-3-5-sonnet",
-        "claude-3-5-haiku",
-        "gemini-3.8-flash",
-        "gemini-3.5-flash"
+        "gemini-4-neon",
+        "claude-opus-5-5",
+        "claude-sonnet-5-5"
       ],
       "mainAgent": false,
       "subagent": true,
@@ -284,27 +360,33 @@
         "grep_search"
       ],
       "skills": [
+        "skills/cr-solution-delivery",
         "skills/jira-automation",
+        "skills/tool-repo-task-tracker",
         "skills/concise-planning",
         "skills/workflow-automation",
         "skills/development-workflow",
         "skills/git-branching-strategy"
       ],
       "allowed_paths": [
+        "state/agile-backlog.json",
+        "state/TASKS.md",
+        "state/project-config.json",
+        "catalog/**",
         "docs/**",
         "api/**"
-      ]
+      ],
+      "model_tier": "reasoning"
     },
     {
       "name": "lead-architect-reviewer",
       "manifest": ".agents/agents/lead-architect-reviewer.md",
-      "description": "Principal Architecture Reviewer auditing Stage 1 Unit Segregation and Stage 2 Technical Architecture using negative prompt evaluations.",
+      "description": "Principal Architecture Reviewer auditing Stage 1 Unit Segregation, Stage 2 Technical Architecture & Corporate SAD, and Change Request Solution Design (03-SDD.md, chat-only critique with bad/risks first, legacy/TPS checks, and good points last) plus Soft-404 external API verification.",
       "role": "Lead Architecture Reviewer",
       "target_models": [
-        "claude-3-7-sonnet",
-        "claude-3-opus",
-        "gemini-3.1-pro",
-        "gemini-2.5-pro"
+        "gemini-4-neon",
+        "claude-opus-5-5",
+        "claude-sonnet-5-5"
       ],
       "mainAgent": false,
       "subagent": true,
@@ -313,6 +395,10 @@
         "grep_search"
       ],
       "skills": [
+        "skills/cr-solution-delivery",
+        "skills/kb-sad-generator",
+        "skills/kb-openapi-worker",
+        "skills/kb-service-worker",
         "skills/dal-architect",
         "skills/ai-agents-architect",
         "skills/database-architect",
@@ -321,25 +407,28 @@
         "skills/documentation-standards"
       ],
       "allowed_paths": [
+        "docs/**",
+        "catalog/**",
+        "state/sad-questionnaire.json",
+        "state/project-config.json",
         "docs/architecture/**",
         "docs/brd/**",
         "docs/prd/**",
         "api/**",
         "db/**",
         "services/**/prototypes/**"
-      ]
+      ],
+      "model_tier": "reasoning"
     },
     {
       "name": "lead-ba-reviewer",
       "manifest": ".agents/agents/lead-ba-reviewer.md",
-      "description": "Lead Business Analysis Reviewer auditing BRDs, Gherkin acceptance criteria testability, boundary conditions, NFR metrics, and telemetry schemas.",
+      "description": "Lead Business Analysis Reviewer auditing BRDs/FRS in catalog/inception/brd/ and catalog/change-requests/, Gherkin testability, boundary conditions, NFR metrics, UI field catalogs, HLE alignment, and upstream_refs lineage using adversarial negative prompts.",
       "role": "Lead Business Analysis Reviewer",
       "target_models": [
-        "claude-3-7-sonnet",
-        "claude-3-5-sonnet",
-        "claude-3-5-haiku",
-        "gemini-3.8-flash",
-        "gemini-3.5-flash"
+        "gemini-4-neon",
+        "claude-opus-5-5",
+        "claude-sonnet-5-5"
       ],
       "mainAgent": false,
       "subagent": true,
@@ -351,25 +440,31 @@
         "skills/business-analyst",
         "skills/startup-metrics-framework",
         "skills/data-storytelling",
+        "skills/cr-solution-delivery",
         "skills/documentation-standards"
       ],
       "allowed_paths": [
+        "docs/**",
+        "catalog/inception/brd/**",
+        "catalog/inception/analytics/**",
+        "catalog/inception/prd/**",
+        "catalog/change-requests/**",
+        "state/project-config.json",
         "docs/brd/**",
         "docs/analytics/**",
         "docs/prd/**"
-      ]
+      ],
+      "model_tier": "reasoning"
     },
     {
       "name": "lead-backend-reviewer",
       "manifest": ".agents/agents/lead-backend-reviewer.md",
-      "description": "Lead Backend Reviewer providing adversarial code review and quality audits for Go microservices, TDD compliance, and bug regression tests.",
+      "description": "Lead Backend Reviewer providing adversarial code review and quality audits for Go/polyglot microservices, TDD compliance, OpenAPI/DB contract adherence, and bug regression tests.",
       "role": "Lead Backend Reviewer",
       "target_models": [
-        "claude-3-7-sonnet",
-        "claude-3-5-sonnet",
-        "claude-3-5-haiku",
-        "gemini-3.8-flash",
-        "gemini-3.5-flash"
+        "gemini-4-neon",
+        "claude-opus-5-5",
+        "claude-sonnet-5-5"
       ],
       "mainAgent": false,
       "subagent": true,
@@ -378,6 +473,8 @@
         "grep_search"
       ],
       "skills": [
+        "skills/kb-service-worker",
+        "skills/kb-openapi-worker",
         "skills/code-review-guidelines",
         "skills/go-microservice-coding-standards",
         "skills/golang-pro",
@@ -388,23 +485,32 @@
         "skills/observability-architect"
       ],
       "allowed_paths": [
+        "docs/**",
         "services/**",
         "backend/**",
+        "src/**",
+        "lib/**",
+        "app/**",
+        "test/**",
+        "tests/**",
+        "catalog/services/**",
+        "catalog/database/**",
+        "catalog/openapi/**",
+        "catalog/change-requests/**",
         "api/**",
         "db/**"
-      ]
+      ],
+      "model_tier": "reasoning"
     },
     {
       "name": "lead-design-reviewer",
       "manifest": ".agents/agents/lead-design-reviewer.md",
-      "description": "Lead Design Systems Reviewer auditing reusable components, 4-Tier UI specs, Stitch MCP tokens, enterprise invariants, and 7-probe adversarial reviews.",
+      "description": "Lead Design Systems Reviewer auditing reusable UI components, 4-Tier Frontend route/component specs, stored project design_criteria, progressive disclosure, Post-Stitch Field Fidelity, UI ergonomics, accessibility, and user sign-off gates using 7 adversarial negative probes.",
       "role": "Lead Design Systems Reviewer",
       "target_models": [
-        "claude-3-7-sonnet",
-        "claude-3-5-sonnet",
-        "claude-3-5-haiku",
-        "gemini-3.8-flash",
-        "gemini-3.5-flash"
+        "gemini-4-neon",
+        "claude-opus-5-5",
+        "claude-sonnet-5-5"
       ],
       "mainAgent": false,
       "subagent": true,
@@ -413,26 +519,34 @@
         "grep_search"
       ],
       "skills": [
+        "skills/kb-frontend-worker",
         "skills/ui-ux-pro-max",
         "skills/mobile-design",
+        "skills/tool-stitch-mcp",
         "skills/documentation-standards"
       ],
       "allowed_paths": [
+        "docs/**",
+        "catalog/frontend/**",
+        "catalog/inception/brd/**",
+        "catalog/inception/prd/**",
+        "catalog/change-requests/**",
+        "state/project-config.json",
         "docs/design/**",
-        "docs/prd/**"
-      ]
+        "docs/prd/**",
+        "docs/brd/**"
+      ],
+      "model_tier": "reasoning"
     },
     {
       "name": "lead-devops-reviewer",
       "manifest": ".agents/agents/lead-devops-reviewer.md",
-      "description": "Lead Cloud Infrastructure Reviewer auditing Dockerfiles, Terraform modules, CI/CD pipelines, and security hardening.",
+      "description": "Lead Cloud Infrastructure Reviewer auditing Dockerfiles, Terraform modules, CI/CD pipelines, catalog/infrastructure/ specs, and security hardening.",
       "role": "Lead DevOps Reviewer",
       "target_models": [
-        "claude-3-7-sonnet",
-        "claude-3-5-sonnet",
-        "claude-3-5-haiku",
-        "gemini-3.8-flash",
-        "gemini-3.5-flash"
+        "gemini-4-neon",
+        "claude-opus-5-5",
+        "claude-sonnet-5-5"
       ],
       "mainAgent": false,
       "subagent": true,
@@ -441,6 +555,7 @@
         "grep_search"
       ],
       "skills": [
+        "skills/kb-infra-worker",
         "skills/docker-expert",
         "skills/gcp-devops-agent",
         "skills/ci-cd-and-automation",
@@ -448,22 +563,23 @@
         "skills/observability-architect"
       ],
       "allowed_paths": [
+        "docs/**",
+        "catalog/infrastructure/**",
         "deploy/**",
         ".github/**",
         "**/Dockerfile"
-      ]
+      ],
+      "model_tier": "reasoning"
     },
     {
       "name": "lead-frontend-reviewer",
       "manifest": ".agents/agents/lead-frontend-reviewer.md",
-      "description": "Lead Frontend Reviewer providing adversarial audits for Flutter code, Clean Architecture, Riverpod state management, and design token fidelity.",
+      "description": "Lead Frontend Reviewer providing adversarial audits for Flutter and Angular code, Clean Architecture, 4-Tier Frontend Hierarchy, Riverpod/NgRx state management, and design token fidelity.",
       "role": "Lead Frontend Reviewer",
       "target_models": [
-        "claude-3-7-sonnet",
-        "claude-3-5-sonnet",
-        "claude-3-5-haiku",
-        "gemini-3.8-flash",
-        "gemini-3.5-flash"
+        "gemini-4-neon",
+        "claude-opus-5-5",
+        "claude-sonnet-5-5"
       ],
       "mainAgent": false,
       "subagent": true,
@@ -472,6 +588,7 @@
         "grep_search"
       ],
       "skills": [
+        "skills/kb-frontend-worker",
         "skills/code-review-guidelines",
         "skills/flutter-coding-standards",
         "skills/flutter-expert",
@@ -479,23 +596,35 @@
         "skills/ui-ux-pro-max"
       ],
       "allowed_paths": [
+        "docs/**",
         "apps/**",
         "frontend/**",
-        "docs/design/DESIGN.md",
+        "lib/**",
+        "src/**",
+        "app/**",
+        "android/**",
+        "ios/**",
+        "web/**",
+        "assets/**",
+        "test/**",
+        "integration_test/**",
+        "pubspec.yaml",
+        "catalog/frontend/**",
+        "catalog/change-requests/**",
+        "docs/design/**",
         "api/**"
-      ]
+      ],
+      "model_tier": "reasoning"
     },
     {
       "name": "lead-kb-drift-reviewer",
       "manifest": ".agents/agents/lead-kb-drift-reviewer.md",
-      "description": "Lead Knowledge Base & Drift Reconciliation Reviewer auditing non-destructive contract protection, 4-Tier frontend hierarchy, 2-hop API resolution, and mandatory TOCs.",
+      "description": "Lead Knowledge Base & Drift Reconciliation Reviewer auditing non-destructive contract protection, 4-Tier frontend hierarchy completeness, 2-hop API resolution, YAML frontmatter lineage, and mandatory Table of Contents using adversarial negative prompts.",
       "role": "Lead KB Drift Reviewer",
       "target_models": [
-        "claude-3-7-sonnet",
-        "claude-3-5-sonnet",
-        "claude-3-5-haiku",
-        "gemini-3.8-flash",
-        "gemini-3.5-flash"
+        "gemini-4-neon",
+        "claude-opus-5-5",
+        "claude-sonnet-5-5"
       ],
       "mainAgent": false,
       "subagent": true,
@@ -512,24 +641,24 @@
         "skills/documentation-standards"
       ],
       "allowed_paths": [
+        "docs/**",
         "state/**",
         "catalog/**",
         "graph/**",
         "viewer.html",
         "llms.txt"
-      ]
+      ],
+      "model_tier": "reasoning"
     },
     {
       "name": "lead-product-reviewer",
       "manifest": ".agents/agents/lead-product-reviewer.md",
-      "description": "Lead Product Reviewer auditing PRDs, MVP scope boundaries, RICE scoring rigor, and user persona validity.",
+      "description": "Lead Product Reviewer and Domain Authority auditing PRDs (catalog/inception/prd/ and CR 01-PRD.md), Executive Solution Decks, and Solution-Proposals using negative prompt probing, regional compliance, industry best practices, YAML frontmatter, and MVP scope discipline.",
       "role": "Lead Product Reviewer",
       "target_models": [
-        "claude-3-7-sonnet",
-        "claude-3-5-sonnet",
-        "claude-3-5-haiku",
-        "gemini-3.8-flash",
-        "gemini-3.5-flash"
+        "gemini-4-neon",
+        "claude-opus-5-5",
+        "claude-sonnet-5-5"
       ],
       "mainAgent": false,
       "subagent": true,
@@ -541,24 +670,28 @@
         "skills/product-manager-toolkit",
         "skills/competitive-landscape",
         "skills/brainstorming",
+        "skills/cr-solution-delivery",
+        "skills/writing-plans",
         "skills/documentation-standards"
       ],
       "allowed_paths": [
+        "docs/**",
+        "catalog/inception/prd/**",
+        "catalog/change-requests/**",
         "docs/prd/**",
         "docs/inception/**"
-      ]
+      ],
+      "model_tier": "reasoning"
     },
     {
       "name": "lead-qa-reviewer",
       "manifest": ".agents/agents/lead-qa-reviewer.md",
-      "description": "Lead QA & Automation Reviewer auditing automated test suites, test determinism, Playwright coverage, and bug regression test capture.",
+      "description": "Lead QA & Automation Reviewer auditing automated test suites, state/qa-report.json, test determinism, Playwright coverage, and bug regression test capture.",
       "role": "Lead QA Reviewer",
       "target_models": [
-        "claude-3-7-sonnet",
-        "claude-3-5-sonnet",
-        "claude-3-5-haiku",
-        "gemini-3.8-flash",
-        "gemini-3.5-flash"
+        "gemini-4-neon",
+        "claude-opus-5-5",
+        "claude-sonnet-5-5"
       ],
       "mainAgent": false,
       "subagent": true,
@@ -574,20 +707,27 @@
         "skills/browser-automation"
       ],
       "allowed_paths": [
+        "docs/**",
         "tests/**",
+        "test/**",
+        "integration_test/**",
+        "state/qa-report.json",
+        "catalog/inception/brd/**",
+        "catalog/change-requests/**",
+        "catalog/openapi/**",
         "docs/brd/**"
-      ]
+      ],
+      "model_tier": "reasoning"
     },
     {
       "name": "principal-architect",
       "manifest": ".agents/agents/principal-architect.md",
-      "description": "Principal Software Architect (V10 AIDLC alias for architect) responsible for Stage 1 Unit Segregation and Stage 2 Technical Architecture Design, OpenAPI/DB contracts, and Corporate SAD.",
+      "description": "Principal Software Architect responsible for Stage 1 Unit Segregation (catalog/domains/), Stage 2 Technical Architecture Design (9-Pattern Matrix, OpenAPI, DB, Corporate SAD), and Change Request Solution Design (03-SDD.md & 04-HLE.md) with verified external APIs and TPS non-degradation.",
       "role": "Principal Software Architect",
       "target_models": [
-        "claude-3-7-sonnet",
-        "claude-3-opus",
-        "gemini-3.1-pro",
-        "gemini-2.5-pro"
+        "gemini-4-neon",
+        "claude-opus-5-5",
+        "claude-sonnet-5-5"
       ],
       "reviewer": "lead-architect-reviewer",
       "mainAgent": false,
@@ -600,6 +740,7 @@
         "grep_search"
       ],
       "skills": [
+        "skills/cr-solution-delivery",
         "skills/kb-sad-generator",
         "skills/kb-openapi-worker",
         "skills/kb-service-worker",
@@ -615,31 +756,29 @@
         "skills/documentation-standards"
       ],
       "allowed_paths": [
-        "catalog/architecture/**",
-        "catalog/openapi/**",
-        "catalog/database/**",
-        "catalog/services/**",
-        "catalog/inception/brd/**",
+        "docs/**",
+        "catalog/**",
         "state/sad-questionnaire.json",
+        "state/project-config.json",
         "docs/architecture/**",
         "docs/brd/**",
         "docs/prd/**",
         "api/**",
         "db/**",
         "services/**/prototypes/**"
-      ]
+      ],
+      "model_tier": "reasoning"
     },
     {
       "name": "product-designer",
       "manifest": ".agents/agents/product-designer.md",
-      "description": "Generates reusable UI component systems, screen-by-screen flows, user approval checkpoints, Stitch MCP mockups, and enforces enterprise UI/UX and security invariants.",
+      "description": "Lead UI/UX Product Designer generating reusable design component systems, 4-Tier Frontend route/component specs in catalog/frontend/, progressive-disclosure layouts, and pluggable design-tool outputs (tool-stitch-mcp) with Post-Stitch Field Fidelity audits and the 2-screen user checkpoint.",
       "role": "Lead UI/UX Product Designer",
       "target_models": [
-        "claude-3-7-sonnet",
-        "claude-3-5-sonnet",
-        "claude-3-5-haiku",
-        "gemini-3.8-flash",
-        "gemini-3.5-flash"
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
       ],
       "reviewer": "lead-design-reviewer",
       "mainAgent": false,
@@ -652,26 +791,36 @@
       ],
       "inheritMcp": true,
       "skills": [
+        "skills/kb-frontend-worker",
         "skills/ui-ux-pro-max",
-        "skills/mobile-design"
+        "skills/mobile-design",
+        "skills/tool-stitch-mcp",
+        "skills/documentation-standards"
       ],
       "allowed_paths": [
+        "docs/**",
+        "catalog/frontend/**",
+        "catalog/inception/brd/**",
+        "catalog/inception/prd/**",
+        "catalog/change-requests/**",
+        "state/project-config.json",
+        "graph/fragments/**",
         "docs/design/**",
         "docs/prd/**",
         "docs/brd/**"
-      ]
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "product-manager",
       "manifest": ".agents/agents/product-manager.md",
-      "description": "Responsible for market research, scoping MVP features, and drafting comprehensive PRDs.",
+      "description": "Domain expert Principal Product Manager responsible for market research, scoping MVP features, mandatory PRDs (greenfield & CR 01-PRD.md), Executive Solution Decks (06-Executive-Solution-Deck.md), and Solution-Proposals (07-Solution-Proposal.md).",
       "role": "Principal Product Manager",
       "target_models": [
-        "claude-3-7-sonnet",
-        "claude-3-5-sonnet",
-        "claude-3-5-haiku",
-        "gemini-3.8-flash",
-        "gemini-3.5-flash"
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
       ],
       "reviewer": "lead-product-reviewer",
       "mainAgent": false,
@@ -686,25 +835,31 @@
         "skills/brainstorming",
         "skills/product-manager-toolkit",
         "skills/competitive-landscape",
+        "skills/data-storytelling",
+        "skills/cr-solution-delivery",
         "skills/writing-plans",
         "skills/documentation-standards"
       ],
       "allowed_paths": [
+        "docs/**",
+        "catalog/inception/prd/**",
+        "catalog/change-requests/**",
+        "state/project-config.json",
         "docs/prd/**",
         "docs/inception/**"
-      ]
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "qa-sdet",
       "manifest": ".agents/agents/qa-sdet.md",
-      "description": "Builds and executes Playwright E2E suites and deterministic UI automation tests.",
+      "description": "Builds and executes Playwright E2E suites, contract validation tests, and deterministic UI automation tests mapped to catalog/inception/brd/ and docs/brd/.",
       "role": "Principal SDET",
       "target_models": [
-        "claude-3-7-sonnet",
-        "claude-3-5-sonnet",
-        "claude-3-5-haiku",
-        "gemini-3.8-flash",
-        "gemini-3.5-flash"
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
       ],
       "reviewer": "lead-qa-reviewer",
       "mainAgent": false,
@@ -717,6 +872,9 @@
         "grep_search"
       ],
       "skills": [
+        "skills/development-workflow",
+        "skills/jira-automation",
+        "skills/tool-repo-task-tracker",
         "skills/browser-automation",
         "skills/go-playwright",
         "skills/e2e-testing-patterns",
@@ -725,9 +883,21 @@
         "skills/code-review-guidelines"
       ],
       "allowed_paths": [
+        "docs/**",
         "tests/**",
+        "test/**",
+        "integration_test/**",
+        "state/qa-report.json",
+        "state/agile-backlog.json",
+        "state/TASKS.md",
+        "state/project-config.json",
+        "catalog/inception/brd/**",
+        "catalog/change-requests/**",
+        "catalog/openapi/**",
         "docs/brd/**"
-      ]
+      ],
+      "model_tier": "balanced",
+      "inheritMcp": true
     }
   ],
   "skills": [
@@ -736,108 +906,127 @@
       "path": "skills/ai-agents-architect",
       "category": "architecture",
       "target_models": [
-        "gemini-3.1-pro",
-        "gemini-2.5-pro",
-        "gemini-pro"
-      ]
+        "gemini-4-neon",
+        "claude-opus-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "model_tier": "reasoning"
     },
     {
       "name": "api-patterns",
       "path": "skills/api-patterns",
       "category": "backend",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "brainstorming",
       "path": "skills/brainstorming",
       "category": "product",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "browser-automation",
       "path": "skills/browser-automation",
       "category": "testing",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "business-analyst",
       "path": "skills/business-analyst",
       "category": "analysis",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "ci-cd-and-automation",
       "path": "skills/ci-cd-and-automation",
       "category": "devops",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "code-review-guidelines",
       "path": "skills/code-review-guidelines",
       "category": "quality",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "commit-message-conventions",
       "path": "skills/commit-message-conventions",
       "category": "git",
       "target_models": [
+        "gemini-4-hydrogen",
         "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon"
+      ],
+      "model_tier": "fast"
     },
     {
       "name": "competitive-landscape",
       "path": "skills/competitive-landscape",
       "category": "product",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "concise-planning",
       "path": "skills/concise-planning",
       "category": "planning",
       "target_models": [
+        "gemini-4-hydrogen",
         "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
+        "gemini-4-argon"
+      ],
+      "model_tier": "fast"
+    },
+    {
+      "name": "cr-solution-delivery",
+      "path": "skills/cr-solution-delivery",
+      "category": "architecture",
+      "model_tier": "reasoning",
+      "target_models": [
+        "gemini-4-neon",
+        "claude-opus-5-5",
+        "claude-sonnet-5-5"
       ]
     },
     {
@@ -845,386 +1034,442 @@
       "path": "skills/dal-architect",
       "category": "architecture",
       "target_models": [
-        "gemini-3.1-pro",
-        "gemini-2.5-pro",
-        "gemini-pro"
-      ]
+        "gemini-4-neon",
+        "claude-opus-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "model_tier": "reasoning"
     },
     {
       "name": "data-storytelling",
       "path": "skills/data-storytelling",
       "category": "analytics",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "database-architect",
       "path": "skills/database-architect",
       "category": "database",
       "target_models": [
-        "gemini-3.1-pro",
-        "gemini-2.5-pro",
-        "gemini-pro"
-      ]
+        "gemini-4-neon",
+        "claude-opus-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "model_tier": "reasoning"
     },
     {
       "name": "development-workflow",
       "path": "skills/development-workflow",
       "category": "workflow",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "docker-expert",
       "path": "skills/docker-expert",
       "category": "devops",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "documentation-standards",
       "path": "skills/documentation-standards",
       "category": "documentation",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "e2e-testing-patterns",
       "path": "skills/e2e-testing-patterns",
       "category": "testing",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "flutter-coding-standards",
       "path": "skills/flutter-coding-standards",
       "category": "frontend",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "flutter-expert",
       "path": "skills/flutter-expert",
       "category": "frontend",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "frontend-developer",
       "path": "skills/frontend-developer",
       "category": "frontend",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "gcp-devops-agent",
       "path": "skills/gcp-devops-agent",
       "category": "devops",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "gemini-api-dev",
       "path": "skills/gemini-api-dev",
       "category": "ai",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "gemini-interactions-api",
       "path": "skills/gemini-interactions-api",
       "category": "ai",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "gemini-live-api-dev",
       "path": "skills/gemini-live-api-dev",
       "category": "ai",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "git-branching-strategy",
       "path": "skills/git-branching-strategy",
       "category": "git",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "github-actions-templates",
       "path": "skills/github-actions-templates",
       "category": "devops",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "github-repo-manager",
       "path": "skills/github-repo-manager",
       "category": "devops",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "go-concurrency-patterns",
       "path": "skills/go-concurrency-patterns",
       "category": "backend",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "go-microservice-coding-standards",
       "path": "skills/go-microservice-coding-standards",
       "category": "backend",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "go-playwright",
       "path": "skills/go-playwright",
       "category": "testing",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "golang-pro",
       "path": "skills/golang-pro",
       "category": "backend",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "jira-automation",
       "path": "skills/jira-automation",
-      "category": "planning",
+      "category": "tool-adapter",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "adapter_type": "task-tracker",
+      "model_tier": "balanced"
     },
     {
       "name": "kb-frontend-worker",
       "path": "skills/kb-frontend-worker",
       "category": "knowledge-base",
       "target_models": [
-        "claude-3-7-sonnet",
-        "claude-3-5-sonnet",
-        "claude-3-5-haiku",
-        "gemini-3.8-flash",
-        "gemini-3.5-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "kb-infra-worker",
       "path": "skills/kb-infra-worker",
       "category": "knowledge-base",
       "target_models": [
-        "claude-3-7-sonnet",
-        "claude-3-5-sonnet",
-        "claude-3-5-haiku",
-        "gemini-3.8-flash",
-        "gemini-3.5-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "kb-openapi-worker",
       "path": "skills/kb-openapi-worker",
       "category": "knowledge-base",
       "target_models": [
-        "claude-3-7-sonnet",
-        "claude-3-5-sonnet",
-        "claude-3-5-haiku",
-        "gemini-3.8-flash",
-        "gemini-3.5-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "kb-orchestrator",
       "path": "skills/kb-orchestrator",
       "category": "knowledge-base",
       "target_models": [
-        "claude-3-7-sonnet",
-        "claude-3-5-sonnet",
-        "claude-3-5-haiku",
-        "gemini-3.8-flash",
-        "gemini-3.5-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "kb-sad-generator",
       "path": "skills/kb-sad-generator",
       "category": "architecture",
       "target_models": [
-        "claude-3-7-sonnet",
-        "claude-3-opus",
-        "gemini-3.1-pro",
-        "gemini-2.5-pro"
-      ]
+        "gemini-4-neon",
+        "claude-opus-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "model_tier": "reasoning"
     },
     {
       "name": "kb-service-worker",
       "path": "skills/kb-service-worker",
       "category": "knowledge-base",
       "target_models": [
-        "claude-3-7-sonnet",
-        "claude-3-5-sonnet",
-        "claude-3-5-haiku",
-        "gemini-3.8-flash",
-        "gemini-3.5-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "mobile-design",
       "path": "skills/mobile-design",
       "category": "design",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "observability-architect",
       "path": "skills/observability-architect",
       "category": "architecture",
       "target_models": [
-        "gemini-3.1-pro",
-        "gemini-2.5-pro",
-        "gemini-pro"
-      ]
+        "gemini-4-neon",
+        "claude-opus-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "model_tier": "reasoning"
     },
     {
       "name": "product-manager-toolkit",
       "path": "skills/product-manager-toolkit",
       "category": "product",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "qa-agent",
       "path": "skills/qa-agent",
       "category": "testing",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "startup-metrics-framework",
       "path": "skills/startup-metrics-framework",
       "category": "analytics",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "test-driven-development",
       "path": "skills/test-driven-development",
       "category": "testing",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "testing-guidelines",
       "path": "skills/testing-guidelines",
       "category": "testing",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
+    },
+    {
+      "name": "tool-repo-task-tracker",
+      "path": "skills/tool-repo-task-tracker",
+      "category": "tool-adapter",
+      "adapter_type": "task-tracker",
+      "model_tier": "balanced",
+      "target_models": [
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ]
+    },
+    {
+      "name": "tool-stitch-mcp",
+      "path": "skills/tool-stitch-mcp",
+      "category": "tool-adapter",
+      "adapter_type": "ui-design-tool",
+      "model_tier": "balanced",
+      "target_models": [
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
       ]
     },
     {
@@ -1232,44 +1477,71 @@
       "path": "skills/ui-ux-pro-max",
       "category": "design",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "vertex-ai-api-dev",
       "path": "skills/vertex-ai-api-dev",
       "category": "ai",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "workflow-automation",
       "path": "skills/workflow-automation",
       "category": "workflow",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     },
     {
       "name": "writing-plans",
       "path": "skills/writing-plans",
       "category": "planning",
       "target_models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash",
-        "gemini-flash"
-      ]
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
     }
-  ]
+  ],
+  "model_tiers": {
+    "orchestrator": [
+      "gemini-4-neon-extra-high",
+      "gemini-4-neon",
+      "claude-opus-5-5"
+    ],
+    "reasoning": [
+      "gemini-4-neon",
+      "claude-opus-5-5",
+      "claude-sonnet-5-5"
+    ],
+    "balanced": [
+      "gemini-4-argon",
+      "claude-sonnet-5-5",
+      "gemini-4-neon",
+      "gpt-oss-120b"
+    ],
+    "fast": [
+      "gemini-4-hydrogen",
+      "gemini-3.8-flash",
+      "gemini-4-argon"
+    ]
+  }
 }

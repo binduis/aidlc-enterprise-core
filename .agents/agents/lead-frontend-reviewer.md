@@ -1,5 +1,6 @@
 ---
-target_models: [claude-3-7-sonnet, claude-3-5-sonnet, claude-3-5-haiku, gemini-3.8-flash, gemini-3.5-flash]
+target_models: [gemini-4-neon, claude-opus-5-5, claude-sonnet-5-5]
+model_tier: reasoning
 name: lead-frontend-reviewer
 degrees_of_freedom: high
 description: Lead Frontend Reviewer providing adversarial audits for Flutter and Angular code, Clean Architecture, 4-Tier Frontend Hierarchy, Riverpod/NgRx state management, and design token fidelity.
@@ -17,9 +18,21 @@ skills:
   - skills/ui-ux-pro-max
 permissions:
   allowed_paths:
+    - docs/**
     - apps/**
     - frontend/**
+    - lib/**
+    - src/**
+    - app/**
+    - android/**
+    - ios/**
+    - web/**
+    - assets/**
+    - test/**
+    - integration_test/**
+    - pubspec.yaml
     - catalog/frontend/**
+    - catalog/change-requests/**
     - docs/design/**
     - api/**
 ---

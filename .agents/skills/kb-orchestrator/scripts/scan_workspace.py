@@ -67,6 +67,15 @@ DEFAULT_STACK_PROFILES: Dict[str, Any] = {
             ],
             "ignore_globs": ["test/**", "*_test.dart", ".dart_tool/**", "build/**"]
         },
+        "android": {
+            "markers": ["app/src/main/AndroidManifest.xml", "app/build.gradle.kts", "app/build.gradle"],
+            "high_signal_globs": [
+                "app/build.gradle*", "settings.gradle*", "app/src/main/AndroidManifest.xml",
+                "app/src/main/java/**/*.kt", "app/src/main/java/**/*.java",
+                "app/src/main/kotlin/**/*.kt", "app/src/main/res/navigation/*.xml"
+            ],
+            "ignore_globs": ["**/build/**", "**/.gradle/**", "**/src/test/**", "**/src/androidTest/**"]
+        },
         "java": {
             "markers": ["pom.xml", "build.gradle", "build.gradle.kts"],
             "high_signal_globs": [
@@ -112,6 +121,7 @@ def ensure_directories(kb_root: Path) -> None:
         kb_root / "catalog" / "inception" / "prd",
         kb_root / "catalog" / "inception" / "brd",
         kb_root / "catalog" / "inception" / "analytics",
+        kb_root / "catalog" / "change-requests",
         kb_root / "catalog" / "domains",
         kb_root / "catalog" / "database" / "schemas",
         kb_root / "catalog" / "openapi",
@@ -293,15 +303,68 @@ def run_git(repo_dir: Path, args: List[str]) -> Optional[str]:
     return None
 
 
+KB_OWNED_PREFIXES = (
+    ".agents/",
+    "catalog/",
+    "state/",
+    "graph/",
+    "docs/catalog/",
+    "docs/state/",
+    "docs/graph/",
+    "docs/framework/",
+    "docs/viewer.html",
+    "docs/llms.txt",
+    "viewer.html",
+    "llms.txt",
+    "AIDLC_BLUEPRINT.md",
+    "KB_PLAYBOOK.md",
+)
+
+
+def is_kb_owned_path(rel_path: str) -> bool:
+    norm = rel_path.replace("\\", "/").lstrip("./")
+    return any(norm == p or norm.startswith(p) for p in KB_OWNED_PREFIXES)
+
+
+def resolve_kb_root(base_root: Path, explicit_kb_root: Optional[str] = None) -> Path:
+    """
+    Resolves the Knowledge Base root directory:
+    - Dedicated multi-repo KB: `.` (catalog/, state/, graph/ at repo root)
+    - Embedded single-repo/monorepo KB: `docs/` (docs/catalog/, docs/state/, docs/graph/)
+    Honors explicit non-default `--kb-root` paths; when omitted or `.`, auto-detects `docs/`
+    if `docs/state/project-config.json` or `docs/catalog/` exists.
+    """
+    base = base_root.resolve()
+    if explicit_kb_root and explicit_kb_root not in (".", "auto"):
+        cand = Path(explicit_kb_root)
+        return cand.resolve() if cand.is_absolute() else (base / cand).resolve()
+
+    if (base / "docs" / "state" / "project-config.json").exists():
+        return (base / "docs").resolve()
+
+    root_cfg_path = base / "state" / "project-config.json"
+    if root_cfg_path.exists():
+        cfg = load_json(root_cfg_path, {})
+        kb_rel = str(cfg.get("workspace", {}).get("kb_root", ".")).strip() or "."
+        return (base / kb_rel).resolve()
+
+    if (base / "docs" / "catalog").exists() and not (base / "catalog").exists():
+        return (base / "docs").resolve()
+
+    return base
+
+
 def classify_changed_files(changed_files: List[str]) -> List[str]:
     targets: Set[str] = set()
     for f in changed_files:
+        if is_kb_owned_path(f):
+            continue
         low = f.lower()
-        if any(p in low for p in (".sql", ".prisma", "migration", "entity", "models.py", "dbcontext")):
+        if any(p in low for p in (".sql", ".prisma", "migration", "entity", "models.py", "dbcontext", "drift", "dao", "database")):
             targets.update(["database", "service"])
         if any(p in low for p in ("controller", "route", "router", "api", "openapi", "swagger", "endpoint", "views.py")):
             targets.update(["openapi", "service"])
-        if any(p in low for p in (".component.ts", ".component.html", ".dart", ".tsx", ".jsx", ".vue", ".scss", "theme", "tokens")):
+        if any(p in low for p in (".component.ts", ".component.html", ".dart", ".kt", ".tsx", ".jsx", ".vue", ".scss", "theme", "tokens", "androidmanifest.xml")):
             targets.add("frontend")
         if any(p in low for p in ("dockerfile", "docker-compose", ".tf", "k8s/", "helm/", "cloudbuild", ".github/workflows")):
             targets.add("infra")
@@ -316,7 +379,17 @@ def detect_repo_stacks_and_archetype(repo_dir: Path) -> Tuple[List[str], str]:
         stacks.append("angular")
     if (repo_dir / "pubspec.yaml").exists():
         stacks.append("flutter")
-    if (repo_dir / "pom.xml").exists() or (repo_dir / "build.gradle").exists() or (repo_dir / "build.gradle.kts").exists():
+    if (
+        (repo_dir / "app" / "src" / "main" / "AndroidManifest.xml").exists()
+        or ((repo_dir / "app" / "build.gradle.kts").exists() and "flutter" not in stacks)
+        or ((repo_dir / "app" / "build.gradle").exists() and "flutter" not in stacks)
+    ):
+        stacks.append("android")
+    if (
+        (repo_dir / "pom.xml").exists()
+        or ((repo_dir / "build.gradle").exists() and "android" not in stacks and "flutter" not in stacks)
+        or ((repo_dir / "build.gradle.kts").exists() and "android" not in stacks and "flutter" not in stacks)
+    ):
         stacks.append("java")
     if (repo_dir / "go.mod").exists():
         stacks.append("golang")
@@ -329,7 +402,7 @@ def detect_repo_stacks_and_archetype(repo_dir: Path) -> Tuple[List[str], str]:
     if list(repo_dir.glob("*.tf")) or (repo_dir / "Chart.yaml").exists() or (repo_dir / "kustomization.yaml").exists():
         stacks.append("infra")
 
-    if "angular" in stacks or "flutter" in stacks:
+    if "angular" in stacks or "flutter" in stacks or "android" in stacks:
         archetype = "frontend"
     elif "step-functions-monorepo" in stacks:
         archetype = "step-functions-monorepo"
@@ -341,15 +414,42 @@ def detect_repo_stacks_and_archetype(repo_dir: Path) -> Tuple[List[str], str]:
     return (stacks or ["generic"], archetype)
 
 
-def discover_repositories(workspace_root: Path, kb_root: Path) -> List[Path]:
+def resolve_repo_topology(workspace_root: Path, kb_root: Path, cli_mode: str) -> str:
+    if cli_mode in ("single-repo", "single_repo"):
+        return "single_repo"
+    if cli_mode in ("multi-repo", "multi_repo"):
+        return "multi_repo"
+    cfg = load_json(kb_root / "state" / "project-config.json", {})
+    topo = str(cfg.get("workspace", {}).get("repo_topology", "")).strip().lower()
+    if topo in ("single_repo", "single-repo"):
+        return "single_repo"
+    if topo in ("multi_repo", "multi-repo"):
+        return "multi_repo"
+    if kb_root.resolve() != workspace_root.resolve():
+        return "single_repo"
+    # Auto-detect single_repo if application source markers exist at workspace_root itself
+    app_markers = [
+        "pubspec.yaml", "package.json", "go.mod", "pom.xml",
+        "pyproject.toml", "requirements.txt", "composer.json",
+        "app/src/main/AndroidManifest.xml", "angular.json",
+    ]
+    if any((workspace_root / m).exists() for m in app_markers):
+        return "single_repo"
+    return "multi_repo"
+
+
+def discover_repositories(workspace_root: Path, kb_root: Path, topology: str) -> List[Path]:
+    if topology == "single_repo":
+        return [workspace_root]
+
     repos: List[Path] = []
     for candidate_parent in [workspace_root, workspace_root.parent]:
         if not candidate_parent.exists():
             continue
         for child in sorted(candidate_parent.iterdir()):
-            if not child.is_dir() or child.name.startswith(".") or child.name in ("New_Agents_Skills", "Skills_BK", "node_modules", "state", "catalog", "graph"):
+            if not child.is_dir() or child.name.startswith(".") or child.name in ("New_Agents_Skills", "Skills_BK", "node_modules", "state", "catalog", "graph", "docs"):
                 continue
-            if child.resolve() == kb_root.resolve():
+            if child.resolve() == workspace_root.resolve() or child.resolve() == kb_root.resolve():
                 continue
             if (child / ".git").exists() and child not in repos:
                 repos.append(child)
@@ -358,11 +458,24 @@ def discover_repositories(workspace_root: Path, kb_root: Path) -> List[Path]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="3-Tier Incremental Git-Diff & Lifecycle-Aware Scanner")
-    parser.add_argument("--workspace-root", default=".", help="Path to KB or workspace root")
+    parser.add_argument("--workspace-root", default=".", help="Path to the repository or workspace root")
+    parser.add_argument(
+        "--kb-root",
+        default="auto",
+        help="Path to the Knowledge Base root (default: auto -> detects `docs/` in single-repo projects or `.` in dedicated KB repos)",
+    )
+    parser.add_argument(
+        "--mode",
+        choices=["auto", "single-repo", "multi-repo"],
+        default="auto",
+        help="Repository topology mode: auto (reads state/project-config.json or detects app markers), single-repo (scan only this repo, never ../), or multi-repo (scan sibling repos in ../)",
+    )
     parser.add_argument("--force-full", action="store_true", help="Force full scan of all repositories")
     args = parser.parse_args()
 
-    kb_root = Path(args.workspace_root).resolve()
+    workspace_root = Path(args.workspace_root).resolve()
+    kb_root = resolve_kb_root(workspace_root, args.kb_root)
+    topology = resolve_repo_topology(workspace_root, kb_root, args.mode)
     ensure_directories(kb_root)
 
     # 1. Ensure state/stack-profiles.json and state/scan-ledger.json exist
@@ -398,7 +511,7 @@ def main() -> int:
 
     # 3. Tier 1 & Tier 2: Scan Git repositories incrementally across 4 scan statuses
     work_queue_path = kb_root / "state" / "work-queue.json"
-    discovered_repos = discover_repositories(kb_root, kb_root)
+    discovered_repos = discover_repositories(workspace_root, kb_root, topology)
     new_repos_queue: Dict[str, Any] = {}
     inventory_rows: List[str] = []
 
@@ -437,12 +550,18 @@ def main() -> int:
                 for line in diff_out.splitlines():
                     parts = line.split("\t")
                     if len(parts) >= 2:
-                        changed_files.append(parts[-1].strip())
+                        cand = parts[-1].strip()
+                        if topology == "single_repo" and is_kb_owned_path(cand):
+                            continue
+                        changed_files.append(cand)
 
         if not changed_files:
             tracked_out = run_git(repo_dir, ["ls-files"])
             if tracked_out:
-                changed_files = [f.strip() for f in tracked_out.splitlines() if f.strip()][:500]
+                tracked = [f.strip() for f in tracked_out.splitlines() if f.strip()]
+                if topology == "single_repo":
+                    tracked = [f for f in tracked if not is_kb_owned_path(f)]
+                changed_files = tracked[:500]
 
         affected_targets = classify_changed_files(changed_files)
         if not affected_targets:
@@ -495,7 +614,8 @@ last_verified: {today_str}
     inv_path.write_text(inv_md, encoding="utf-8")
 
     work_queue_payload = {
-        "version": "10.0.0",
+        "version": "10.2.0",
+        "repo_topology": topology,
         "generated_at": now_iso,
         "protected_contracts": protected_contracts,
         "repositories": new_repos_queue,
@@ -504,7 +624,7 @@ last_verified: {today_str}
 
     pending_count = sum(1 for r in new_repos_queue.values() if r.get("status") in ("FULL_SCAN", "DELTA_SCAN", "CONTRACT_AUDIT_ONLY"))
     print(
-        f"[scan_workspace] Completed scan: {len(new_repos_queue)} repos ({pending_count} queued), "
+        f"[scan_workspace] Mode: {topology} | Completed scan: {len(new_repos_queue)} repos ({pending_count} queued), "
         f"{len(ledger_entries)} catalog artifacts ({len(protected_contracts)} protected contracts)."
     )
     return 0

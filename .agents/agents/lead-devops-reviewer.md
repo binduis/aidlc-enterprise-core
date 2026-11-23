@@ -1,5 +1,6 @@
 ---
-target_models: [claude-3-7-sonnet, claude-3-5-sonnet, claude-3-5-haiku, gemini-3.8-flash, gemini-3.5-flash]
+target_models: [gemini-4-neon, claude-opus-5-5, claude-sonnet-5-5]
+model_tier: reasoning
 name: lead-devops-reviewer
 degrees_of_freedom: high
 description: Lead Cloud Infrastructure Reviewer auditing Dockerfiles, Terraform modules, CI/CD pipelines, catalog/infrastructure/ specs, and security hardening.
@@ -17,6 +18,7 @@ skills:
   - skills/observability-architect
 permissions:
   allowed_paths:
+    - docs/**
     - catalog/infrastructure/**
     - deploy/**
     - .github/**

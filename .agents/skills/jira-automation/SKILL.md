@@ -1,17 +1,24 @@
 ---
-target_models: [claude-3-7-sonnet, claude-3-5-sonnet, claude-3-5-haiku, gemini-3.8-flash, gemini-3.5-flash]
+target_models: [gemini-4-argon, claude-sonnet-5-5, gemini-4-neon, gpt-oss-120b]
 name: jira-automation
+category: tool-adapter
+adapter_type: task-tracker
 degrees_of_freedom: medium
-description: "Automate Jira tasks via Rube MCP (Composio): issues, projects, sprints, boards, comments, users. Always search tools first for current schemas."
+description: "Pluggable Jira Task Tracker Adapter (Atlassian MCP, Rube/Composio MCP, or Jira CLI): bidirectional issue creation, sprint/Kanban intake, status transitions, and comments. Falls back cleanly to tool-repo-task-tracker when offline."
 risk: critical
 source: community
 date_added: "2026-02-27"
 ---
 ### Execution Autonomy & Degrees of Freedom
 - **Autonomy Level**: Medium Degree of Freedom (Pattern-Guided)
-- **Guidance**: Adhere to architectural patterns, interfaces, and conventions while adapting implementation logic to domain needs.
+- **Adapter Contract**: Implements the Universal Task Tracker Adapter Interface (`sync_outbound_tasks`, `get_task`, `list_ready_tasks`, `transition_task`) alongside `skills/tool-repo-task-tracker`.
+- **Project Configuration**: Always read `state/project-config.json` first for `tracker.project_key`, `tracker.methodology` (`scrum` | `kanban`), and `tracker.mcp_adapter` (`atlassian` | `rube` | `cli`). If Jira MCP is not connected or `tracker.provider == "repo-task-list"`, fall back automatically to `skills/tool-repo-task-tracker` (`state/agile-backlog.json` + `state/TASKS.md`) so work is never blocked.
+- **Bidirectional Sync**:
+  - **Outbound**: Generate/sync Epics, Stories, and Dev/Lead/QA Sub-tasks from `APPROVED` specs or CR `05-WBS.md` and persist returned Jira keys into `state/agile-backlog.json` and `05-WBS.md`.
+  - **Inbound**: Pull existing Jira tickets (`PROJ-123`) as the starting point for work, transition to `In Progress`, and post paired Lead Reviewer `STATUS: OK` summaries before transitioning to `In Review` / `Done`.
+- **Scrum vs. Kanban**: In `scrum`, assign tasks to active/planned sprints with estimates/story points; in `kanban`, prioritize directly on the board (`Ready -> In Progress -> In Review -> Done`) without sprint assignment.
 
-# Jira Automation via Rube MCP
+# Jira Automation Adapter (`jira-automation`)
 
 Automate Jira operations through Composio's Jira toolkit via Rube MCP.
 

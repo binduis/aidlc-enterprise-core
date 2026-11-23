@@ -2,12 +2,7 @@
 name: kb-infra-worker
 description: Infrastructure, Multi-Environment Cloud Discovery & Site Survey Worker. Supports scanning existing IaC repositories OR live multi-environment cloud accounts (via read-only credentials) to bootstrap an infra repository and synthesize Configuration Management Plan (CMP) and Cloud Deployment Site Survey documentation in catalog/infrastructure/.
 degrees_of_freedom: medium
-target_models:
-  - claude-3-7-sonnet
-  - claude-3-5-sonnet
-  - claude-3-5-haiku
-  - gemini-3.8-flash
-  - gemini-3.5-flash
+target_models: [gemini-4-argon, claude-sonnet-5-5, gemini-4-neon, gpt-oss-120b]
 ---
 
 # Infrastructure, Multi-Environment Cloud Discovery & Site Survey Worker (`kb-infra-worker`)

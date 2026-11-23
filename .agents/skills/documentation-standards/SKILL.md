@@ -1,16 +1,26 @@
 ---
-target_models: [claude-3-7-sonnet, claude-3-5-sonnet, claude-3-5-haiku, gemini-3.8-flash, gemini-3.5-flash]
+target_models: [gemini-4-argon, claude-sonnet-5-5, gemini-4-neon, gpt-oss-120b]
 name: documentation-standards
 degrees_of_freedom: high
-description: Documentation standards for UI components and services
-globs: lib/**/*.dart, lib/**/*.documentation.md
+description: Universal Knowledge Base markdown standards (YAML frontmatter, mandatory Table of Contents, BRD/FRS & ADR conventions) plus Flutter/Dart UI component documentation standards.
+globs: ["catalog/**/*.md", "lib/**/*.dart", "lib/**/*.documentation.md"]
 alwaysApply: false
 ---
 ### Execution Autonomy & Degrees of Freedom
 - **Autonomy Level**: High Degree of Freedom (Goal-Oriented / Heuristic)
-- **Guidance**: Focus on qualitative outcomes, user objectives, and design principles. Adapt structure dynamically without rigid constraints.
+- **Guidance**: Apply Section 0 (Universal KB & Catalog Markdown Standards) to ALL `catalog/` and `state/` markdown files across every tech stack. Apply Sections 1-2 (`@carddoc`, DartDoc) strictly when documenting Flutter/Dart repositories.
 
 # Documentation Standards
+
+## 0. Universal Knowledge Base & Catalog Markdown Standards
+- **Mandatory YAML Frontmatter**: Every Markdown file in `catalog/` and `state/` MUST start with `id`, `type`, `status` (`PROPOSED | APPROVED | IMPLEMENTED | DRIFTED | DEPRECATED`), `owner_agent`, `upstream_refs`, `downstream_services`, and `last_verified` (`YYYY-MM-DD`).
+- **Mandatory Table of Contents**: Place an explicit `## Table of Contents` immediately after the top `# Title` so humans and AI agents can navigate O(1) without scanning the entire file.
+- **BRD / FRS Equivalence**: BRD and FRS represent equivalent functional specifications; emit `FRS` formatting whenever external client sign-off/delivery is required.
+- **Two-Part `README.md` Standard (All Repositories)**:
+  - **Part 1 (Developer, QA & Operations Guide — ALWAYS FIRST)**: Project overview, prerequisites, local environment setup, running the app/scripts, executing unit/widget/E2E tests and verification checks, and build/deployment instructions.
+  - **Part 2 (Knowledge Base & Autonomous Development Workflow — SECOND)**: Links to `catalog/`, `state/TASKS.md`, `docs/framework/`, `/project-setup`, `/sdlc-orchestration`, `/cr-orchestration`, and `viewer.html`.
+  - In `single_repo` application projects, NEVER overwrite an existing `README.md` or `.gitignore`—preserve Part 1 and append Part 2 cleanly.
+- **Role-Neutral Vocabulary**: Do not hardcode project-specific RBAC role names or ticket prefixes in reusable templates; derive roles and `<PROJECT_KEY>` from `state/project-config.json` and the feature PRD/BRD.
 
 
 ## Contents & Quick Index
@@ -219,13 +229,13 @@ Format:
 ## [4.9.0] - 2026-06-01
 
 ### Added
-- feat(CAERCI-2374): Group-level CXO dashboard with department cost aggregation
+- feat(PROJ-2374): Group-level CXO dashboard with department cost aggregation
 
 ### Fixed
-- fix(CAERCI-1234): Auth token refresh no longer causes forced logout on slow network conditions
+- fix(PROJ-1234): Auth token refresh no longer causes forced logout on slow network conditions
 
 ### Changed
-- refactor(CAERCI-5678): Billing repository consolidated into a single provider module
+- refactor(PROJ-5678): Billing repository consolidated into a single provider module
 
 ```
 

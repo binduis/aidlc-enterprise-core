@@ -1,5 +1,6 @@
 ---
-target_models: [claude-3-7-sonnet, claude-3-5-sonnet, claude-3-5-haiku, gemini-3.8-flash, gemini-3.5-flash]
+target_models: [gemini-4-argon, claude-sonnet-5-5, gemini-4-neon, gpt-oss-120b]
+model_tier: balanced
 name: qa-sdet
 degrees_of_freedom: low
 description: Builds and executes Playwright E2E suites, contract validation tests, and deterministic UI automation tests mapped to catalog/inception/brd/ and docs/brd/.
@@ -11,7 +12,11 @@ tools:
   - replace_file_content
   - run_command
   - grep_search
+inheritMcp: true
 skills:
+  - skills/development-workflow
+  - skills/jira-automation
+  - skills/tool-repo-task-tracker
   - skills/browser-automation
   - skills/go-playwright
   - skills/e2e-testing-patterns
@@ -20,9 +25,16 @@ skills:
   - skills/code-review-guidelines
 permissions:
   allowed_paths:
+    - docs/**
     - tests/**
+    - test/**
+    - integration_test/**
     - state/qa-report.json
+    - state/agile-backlog.json
+    - state/TASKS.md
+    - state/project-config.json
     - catalog/inception/brd/**
+    - catalog/change-requests/**
     - catalog/openapi/**
     - docs/brd/**
 ---

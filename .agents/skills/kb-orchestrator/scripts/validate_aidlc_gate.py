@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Set
 
-from scan_workspace import parse_yaml_frontmatter, save_json, scan_catalog_lifecycle
+from scan_workspace import parse_yaml_frontmatter, resolve_kb_root, save_json, scan_catalog_lifecycle
 
 
 REQUIRED_FRONTMATTER_KEYS = ["id", "type", "status"]
@@ -68,7 +68,7 @@ def promote_artifact_status(file_path: Path, today_str: str) -> bool:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate AIDLC Phase 1 -> Phase 2 Lineage Gate")
-    parser.add_argument("--kb-root", default=".", help="Path to the Knowledge Base root")
+    parser.add_argument("--kb-root", default="auto", help="Path to the Knowledge Base root (auto-detects `docs/` in single-repo projects or `.` in multi-repo KBs)")
     parser.add_argument(
         "--promote",
         action="store_true",
@@ -76,7 +76,7 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    kb_root = Path(args.kb_root).resolve()
+    kb_root = resolve_kb_root(Path(".").resolve(), args.kb_root)
     ledger_entries, _, _, _ = scan_catalog_lifecycle(kb_root)
     now_iso = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     today_str = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
@@ -107,7 +107,7 @@ def main() -> int:
                     }
                 )
 
-        if art_type not in ("PRD", "SAD", "ADR", "DESIGN_TOKENS", "INFRA", "DOMAIN", "DATABASE", "FRONTEND", "OPENAPI") and not upstream_refs:
+        if art_type not in ("PRD", "FRS", "SDD", "HLE", "WBS", "DECK", "PROPOSAL", "SAD", "ADR", "DESIGN_TOKENS", "INFRA", "DOMAIN", "DATABASE", "FRONTEND", "OPENAPI") and not upstream_refs:
             warnings.append(
                 {
                     "artifact_id": art_id,
@@ -142,14 +142,14 @@ def main() -> int:
 
     if gate_passed and args.promote:
         for entry in ledger_entries:
-            if entry["status"] == "PROPOSED" and entry["path"].startswith("catalog/inception/"):
+            if entry["status"] == "PROPOSED" and entry["path"].startswith("catalog/"):
                 target_file = kb_root / entry["path"]
                 if promote_artifact_status(target_file, today_str):
                     entry["status"] = "APPROVED"
                     promoted_ids.append(entry["id"])
 
     gate_report = {
-        "version": "10.0.0",
+        "version": "10.2.0",
         "evaluated_at": now_iso,
         "gate_status": "PASS" if gate_passed else "BLOCKED",
         "total_artifacts_checked": len(ledger_entries),

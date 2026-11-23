@@ -2,12 +2,7 @@
 name: kb-frontend-worker
 description: Dedicated 4-Tier Frontend & Design Token Worker for Angular & Flutter. Extracts the strict 4-Tier Frontend Hierarchy (Route -> Page/Screen -> Feature/Domain Component -> Shared/Atomic Design System Component), performs 2-Hop State-to-HTTP API resolution, and extracts Design Tokens.
 degrees_of_freedom: medium
-target_models:
-  - claude-3-7-sonnet
-  - claude-3-5-sonnet
-  - claude-3-5-haiku
-  - gemini-3.8-flash
-  - gemini-3.5-flash
+target_models: [gemini-4-argon, claude-sonnet-5-5, gemini-4-neon, gpt-oss-120b]
 ---
 
 # Dedicated 4-Tier Frontend & Design Token Worker (`kb-frontend-worker`)

@@ -1,5 +1,6 @@
 ---
-target_models: [claude-3-7-sonnet, claude-3-5-sonnet, claude-3-5-haiku, gemini-3.8-flash, gemini-3.5-flash]
+target_models: [gemini-4-argon, claude-sonnet-5-5, gemini-4-neon, gpt-oss-120b]
+model_tier: balanced
 name: devops-engineer
 degrees_of_freedom: low
 description: Automates cloud infrastructure, Dockerfiles, GCP services, CI/CD deployment pipelines, and catalog/infrastructure/ topology specs (V10 AIDLC alias for devops).
@@ -11,8 +12,12 @@ tools:
   - replace_file_content
   - run_command
   - grep_search
+inheritMcp: true
 skills:
   - skills/kb-infra-worker
+  - skills/development-workflow
+  - skills/jira-automation
+  - skills/tool-repo-task-tracker
   - skills/github-actions-templates
   - skills/docker-expert
   - skills/ci-cd-and-automation
@@ -23,7 +28,12 @@ skills:
   - skills/commit-message-conventions
 permissions:
   allowed_paths:
+    - docs/**
     - catalog/infrastructure/**
+    - catalog/change-requests/**
+    - state/agile-backlog.json
+    - state/TASKS.md
+    - state/project-config.json
     - graph/fragments/**
     - deploy/**
     - .github/**

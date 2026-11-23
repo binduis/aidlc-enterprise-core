@@ -2,12 +2,7 @@
 name: kb-orchestrator
 description: Master orchestrator for the Dual-Process Knowledge Base (Forward-Engineering AIDLC + Reverse-Engineering Code Discovery). Coordinates 3-tier incremental git-diff scanning, non-destructive contract protection, AIDLC lineage gates, cross-layer graph assembly, and offline viewer bundling.
 degrees_of_freedom: low
-target_models:
-  - claude-3-7-sonnet
-  - claude-3-5-sonnet
-  - claude-3-5-haiku
-  - gemini-3.8-flash
-  - gemini-3.5-flash
+target_models: [gemini-4-argon, claude-sonnet-5-5, gemini-4-neon, gpt-oss-120b]
 ---
 
 # Knowledge Base Orchestrator (`kb-orchestrator`)
@@ -24,15 +19,19 @@ target_models:
 ---
 
 ## 1. Purpose & Dual-Process Architecture
-The `kb-orchestrator` skill governs the **Platform Knowledge Base (`platform-knowledge-base`)** as a unified, deterministic truth engine bridging two continuous engineering streams:
-- **Forward-Engineering (AIDLC Phase 1 & Phase 2)**: Product Managers, Business Analysts, Product Designers, and Principal Architects author `PROPOSED` artifacts in `catalog/inception/`, `catalog/frontend/`, `catalog/database/`, `catalog/openapi/`, and `catalog/architecture/`. The orchestrator validates end-to-end lineage (`PRD -> BRD -> UI Route/Design -> DB Schema -> OpenAPI Contract`) via `validate_aidlc_gate.py` and promotes complete sets to `APPROVED`.
-- **Reverse-Engineering & Drift Reconciliation (AIDLC Phase 3)**: Extracts actual routes, components, services, database tables, and OpenAPI endpoints from polyglot application repositories (`../<repo-name>` or workspace submodules), compares them against `APPROVED`/`IMPLEMENTED` contracts, logs drift to `state/diffs/<repo_name>.patch`, and assembles the unified cross-layer system graph (`graph/system-graph.json`) and self-contained offline portal (`viewer.html`).
+The `kb-orchestrator` skill governs the **Platform Knowledge Base** in BOTH supported repository topologies:
+- **Multi-Repo Control Plane (`workspace.repo_topology: "multi_repo"`, `kb_root: "."`)**: Dedicated KB repo (`catalog/`, `state/`, `graph/` at root) alongside sibling application, microservice, library, and infra repos in `../`.
+- **Single-Repo / Monorepo Embedded KB (`workspace.repo_topology: "single_repo"`, `kb_root: "docs"`)**: Only `.agents/` and `docs/` live at the app root — all KB folders sit cleanly inside `docs/` (`docs/catalog/`, `docs/state/`, `docs/graph/`, `docs/framework/`, `docs/llms.txt`, `docs/viewer.html`). All scripts (`scan_workspace.py`, `validate_aidlc_gate.py`, `build_master_graph.py`, `bundle_viewer_data.py`) auto-detect `docs/` when `docs/state/project-config.json` or `docs/catalog/` exists, scan **only the current repo**, ignore `docs/` KB folders in code diffs, and NEVER scan `../` sibling folders.
+
+It bridges two continuous engineering streams:
+- **Forward-Engineering (AIDLC Phase 1 & Phase 2)**: Product Managers, Business Analysts, Product Designers, and Principal Architects author `PROPOSED` artifacts in `catalog/inception/`, `catalog/change-requests/`, `catalog/domains/`, `catalog/frontend/`, `catalog/database/`, and `catalog/openapi/`. The orchestrator validates end-to-end lineage via `validate_aidlc_gate.py` and promotes complete sets to `APPROVED`.
+- **Reverse-Engineering & Drift Reconciliation (AIDLC Phase 3)**: Extracts actual routes, components, services, database tables, and OpenAPI endpoints from either the embedded app repo (`single_repo`) or sibling repos (`multi_repo`), compares them against `APPROVED`/`IMPLEMENTED` contracts, logs drift to `state/diffs/<repo_name>.patch`, and assembles `graph/system-graph.json` and `viewer.html`.
 
 ---
 
 ## 2. Degrees of Freedom & Operational Guardrails
 - **Degree of Freedom**: **LOW**
-- **Strict Script Execution**: Always run the four deterministic Python 3 standard-library scripts in `skills/kb-orchestrator/scripts/` rather than improvising ad-hoc shell regexes or manually editing `graph/system-graph.json`.
+- **Strict Script Execution**: Always run the deterministic Python 3 standard-library scripts in `.agents/skills/kb-orchestrator/scripts/` (`install_into_repo.py`, `scan_workspace.py`, `validate_aidlc_gate.py`, `build_master_graph.py`, `bundle_viewer_data.py`, `sync_models.py`) rather than improvising ad-hoc shell regexes or manually editing `graph/system-graph.json`.
 - **Zero External Dependencies**: All scripts in `skills/kb-orchestrator/scripts/` use **100% Python 3 standard library** (`os`, `sys`, `json`, `re`, `subprocess`, `hashlib`, `datetime`, `pathlib`) so they execute reliably in air-gapped or fresh environments.
 - **Non-Destructive Contract Protection**: NEVER overwrite a `PROPOSED` or `APPROVED` specification in `catalog/` when source code has not yet implemented the feature.
 

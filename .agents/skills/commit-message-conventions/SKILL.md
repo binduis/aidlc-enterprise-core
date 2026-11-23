@@ -1,5 +1,5 @@
 ---
-target_models: [claude-3-7-sonnet, claude-3-5-sonnet, claude-3-5-haiku, gemini-3.8-flash, gemini-3.5-flash]
+target_models: [gemini-4-hydrogen, gemini-3.8-flash, gemini-4-argon]
 name: commit-message-conventions
 degrees_of_freedom: low
 description: Conventional commit message format (JIRA tickets optional)
@@ -68,9 +68,9 @@ or
 ## JIRA Ticket Reference
 
 
-- Include the JIRA ticket ID in the scope if the commit is related to a ticket: `feat(CAERCI-1234): ...`
+- Include the JIRA ticket ID in the scope if the commit is related to a ticket: `feat(PROJ-1234): ...`
 - If the commit is NOT related to a JIRA ticket, omit the ticket ID and parentheses: `feat: ...`
-- The project key is `CAERCI`
+- Read the project key (`<PROJECT_KEY>`, e.g., `PROJ`) from `state/project-config.json` (`tracker.project_key`)
 - If a commit spans multiple tickets, use the primary ticket
 
 
@@ -96,7 +96,7 @@ or
 ## Footer (optional)
 
 
-- Reference related tickets: `Related: CAERCI-5678`
+- Reference related tickets: `Related: PROJ-5678`
 - Note breaking changes: `BREAKING CHANGE: description`
 
 
@@ -105,19 +105,19 @@ or
 
 Good:
 ```
-feat(CAERCI-2374): add group-level CXO dashboard
+feat(PROJ-2374): add group-level CXO dashboard
 
 
 Implements department-level cost aggregation view for CXO users
 with drill-down capability into project costs.
 
 
-Related: CAERCI-2370
+Related: PROJ-2370
 ```
 
 
 ```
-fix(CAERCI-1234): resolve auth token refresh causing logout
+fix(PROJ-1234): resolve auth token refresh causing logout
 
 
 The refresh token was being cleared before the new token arrived,
@@ -126,7 +126,7 @@ causing an unauthorized redirect loop on slow connections.
 
 
 ```
-test(CAERCI-456): add unit tests for tenant status guard
+test(PROJ-456): add unit tests for tenant status guard
 ```
 
 
@@ -134,7 +134,7 @@ Bad:
 ```
 updated stuff          (no type, vague)
 fix: bug fix           (vague subject)
-CAERCI-123 changes     (no type prefix, vague)
+PROJ-123 changes     (no type prefix, vague)
 ```
 
 
@@ -159,8 +159,8 @@ Files inside `planning_docs/` MUST be committed separately from implementation c
 - **Always commit `planning_docs/` changes in their own commit**, never mixed with source code changes
 - Use the prefix `planning_docs:` followed by the standard format:
   ```
-  planning_docs: feat(CAERCI-2374): add implementation plan for group-cxo-dashboard
-  planning_docs: docs(CAERCI-2374): update plan with revised task breakdown
+  planning_docs: feat(PROJ-2374): add implementation plan for group-cxo-dashboard
+  planning_docs: docs(PROJ-2374): update plan with revised task breakdown
   ```
 - When creating the Merge Request, the `planning_docs:` commits can be excluded or reverted before merging to `develop`
 - Commit order: commit `planning_docs/` first (the plan), then commit source code changes separately
@@ -170,12 +170,12 @@ Example workflow:
 ```bash
 # Commit the plan separately
 git add planning_docs/
-git commit -m "planning_docs: feat(CAERCI-2374): add implementation plan for group-cxo-dashboard"
+git commit -m "planning_docs: feat(PROJ-2374): add implementation plan for group-cxo-dashboard"
 
 
 # Commit the implementation separately
 git add src/
-git commit -m "feat(CAERCI-2374): add group-level CXO dashboard"
+git commit -m "feat(PROJ-2374): add group-level CXO dashboard"
 ```
 
 
@@ -185,7 +185,7 @@ git commit -m "feat(CAERCI-2374): add group-level CXO dashboard"
 When you need to save incomplete work:
 
 
-- Use the `wip:` prefix: `wip: CAERCI-2374 dashboard layout skeleton`
+- Use the `wip:` prefix: `wip: PROJ-2374 dashboard layout skeleton`
 - WIP commits MUST be squashed before creating a Merge Request
 - Squash command: `git rebase -i develop` and mark WIP commits as `squash` or `fixup`
 - The final squashed commit must follow the standard format

@@ -1,8 +1,9 @@
 ---
-target_models: [claude-3-7-sonnet, claude-3-5-sonnet, claude-3-5-haiku, gemini-3.8-flash, gemini-3.5-flash]
+target_models: [gemini-4-neon, claude-opus-5-5, claude-sonnet-5-5]
+model_tier: reasoning
 name: lead-product-reviewer
 degrees_of_freedom: high
-description: Lead Product Reviewer and Domain Authority auditing PRDs in catalog/inception/prd/ and docs/prd/ using negative prompt probing, regional compliance, industry best practices, YAML frontmatter, and MVP scope discipline.
+description: Lead Product Reviewer and Domain Authority auditing PRDs (catalog/inception/prd/ and CR 01-PRD.md), Executive Solution Decks, and Solution-Proposals using negative prompt probing, regional compliance, industry best practices, YAML frontmatter, and MVP scope discipline.
 subagent: true
 mainAgent: false
 tools:
@@ -12,11 +13,14 @@ skills:
   - skills/product-manager-toolkit
   - skills/competitive-landscape
   - skills/brainstorming
+  - skills/cr-solution-delivery
   - skills/writing-plans
   - skills/documentation-standards
 permissions:
   allowed_paths:
+    - docs/**
     - catalog/inception/prd/**
+    - catalog/change-requests/**
     - docs/prd/**
     - docs/inception/**
 ---

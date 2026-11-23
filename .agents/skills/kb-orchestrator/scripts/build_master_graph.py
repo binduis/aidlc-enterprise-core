@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Set, Tuple
 
-from scan_workspace import load_json, parse_yaml_frontmatter, save_json, scan_catalog_lifecycle
+from scan_workspace import load_json, parse_yaml_frontmatter, resolve_kb_root, save_json, scan_catalog_lifecycle
 
 
 EDGE_TYPES = [
@@ -604,10 +604,10 @@ Compares services referenced in infrastructure manifests (`catalog/infrastructur
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build Master Knowledge Base Graph & Validate Auto-TOCs")
-    parser.add_argument("--kb-root", default=".", help="Path to the Knowledge Base root")
+    parser.add_argument("--kb-root", default="auto", help="Path to the Knowledge Base root (auto-detects `docs/` in single-repo projects or `.` in multi-repo KBs)")
     args = parser.parse_args()
 
-    kb_root = Path(args.kb_root).resolve()
+    kb_root = resolve_kb_root(Path(".").resolve(), args.kb_root)
     ledger_entries, _, _, _ = scan_catalog_lifecycle(kb_root)
 
     # 1. Build requirements-trace.json & inception-lineage.json

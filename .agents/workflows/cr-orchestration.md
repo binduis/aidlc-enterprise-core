@@ -1,0 +1,111 @@
+---
+description: Execute the Change Request (CR) end-to-end delivery workflow (/cr-orchestration) in catalog/change-requests/<CR-ID>-<slug>/ covering mandatory PRD, BRD/FRS, SDD, read-only Adversarial Solution Review, HLE, WBS with AI Context Packs, Executive Solution Deck, Solution-Proposal, and Jira/Repo Task Tracker sync.
+---
+
+# Change Request (CR) Orchestration Workflow (`/cr-orchestration`)
+
+## Contents & Quick Index
+1. [CR Folder & Mandatory Document Suite](#1-cr-folder--mandatory-document-suite)
+2. [Step 0: Context Hydration & Ticket Intake](#2-step-0-context-hydration--ticket-intake)
+3. [Step 1: Mandatory PRD & BRD / FRS Authoring](#3-step-1-mandatory-prd--brd--frs-authoring)
+4. [Step 2: Solution Design Document (`03-SDD.md`) & External API Verification](#4-step-2-solution-design-document-03-sddmd--external-api-verification)
+5. [Step 3: Adversarial Principal Architect Solution Review (Chat-Only)](#5-step-3-adversarial-principal-architect-solution-review-chat-only)
+6. [Step 4: High-Level Effort Estimate (`04-HLE.md` — Non-Technical)](#6-step-4-high-level-effort-estimate-04-hlemd--non-technical)
+7. [Step 5: Work Breakdown Structure (`05-WBS.md`) & Tracker Sync](#7-step-5-work-breakdown-structure-05-wbsmd--tracker-sync)
+8. [Step 6: Executive Solution Deck & Solution-Proposal](#8-step-6-executive-solution-deck--solution-proposal)
+9. [Step 7: Gate Promotion, Execution & Phase 3 Drift Sync](#9-step-7-gate-promotion-execution--phase-3-drift-sync)
+
+---
+
+## 1. CR Folder & Mandatory Document Suite
+Create a dedicated folder per Change Request inside **`catalog/change-requests/<CR-ID>-<slug>/`** (for example, `catalog/change-requests/CR-2026-042-multi-currency-billing/`):
+
+1. **`01-PRD.md`** *(Mandatory — a must)* — Product Requirements Document
+2. **`02-BRD.md`** *(or **`02-FRS.md`** when external client-facing)* — Business / Functional Requirements
+3. **`03-SDD.md`** — Solution Design Document (Overall + Microservice-Level Updates)
+4. **`04-HLE.md`** — High-Level Effort Estimate (1:1 BRD/FRS aligned, zero code jargon)
+5. **`05-WBS.md`** — Work Breakdown Structure (Microservice BE + UI FE + Dev Lead tasks + AI Context Packs)
+6. **`06-Executive-Solution-Deck.md`** — Executive Solution Deck (Slide-ready business briefing)
+7. **`07-Solution-Proposal.md`** — Solution-Proposal (Client/leadership technical & commercial sign-off document)
+
+Detailed templates and authoring rules live in `.agents/skills/cr-solution-delivery/SKILL.md`.
+
+---
+
+## 2. Step 0: Context Hydration & Ticket Intake
+1. Read `state/project-config.json` (if absent, apply defaults or offer `/project-setup`) to load:
+   - `user_persona`, `team_composition`, `documentation.requirements_format` (`BRD` vs. `FRS`), `design_criteria`
+   - `workspace.kb_repo`, `workspace.parent_workspace_path`, `workspace.frontend_library_repos`, `workspace.backend_library_repos`, `workspace.legacy_constraints`, `workspace.baseline_tps_sla`
+   - `tracker` (`jira-automation` or `tool-repo-task-tracker`), `project_key`, `methodology` (`scrum` | `kanban`)
+2. **Inbound Ticket Intake**: If the CR originated from an existing Jira ticket or repo task ID (e.g., `PROJ-412`), pull its details via the active task tracker adapter first and link it in YAML frontmatter (`tracker_ref: PROJ-412`).
+
+---
+
+## 3. Step 1: Mandatory PRD & BRD / FRS Authoring
+1. **`01-PRD.md` (`product-manager` -> `lead-product-reviewer`)**:
+   - Mandatory for every CR. Author or delta-link the PRD in `catalog/change-requests/<CR-ID>-<slug>/01-PRD.md` (`type: prd`, `status: PROPOSED`) with `## Table of Contents`.
+   - Iterate with `lead-product-reviewer` until `STATUS: OK`.
+2. **`02-BRD.md` / `02-FRS.md` (`business-analyst` -> `lead-ba-reviewer`)**:
+   - Author `02-BRD.md` (`type: brd`, `upstream_refs: [01-PRD.md]`) with numbered asks/sections, exact UI data fields, Gherkin acceptance criteria, and NFRs (explicitly capturing baseline TPS non-degradation).
+   - **External Client FRS Rule**: If this CR requires external client sign-off (or `documentation.external_client_frs == true`), generate `02-FRS.md` (`type: frs`) using the equivalent functional structure.
+   - If the CR introduces or modifies UI screens, dispatch `product-designer` (`tool-stitch-mcp` + `design_criteria` + Progressive Disclosure + Post-Stitch Field Fidelity Audit) reviewed by `lead-design-reviewer` (all 7 negative probes).
+   - Iterate with `lead-ba-reviewer` until `STATUS: OK`.
+
+---
+
+## 4. Step 2: Solution Design Document (`03-SDD.md`) & External API Verification
+Dispatch `principal-architect` (using `skills/cr-solution-delivery`):
+1. Evaluate `01-PRD.md`, `02-BRD.md`/`02-FRS.md`, the Knowledge Base (`catalog/`, `graph/`), all sibling service/frontend repos in `../`, and the configured **Frontend & Backend Library Repositories**.
+2. Ask the user clarifying questions if requirements, legacy boundaries, or external contracts are ambiguous.
+3. Verify ALL external API documentation URLs using the **Soft-404 / HTTP 200 Content Verification Rule** (confirm actual response body is NOT a 404/redirect/login page and contains the exact endpoint, version, auth, and schema).
+4. Write `03-SDD.md` in the **same CR folder** with YAML frontmatter, `## Table of Contents`, overall solution, impacted microservices/components & shared libraries matrix, complete UI additions/updates check, verified external API refs, internal OpenAPI/DB updates, baseline TPS preservation analysis, and **microservice-level solution updates**.
+
+---
+
+## 5. Step 3: Adversarial Principal Architect Solution Review (Chat-Only)
+Dispatch `lead-architect-reviewer` in **read-only chat critique mode**:
+1. Do **NOT** modify `03-SDD.md`; output the entire evaluation directly in chat.
+2. Evaluate against:
+   - What is bad / risky / missing (listed FIRST)
+   - Whether ALL UI additions & updates are captured
+   - Legacy architecture constraints (and explicitly state if a major architectural change is genuinely the right way)
+   - Baseline TPS non-degradation guarantee
+   - Human readability, `## Table of Contents`, overall solution followed by microservice-level solution updates
+   - Verified external API docs (zero Soft-404s) & internal OpenAPI updates
+   - **Good points listed LAST**
+3. If `STATUS: REVISE`, return findings to `principal-architect` to refine `03-SDD.md` until `STATUS: OK`.
+
+---
+
+## 6. Step 4: High-Level Effort Estimate (`04-HLE.md` — Non-Technical)
+Dispatch `principal-architect` + `business-analyst` (reviewed by `lead-architect-reviewer`):
+1. Save `04-HLE.md` in the **same CR folder**.
+2. Map **every ask, section, and subsection** of `02-BRD.md` / `02-FRS.md` 1:1 (single line or multi-line with sub-items).
+3. **Strict Non-Technical Filter**: Verify ZERO code-level words appear (no microservice names, queue names, table names, repository names, or endpoint URLs). Maintain realistic effort numbers suitable for internal and customer non-technical teams.
+
+---
+
+## 7. Step 5: Work Breakdown Structure (`05-WBS.md`) & Tracker Sync
+Dispatch `agile-planner` + `principal-architect` (reviewed by `lead-agile-reviewer`):
+1. Save `05-WBS.md` in the **same CR folder** with `## Table of Contents` (human-readable for Project Managers).
+2. Structure with **Overall Solution & Day-1 Parallel Team Plan** first, followed by **Microservice-Level (BE Developer)**, **UI/Screen-Level (FE Developer)**, **Dev Lead** (PR reviews, releases, doc updates, cross-repo integration), and **QA/DevOps** task breakdowns.
+3. Use `team_composition` from `state/project-config.json` (or ask user) so every team member has tasks from Day 1, with time estimates and rich **AI-Tool Microservice Context Packs** (especially detailed for backend microservices).
+4. **Mandatory Tracker Sync**: Push all WBS tasks to the active tracker adapter (`jira-automation` for Jira Scrum/Kanban, OR `tool-repo-task-tracker` for `state/agile-backlog.json` & `state/TASKS.md`) and write assigned Ticket IDs back into `05-WBS.md`.
+
+---
+
+## 8. Step 6: Executive Solution Deck & Solution-Proposal
+*(Generate based on `documentation.cr_artifacts_enabled` or user request)*:
+1. **`06-Executive-Solution-Deck.md`** (`product-manager` / `business-analyst` -> `lead-product-reviewer`): High-level slide-ready business briefing summarizing PRD, conceptual solution, UI highlights, HLE effort/timeline, risks, and approval ask.
+2. **`07-Solution-Proposal.md`** (`product-manager` + `principal-architect` -> `lead-product-reviewer`): Formal client/leadership Solution-Proposal linking requirements, options evaluated, deliverables, HLE effort/milestones, governance/TPS guarantees, exclusions, and sign-off block.
+
+---
+
+## 9. Step 7: Gate Promotion, Execution & Phase 3 Drift Sync
+// turbo
+1. Run the verification gate to validate frontmatter and `upstream_refs` lineage across the CR folder and impacted contracts, promoting `PROPOSED -> APPROVED`:
+   ```powershell
+   python .agents/skills/kb-orchestrator/scripts/validate_aidlc_gate.py --kb-root . --promote
+   ```
+2. Developers pull tickets via the active tracker adapter (`jira-automation` or `tool-repo-task-tracker`), execute TDD + paired reviews in sibling repositories (`../`), and transition tickets to `Done`.
+3. Dispatch `kb-drift-auditor` (`scan_workspace.py` + `build_master_graph.py`) to reconcile production code with `APPROVED` CR contracts (`APPROVED -> IMPLEMENTED | DRIFTED`) and refresh `viewer.html`.

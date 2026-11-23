@@ -2,12 +2,7 @@
 name: kb-openapi-worker
 description: OpenAPI 3.0/3.1 Specification & Contract Audit Worker. Extracts, validates, and reconciles machine-readable OpenAPI JSON contracts and Markdown API guides from backend controllers, annotations, or spec files while enforcing non-destructive contract protection.
 degrees_of_freedom: low
-target_models:
-  - claude-3-7-sonnet
-  - claude-3-5-sonnet
-  - claude-3-5-haiku
-  - gemini-3.8-flash
-  - gemini-3.5-flash
+target_models: [gemini-4-argon, claude-sonnet-5-5, gemini-4-neon, gpt-oss-120b]
 ---
 
 # OpenAPI Specification & Contract Audit Worker (`kb-openapi-worker`)
@@ -59,6 +54,11 @@ Inspect `state/work-queue.json`. If `catalog/openapi/<service_name>.openapi.json
 
 ### Step 2: Generate/Update Markdown API Companion (`catalog/openapi/<service_name>-api.md`)
 Create or update the human- and agent-readable companion doc with YAML frontmatter, `## Table of Contents`, authentication matrix, endpoint summary table, and error code catalog.
+
+### Step 2B: External API Documentation & Soft-404 Verification
+Whenever an OpenAPI contract or companion doc references an external third-party API URL:
+- **Never trust HTTP `200 OK` alone** — inspect the actual page content to confirm it is NOT a Soft-404 (`"404"`, `"Page not found"`, login wall, generic redirect, or empty SPA shell) and that the exact endpoint path, HTTP method, version, auth scheme, and schema exist on the page.
+- Record the verified URL, API version, and verification date (`last_verified`). If verification fails, halt and ask the user rather than guessing schemas.
 
 ### Step 3: Emit OpenAPI Graph Nodes (`graph/fragments/<service_name>-openapi.json`)
 Emit `OPENAPI_ENDPOINT` nodes for each `(method, normalized_path)` pair and link them:

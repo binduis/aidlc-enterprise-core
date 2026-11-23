@@ -1,25 +1,29 @@
-# Platform Knowledge Base & V10.1 Agent-Driven Software Factory (AIDLC)
+# Platform Knowledge Base & V10.2 Agent-Driven Software Factory (AIDLC)
 
-> Authoritative Multi-Agent Control Plane (`.agents/`) and Dual-Process Knowledge Base (`catalog/`, `state/`, `graph/`) for autonomous software delivery and multi-repository architecture discovery.
+> Authoritative Multi-Agent Control Plane (`.agents/`) and Dual-Process Knowledge Base (`catalog/`, `state/`, `graph/`) for autonomous software delivery, Change Request (CR) delivery, and multi-repository architecture discovery. Reference setup targets Antigravity, Stitch MCP, and Jira, with pluggable tool-adapter skills (`tool-stitch-mcp`, `jira-automation`, `tool-repo-task-tracker`) for portability.
 
 ## Core Blueprint, Playbook & Documentation
-- [README.md](README.md): Master guide explaining the repository purpose, multi-repo parent folder layout, how to run `KB_PLAYBOOK.md` with an AI tool, and how the V10 AIDLC operates.
-- [AIDLC_BLUEPRINT.md](AIDLC_BLUEPRINT.md): Blueprint for an Agent-Driven Software Factory (V10.1) — 3-Phase Closed-Loop topology, YAML frontmatter lifecycle state machine (`PROPOSED -> APPROVED -> IMPLEMENTED -> DRIFTED`), and declarative agent manifests.
-- [KB_PLAYBOOK.md](KB_PLAYBOOK.md): Universal Antigravity Prompt Playbook — Step-by-step prompts to bootstrap, scan sibling repositories in `../`, extract 4-Tier Frontend & Backend/OpenAPI/DB contracts non-destructively, and synthesize the Corporate SAD.
+- [README.md](README.md): Master guide explaining repository purpose, tooling portability & limitations, `/project-setup`, `/cr-orchestration`, `KB_PLAYBOOK.md`, and V10.2 AIDLC.
+- [AIDLC_BLUEPRINT.md](AIDLC_BLUEPRINT.md): Blueprint for an Agent-Driven Software Factory (V10.2) — 3-Phase Closed-Loop topology, pluggable tool adapters, Change Request suite, YAML frontmatter lifecycle (`PROPOSED -> APPROVED -> IMPLEMENTED -> DRIFTED`), and declarative agent manifests.
+- [KB_PLAYBOOK.md](KB_PLAYBOOK.md): Universal Prompt Playbook — Step-by-step prompts to bootstrap, scan sibling repositories in `../`, extract 4-Tier Frontend & Backend/OpenAPI/DB contracts non-destructively, and synthesize the Corporate SAD.
 
 ## Agent Control Plane & Skill Registry (`.agents/`)
-- [Master Stack Registry](.agents/aas-stack.json): Centralized registry of 21 agent personas (1 Master Coordinator + 10 Builders + 10 Paired Read-Only Adversarial Reviewers) and 49 isolated skills.
+- [Master Stack Registry](.agents/aas-stack.json): Centralized registry of 21 agent personas (1 Master Coordinator + 10 Builders + 10 Paired Read-Only Adversarial Reviewers), 52 isolated skills (including separated `tool-adapter` skills), and single-source-of-truth `model_tiers`.
+- [Project Setup Workflow](.agents/workflows/project-setup.md): Interactive onboarding (`/project-setup`) storing user persona (default: solo full project), team mix, BRD/FRS preference, design criteria, tracker adapter, and shared library repos in `state/project-config.json`.
 - [SDLC Orchestration Workflow](.agents/workflows/sdlc-orchestration.md): End-to-end 3-Phase AIDLC orchestration workflow (`/sdlc-orchestration`).
+- [Change Request Orchestration Workflow](.agents/workflows/cr-orchestration.md): End-to-end CR delivery workflow (`/cr-orchestration`) generating the 7-document suite in `catalog/change-requests/<CR-ID>-<slug>/`.
 - [Dual-Process KB Playbook Workflow](.agents/workflows/kb-dual-process-playbook.md): Operational Knowledge Base workflow (`/kb-dual-process-playbook`).
-- [Autonomous SDLC Governance Rules](.agents/rules/autonomous-sdlc.md): Non-destructive contract protection, paired reviewer `STATUS: OK` gates, and mandatory `## Table of Contents` standards.
+- [Autonomous SDLC Governance Rules](.agents/rules/autonomous-sdlc.md): Non-destructive contract protection, paired reviewer `STATUS: OK` gates, Progressive Disclosure & Post-Stitch Field Fidelity, External API Soft-404 verification, BRD/FRS equivalence, and bidirectional task tracker sync.
 
 ## Knowledge Base Orchestration Scripts (`.agents/skills/kb-orchestrator/scripts/`)
-- [scan_workspace.py](.agents/skills/kb-orchestrator/scripts/scan_workspace.py): 3-Tier incremental `git diff` & lifecycle-aware scanner with `protected_contracts` enforcement.
-- [validate_aidlc_gate.py](.agents/skills/kb-orchestrator/scripts/validate_aidlc_gate.py): Automated Phase 1 -> Phase 2 verification gate (`PROPOSED -> APPROVED`).
+- [install_into_repo.py](.agents/skills/kb-orchestrator/scripts/install_into_repo.py): Non-destructive installer placing `.agents/` at root and the KB (`catalog/`, `state/`, `graph/`, `framework/`) under `docs/` (`--mode single-repo`) or `.` (`--mode multi-repo`) without modifying existing `README.md`, `.gitignore`, or app code.
+- [scan_workspace.py](.agents/skills/kb-orchestrator/scripts/scan_workspace.py): 3-Tier incremental `git diff` & lifecycle-aware scanner auto-resolving `kb_root` (`docs/` in `single_repo`, `.` in `multi_repo`), ignoring KB-owned paths in code diffs.
+- [validate_aidlc_gate.py](.agents/skills/kb-orchestrator/scripts/validate_aidlc_gate.py): Automated Phase 1 -> Phase 2 & CR verification gate (`PROPOSED -> APPROVED` across all `catalog/` artifacts).
+- [sync_models.py](.agents/skills/kb-orchestrator/scripts/sync_models.py): Single-source-of-truth synchronizer propagating `model_tiers` from `aas-stack.json` to all 21 agents and 52 skills.
 - [build_master_graph.py](.agents/skills/kb-orchestrator/scripts/build_master_graph.py): Cross-layer requirements-to-code graph stitcher, Auto-TOC validator, and catalog rollup generator.
 - [bundle_viewer_data.py](.agents/skills/kb-orchestrator/scripts/bundle_viewer_data.py): Bundles `graph/system-graph.json` and `catalog/` into `graph/viewer-bundle.js`.
 
 ## Directory Skeleton (Populated When Executed Against Target Repositories)
-- `state/` (`state/diffs/`): Holds `stack-profiles.json`, `scan-ledger.json`, `work-queue.json`, `feature-lifecycle-ledger.json`, `aidlc-gate-status.json`, `sad-questionnaire.json`, and `workspace-inventory.md` once scanned.
-- `catalog/` (`inception/{prd,brd,analytics}`, `domains/`, `database/schemas/`, `openapi/`, `services/`, `frontend/`, `workflows/`, `infrastructure/`): Holds forward-engineered (`PROPOSED`/`APPROVED`) and reverse-engineered (`IMPLEMENTED`/`DRIFTED`) specifications.
+- `state/` (`state/diffs/`, `state/project-config.template.json`): Holds `project-config.json`, `agile-backlog.json`, `TASKS.md`, `stack-profiles.json`, `scan-ledger.json`, `work-queue.json`, `feature-lifecycle-ledger.json`, `aidlc-gate-status.json`, `sad-questionnaire.json`, and `workspace-inventory.md`.
+- `catalog/` (`inception/{prd,brd,analytics}`, `change-requests/<CR-ID>-<slug>/`, `domains/`, `database/schemas/`, `openapi/`, `services/`, `frontend/`, `workflows/`, `infrastructure/`): Holds forward-engineered (`PROPOSED`/`APPROVED`) and reverse-engineered (`IMPLEMENTED`/`DRIFTED`) specifications.
 - `graph/` (`graph/fragments/`): Holds per-repo JSON fragments and the master `system-graph.json`.

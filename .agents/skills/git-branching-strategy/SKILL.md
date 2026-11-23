@@ -1,5 +1,5 @@
 ---
-target_models: [claude-3-7-sonnet, claude-3-5-sonnet, claude-3-5-haiku, gemini-3.8-flash, gemini-3.5-flash]
+target_models: [gemini-4-argon, claude-sonnet-5-5, gemini-4-neon, gpt-oss-120b]
 name: git-branching-strategy
 degrees_of_freedom: low
 description: Comprehensive Git branching, environment promotion, and multi-tenant customization strategy tied to JIRA tickets.
@@ -24,7 +24,7 @@ This document outlines the standard operating procedures for version control, en
 - [3. Branch Naming Conventions](#3-branch-naming-conventions)
 - [4. Development Workflows](#4-development-workflows)
 - [5. Merge Request Template](#5-merge-request-template)
-- [CAERCI-<ticket>: <Title>](#caerci-ticket-title)
+- [<PROJECT_KEY>-<ticket>: <Title>](#project_key-ticket-title)
 - [Self-Verification & Quality Checklist](#self-verification-quality-checklist)
 
 ---
@@ -66,7 +66,7 @@ To ensure a single image can be promoted from SIT to Production across different
 **Format:** `<Type>/<Ticket-ID>/<Short-Description>`
 
 
-**Example:** `Feature/CAERCI-32/Import-Sync-Data`
+**Example:** `Feature/<PROJECT_KEY>-32/Import-Sync-Data`
 
 
 ### Branch Types
@@ -86,26 +86,26 @@ To ensure a single image can be promoted from SIT to Production across different
 ### Rules
 
 
-- Always include the full JIRA ticket ID (e.g., `CAERCI-32`).
+- Always include the full Ticket ID from `state/project-config.json` `tracker.project_key` (e.g., `PROJ-32` or `TASK-32`).
 - Use PascalCase or hyphen-separated words for the description.
 - Keep the description concise (3-6 words).
 - Type prefix uses PascalCase (first letter uppercase).
-- Create individual branches per ticket; do not combine multiple JIRA tickets into one branch.
+- Create individual branches per ticket; do not combine multiple tickets into one branch.
 
 
 ### Examples
 
 
 **Good:**
-- `Feature/CAERCI-2374/Group-CXO-Dashboard`
-- `Bugfix/CAERCI-1234/Auth-Token-Refresh`
-- `Hotfix/CAERCI-9999/Login-Redirect-Fix`
+- `Feature/PROJ-237/Executive-Analytics-Dashboard`
+- `Bugfix/PROJ-1234/Auth-Token-Refresh`
+- `Hotfix/PROJ-9999/Login-Redirect-Fix`
 
 
 **Bad:**
 - `Feature/New-Dashboard` (missing ticket ID)
-- `CAERCI-2374` (missing type prefix and description)
-- `feature/CAERCI-2374-dashboard` (lowercase type, wrong separator)
+- `PROJ-2374` (missing type prefix and description)
+- `feature/PROJ-2374-dashboard` (lowercase type, wrong separator)
 
 
 ## 4. Development Workflows
@@ -152,7 +152,7 @@ Use the following Markdown template for all MRs:
 
 
 ```markdown
-## CAERCI-<ticket>: <Title>
+## <PROJECT_KEY>-<ticket>: <Title>
 
 
 ### Summary
@@ -184,7 +184,7 @@ Use the following Markdown template for all MRs:
 
 
 ### Related
-- JIRA: [link to CAERCI-<ticket>]
+- JIRA: [link to <PROJECT_KEY>-<ticket>]
 - Related MRs: [if any]
 ```
 

@@ -2,12 +2,7 @@
 name: kb-service-worker
 description: Backend, Database & Workflow Knowledge Base Worker. Audits backend microservices (Spring Boot, NestJS/Node.js, FastAPI/Django, Go, .NET), extracts controllers, domain workflows, message consumers/producers, and SQL/ORM schemas, reconciles against APPROVED contracts non-destructively, and emits catalog docs + graph fragments.
 degrees_of_freedom: medium
-target_models:
-  - claude-3-7-sonnet
-  - claude-3-5-sonnet
-  - claude-3-5-haiku
-  - gemini-3.8-flash
-  - gemini-3.5-flash
+target_models: [gemini-4-argon, claude-sonnet-5-5, gemini-4-neon, gpt-oss-120b]
 ---
 
 # Backend, Database & Workflow Worker (`kb-service-worker`)

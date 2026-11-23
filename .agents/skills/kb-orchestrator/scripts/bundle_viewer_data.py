@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict
 
-from scan_workspace import load_json, parse_yaml_frontmatter
+from scan_workspace import load_json, parse_yaml_frontmatter, resolve_kb_root
 
 
 VIEWER_HTML_TEMPLATE = """<!DOCTYPE html>
@@ -159,10 +159,10 @@ VIEWER_HTML_TEMPLATE = """<!DOCTYPE html>
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Bundle Knowledge Base Data into graph/viewer-bundle.js")
-    parser.add_argument("--kb-root", default=".", help="Path to the Knowledge Base root")
+    parser.add_argument("--kb-root", default="auto", help="Path to the Knowledge Base root (auto-detects `docs/` in single-repo projects or `.` in multi-repo KBs)")
     args = parser.parse_args()
 
-    kb_root = Path(args.kb_root).resolve()
+    kb_root = resolve_kb_root(Path(".").resolve(), args.kb_root)
     system_graph = load_json(kb_root / "graph" / "system-graph.json", {"nodes": [], "edges": []})
     sad_questionnaire = load_json(kb_root / "state" / "sad-questionnaire.json", {})
     lifecycle_ledger = load_json(kb_root / "state" / "feature-lifecycle-ledger.json", {"artifacts": []})
@@ -231,9 +231,13 @@ def main() -> int:
     bundle_js = "window.__KB_DATA__ = " + json.dumps(payload, indent=2, ensure_ascii=False) + ";\n"
     bundle_path.write_text(bundle_js, encoding="utf-8")
 
+    viewer_path = kb_root / "viewer.html"
+    if not viewer_path.exists():
+        viewer_path.write_text(VIEWER_HTML_TEMPLATE, encoding="utf-8")
+
     print(
         f"[bundle_viewer_data] Bundled {len(markdown_docs)} docs, {len(openapi_specs)} OpenAPI specs, "
-        f"{len(sql_schemas)} SQL schemas, {len(diff_patches)} diff patches -> {bundle_path.name}"
+        f"{len(sql_schemas)} SQL schemas, {len(diff_patches)} diff patches -> {bundle_path.name} ({viewer_path.name})"
     )
     return 0
 

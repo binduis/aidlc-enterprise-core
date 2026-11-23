@@ -1,5 +1,5 @@
 ---
-target_models: [claude-3-7-sonnet, claude-3-5-sonnet, claude-3-5-haiku, gemini-3.8-flash, gemini-3.5-flash]
+target_models: [gemini-4-hydrogen, gemini-3.8-flash, gemini-4-argon]
 name: concise-planning
 degrees_of_freedom: high
 description: "Use when a user asks for a plan for a coding task, to generate a clear, actionable, and atomic checklist."

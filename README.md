@@ -5,223 +5,264 @@ status: IMPLEMENTED
 owner_agent: principal-architect
 upstream_refs: []
 downstream_services: []
-last_verified: 2026-11-08
+last_verified: 2026-11-23
 ---
 
-# Platform Knowledge Base & V10.1 Autonomous AIDLC Control Plane (`README.md`)
+# Platform Knowledge Base & V10.2 Autonomous AIDLC Control Plane (`README.md`)
 
 ## Table of Contents
-- [1. Repository Purpose & Multi-Repo Parent Folder Model](#1-repository-purpose--multi-repo-parent-folder-model) — How this repository acts as the centralized Knowledge Base alongside sibling code repositories
-- [2. Step-by-Step Guide: How to Use `KB_PLAYBOOK.md` with an AI Tool to Generate the Knowledge Base](#2-step-by-step-guide-how-to-use-kb_playbookmd-with-an-ai-tool-to-generate-the-knowledge-base) — Complete instructions for generating and maintaining the KB across all parent-folder repositories
-- [3. How to Use `AIDLC_BLUEPRINT.md` for Forward Specification & Autonomous Delivery](#3-how-to-use-aidlc_blueprintmd-for-forward-specification--autonomous-delivery) — Running the 3-Phase Closed-Loop AIDLC (`/sdlc-orchestration`)
-- [4. Full Annotated Directory Hierarchy](#4-full-annotated-directory-hierarchy) — Complete directory tree of `.agents/`, `state/`, `catalog/`, `graph/`, and root playbooks
-- [5. Document Lifecycle & Non-Destructive Contract Protection](#5-document-lifecycle--non-destructive-contract-protection) — `PROPOSED -> APPROVED -> IMPLEMENTED -> DRIFTED` governance
-- [6. Declarative Agent Personas & Paired Reviewers (21 Personas, 49 Skills)](#6-declarative-agent-personas--paired-reviewers-21-personas-49-skills) — Full agent roster and paired adversarial reviewers
-- [7. Framework Release History & Versioning](#7-framework-release-history--versioning) — Version progression and release notes
+- **Part 1 — Developer, QA & Environment Setup (Start Here)**
+  - [1. Overview & Prerequisites](#1-overview--prerequisites) — What this repo provides and required local tools
+  - [2. Environment Setup & Installation for All Supported Scenarios](#2-environment-setup--installation-for-all-supported-scenarios) — Step-by-step setup for Single-Repo / Monorepo (`single_repo`) and Multi-Repo (`multi_repo`) projects, solo users, and teams
+  - [3. Verification, Testing & QA Checks](#3-verification-testing--qa-checks) — Deterministic commands to validate registry integrity, model sync, lineage gates, and dry-run installs
+  - [4. Universal AI Onboarding Prompts (Copy-Paste Ready)](#4-universal-ai-onboarding-prompts-copy-paste-ready) — Generalized prompts any user or AI agent can use to bootstrap any project safely
+- **Part 2 — Knowledge Base & Autonomous Development Workflow**
+  - [5. Scope, Tooling Portability & Pluggable Adapters](#5-scope-tooling-portability--pluggable-adapters) — Reference stack (Antigravity, Stitch MCP, Jira) vs. separated tool-adapter skills & repo-native fallback
+  - [6. Project Setup & Persona Alignment (`/project-setup`)](#6-project-setup--persona-alignment-project-setup) — Configuring solo vs. team personas, design criteria, BRD/FRS preference, tracker adapters, and library repos
+  - [7. Change Request (CR) Delivery Flow (`/cr-orchestration`)](#7-change-request-cr-delivery-flow-cr-orchestration) — Co-located 7-document CR suite (`01-PRD` through `07-Solution-Proposal`)
+  - [8. Greenfield AIDLC (`/sdlc-orchestration`) & Knowledge Base Playbook (`KB_PLAYBOOK.md`)](#8-greenfield-aidlc-sdlc-orchestration--knowledge-base-playbook-kb_playbookmd) — 3-Phase software factory and reverse-engineering workflows
+  - [9. Annotated Directory Hierarchy, Governance & Model Registry](#9-annotated-directory-hierarchy-governance--model-registry) — Layout, Soft-404 API checks, non-destructive protection, and centralized `model_tiers`
+  - [10. Declarative Agent Personas & Paired Reviewers (21 Personas, 52 Skills)](#10-declarative-agent-personas--paired-reviewers-21-personas-52-skills) — Full agent roster
+  - [11. Framework Release History & Versioning](#11-framework-release-history--versioning) — Version progression and release notes
 
 ---
 
-## 1. Repository Purpose & Multi-Repo Parent Folder Model
-This repository is the **Authoritative Platform Knowledge Base & V10.1 AIDLC Control Plane**. No application source code lives inside this repository. Instead, **you place this repository inside a parent workspace folder alongside all of your application, microservice, frontend, workflow, and infrastructure repositories**:
+# Part 1 — Developer, QA & Environment Setup
 
-```text
-<Parent-Workspace-Folder>/                  <-- Contains all your project repositories
-├── platform-knowledge-base/                <-- THIS REPOSITORY (updated with the generated KB)
-│   ├── .agents/                            <-- 21 Personas, 49 Skills, Workflows, Rules & Python Scripts
-│   ├── state/                              <-- Incremental Git-Diff Ledgers, Work Queue & Drift Patches
-│   ├── catalog/                            <-- Generated & Forward-Authored Docs, OpenAPI, DB Schemas & 4-Tier UI
-│   ├── graph/                              <-- Stitched Cross-Layer System Graph & Offline Bundle
-│   ├── AIDLC_BLUEPRINT.md                  <-- V10.1 Multi-Agent Software Factory Blueprint
-│   ├── KB_PLAYBOOK.md                      <-- 9-Step Prompt Playbook to Generate & Sync the Knowledge Base
-│   ├── viewer.html                         <-- Self-Contained 5-Tab Offline Interactive Portal
-│   └── llms.txt                            <-- Root AI Context Index
-├── customer-portal-ui/                     <-- Sibling Repo 1 (e.g., Angular / Flutter Frontend)
-├── mobile-app-flutter/                     <-- Sibling Repo 2 (e.g., Flutter Mobile/Web App)
-├── identity-service/                       <-- Sibling Repo 3 (e.g., Go / Java / Python / Node Microservice)
-├── billing-service/                        <-- Sibling Repo 4 (e.g., Backend Microservice)
-├── data-workflows-stepfuncs/               <-- Sibling Repo 5 (e.g., AWS Step Functions / Batch DAGs)
-└── platform-infra/                         <-- Sibling Repo 6 (Optional: Terraform / K8s / Helm / CI-CD)
+## 1. Overview & Prerequisites
+This repository is the **V10.2 Multi-Agent AIDLC Control Plane & Dual-Process Knowledge Base Template**. It packages 21 declarative agent personas (1 Master Coordinator, 10 Builders, 10 Paired Read-Only Reviewers), 52 isolated skills (including pluggable tool adapters), orchestration workflows, governance rules, and zero-dependency Python 3 automation scripts.
+
+### Local Prerequisites (Developers, Architects & QA)
+| Requirement | Purpose | Verification Command |
+| :--- | :--- | :--- |
+| **Python 3.9+** *(stdlib only — zero `pip` packages)* | Runs installer, incremental scanner, lineage gate, graph builder, offline viewer bundler, and model registry sync | `python --version` |
+| **Git 2.30+** | Powers 3-tier incremental diff scanning (`scan_workspace.py`) and ticket-linked branching | `git --version` |
+| **AI Coding IDE / Agent Runtime** | Reference setup targets **Google Antigravity** (also portable to Claude Code, Cursor, Codex, etc.) | Open workspace root containing `.agents/` |
+| **Optional MCP Servers** | Google Stitch MCP (`tool-stitch-mcp`) for UI mockups; Atlassian/Rube Jira MCP (`jira-automation`) for Jira sync *(repo-native `tool-repo-task-tracker` works 100% offline with zero MCP setup)* | Configured in your IDE's MCP settings |
+
+---
+
+## 2. Environment Setup & Installation for All Supported Scenarios
+
+This framework natively supports **both repository topologies**, **solo or team personas**, **Jira or in-repo task tracking**, and **BRD or client-facing FRS**:
+
+| Scenario | `repo_topology` | Default `kb_root` | Best For | Where KB Docs Live |
+| :--- | :--- | :--- | :--- | :--- |
+| **Scenario A: Single-Repo / Monorepo** *(Solo or Team)* | `single_repo` | **`docs/`** | Single mobile/web app (Flutter, Native Android, Angular, React, Go, Python) or monorepo where code & KB live in one Git repo | Unified inside **`docs/`** (`docs/catalog/`, `docs/state/`, `docs/graph/`, `docs/framework/`, `docs/viewer.html`) with only `.agents/` & `docs/` added at app root — **never overwriting `README.md` or `.gitignore`** |
+| **Scenario B: Multi-Repo Platform** *(Team or Solo)* | `multi_repo` | **`.`** | Microservice platforms with multiple sibling code, frontend, shared library, and infra repos in a shared parent folder (`../`) | Dedicated `platform-knowledge-base/` repo (`catalog/`, `state/`, `graph/`) sitting alongside sibling repos in `../` |
+
+---
+
+### Scenario A — Installing into an Existing Single-Repo / Monorepo Project (`single_repo`)
+Use the non-destructive installer [`install_into_repo.py`](file:///c:/Projects/AG/AG_Skills_Rules/.agents/skills/kb-orchestrator/scripts/install_into_repo.py). In `single-repo` mode, it keeps your application root clean by adding **only `.agents/` and `docs/`** — placing `catalog/`, `state/`, `graph/`, and `framework/` (`AIDLC_BLUEPRINT.md`, `KB_PLAYBOOK.md`) cleanly inside **`docs/`** and seeding `docs/state/project-config.json` with `repo_topology: "single_repo"` and `kb_root: "docs"`. It **refuses to touch** existing `README.md`, `.gitignore`, or any app source/manifest files.
+
+1. **Preview safely (dry-run):**
+   ```powershell
+   python .agents/skills/kb-orchestrator/scripts/install_into_repo.py `
+     --target "<PATH_TO_TARGET_APP_REPO>" `
+     --mode single-repo `
+     --dry-run
+   ```
+2. **Install into your target repository:**
+   ```powershell
+   python .agents/skills/kb-orchestrator/scripts/install_into_repo.py `
+     --target "<PATH_TO_TARGET_APP_REPO>" `
+     --mode single-repo
+   ```
+   *(To upgrade `.agents/` later without touching your app code, `docs/catalog/`, or `docs/state/`, re-run with `--update-agents`. To use a different KB folder name, pass `--kb-dir <folder>`.)*
+3. **Open `<PATH_TO_TARGET_APP_REPO>` in your AI IDE** and run `/project-setup` to record your persona (default: `solo-builder`), `design_criteria`, `tracker` (`tool-repo-task-tracker` or `jira-automation`), and `BRD`/`FRS` preference inside `docs/state/project-config.json`.
+4. **Two-Part `README.md` Standard for App Repos**: Keep your application's **Part 1 (Developer/QA setup, build & test instructions)** at the top of `README.md`, and append a brief **Part 2 (Knowledge Base & Autonomous Development Workflow)** section at the bottom linking to `docs/catalog/`, `docs/state/TASKS.md`, `docs/framework/`, and `docs/viewer.html`.
+5. **Run the initial single-repo scan & viewer build** (auto-detects `kb_root = "docs"`, scans ONLY your app repo, ignores `.agents/` and `docs/` KB folders, and NEVER touches `../` sibling folders):
+   ```powershell
+   python .agents/skills/kb-orchestrator/scripts/scan_workspace.py --workspace-root . --mode single-repo
+   python .agents/skills/kb-orchestrator/scripts/build_master_graph.py
+   ```
+
+---
+
+### Scenario B — Setting Up a Multi-Repo Platform Knowledge Base (`multi_repo`)
+1. Clone or copy this repository into the parent folder holding all your sibling service, frontend, shared library, and infrastructure repos:
+   ```text
+   <Parent-Workspace-Folder>/
+   ├── platform-knowledge-base/   <-- This repo (or installed via install_into_repo.py --mode multi-repo)
+   ├── shared-ui-kit/             <-- Optional Frontend shared library repo
+   ├── shared-backend-sdk/        <-- Optional Backend shared library repo
+   ├── web-portal-ui/             <-- Sibling frontend repo
+   ├── orders-service/            <-- Sibling microservice repo
+   └── platform-infra/            <-- Optional IaC / Terraform / K8s repo
+   ```
+2. Open `platform-knowledge-base/` in your AI IDE and run `/project-setup` (set `workspace.repo_topology: "multi_repo"`, list `frontend_library_repos` & `backend_library_repos`, set `team_composition`, Jira/repo tracker, and `design_criteria`).
+3. Run the multi-repo scanner & viewer build:
+   ```powershell
+   python .agents/skills/kb-orchestrator/scripts/scan_workspace.py --workspace-root . --mode multi-repo
+   python .agents/skills/kb-orchestrator/scripts/build_master_graph.py --kb-root .
+   ```
+
+---
+
+### Scenario C — Choosing Solo vs. Team, Task Tracker & Documentation Modes
+All three axes are stored in `state/project-config.json` (template: [`state/project-config.template.json`](file:///c:/Projects/AG/AG_Skills_Rules/state/project-config.template.json)) and can be changed anytime via `/project-setup`:
+- **Solo vs. Team Persona**: Defaults to `solo_full_project` (`solo-builder`). Team members pick their role (`principal-architect`, `dev-lead`, `product-manager`, `project-manager`, `business-analyst`, `ui-ux-designer`, `backend-developer`, `frontend-developer`, `qa-sdet`, `devops-engineer`) to prioritize matching workflows.
+- **Task Tracker Adapter**: Use **`tool-repo-task-tracker`** (`state/agile-backlog.json` + `state/TASKS.md`) for single users, Git-native teams, or offline fallback; or **`jira-automation`** for Jira (`scrum` or `kanban`).
+- **Requirements Format**: **`BRD`** (default internal) or **`FRS`** (external client delivery/sign-off — equivalent specification in this framework) or **`BOTH`**.
+
+---
+
+## 3. Verification, Testing & QA Checks
+Run these deterministic checks from the repository root whenever modifying agents, skills, model tiers, or catalog specs:
+
+```powershell
+# 1. Verify centralized model registry matches all 21 agents & 52 skills (exits 0 when synced)
+python .agents/skills/kb-orchestrator/scripts/sync_models.py --kb-root . --check
+
+# 2. Validate catalog YAML frontmatter & upstream_refs lineage gate
+python .agents/skills/kb-orchestrator/scripts/validate_aidlc_gate.py --kb-root .
+
+# 3. Verify incremental workspace scanner (use --mode single-repo or --mode multi-repo)
+python .agents/skills/kb-orchestrator/scripts/scan_workspace.py --workspace-root . --mode auto
+
+# 4. Rebuild master graph, auto-inject TOCs, and refresh offline 5-tab viewer.html
+python .agents/skills/kb-orchestrator/scripts/build_master_graph.py --kb-root .
+
+# 5. Preview installing into another repo without modifying any files
+python .agents/skills/kb-orchestrator/scripts/install_into_repo.py --target "<TARGET_REPO>" --mode single-repo --dry-run
 ```
 
-Whenever your AI coding tool (Antigravity, Claude Code, Cursor, etc.) runs inside this repository, it scans the sibling repositories in the **parent folder (`../`)** read-only and writes all generated architecture catalogs, OpenAPI 3.x specs, SQL DDL schemas, 4-Tier Frontend maps, drift patches, and interactive graphs **directly into this repository** (`catalog/`, `state/`, `graph/`, `viewer.html`, `llms.txt`).
-
 ---
 
-## 2. Step-by-Step Guide: How to Use `KB_PLAYBOOK.md` with an AI Tool to Generate the Knowledge Base
+## 4. Universal AI Onboarding Prompts (Copy-Paste Ready)
+Any user or AI agent can paste these 3 generalized prompts inside a target project workspace to onboard cleanly:
 
-[`KB_PLAYBOOK.md`](file:///c:/Projects/AG/AG_Skills_Rules/KB_PLAYBOOK.md) contains **copy-paste-ready prompts** (Prompts 1 through 9) and automated workflows (`/kb-dual-process-playbook`) that drive any AI coding assistant to reverse-engineer all sibling repositories in `../` and reconcile them with forward specifications in `catalog/`.
-
-### Prerequisites
-1. Clone or place this repository inside the parent folder that holds all your service and frontend Git repositories.
-2. Open **this repository** (or the parent workspace root) in your AI IDE/tool (e.g., Google Antigravity).
-3. Ensure `python` (Python 3 standard library only — zero `pip` packages required) and `git` are available in your terminal.
-
----
-
-### Option A: One-Command Automated Execution (Antigravity Slash Workflow)
-In Antigravity Chat, simply trigger the built-in workflow:
-```text
-/kb-dual-process-playbook
+### Prompt 1 — Safe Non-Destructive Framework Install
+```markdown
+Install the V10.2 AIDLC & Knowledge Base framework from `<PATH_TO_FRAMEWORK_REPO>` into this repository in `<single-repo | multi-repo>` mode WITHOUT modifying any existing app code, `README.md`, `.gitignore`, or existing specs:
+1. Run `python "<PATH_TO_FRAMEWORK_REPO>/.agents/skills/kb-orchestrator/scripts/install_into_repo.py" --source "<PATH_TO_FRAMEWORK_REPO>" --target "." --mode <single-repo | multi-repo>`.
+2. Confirm no existing root files (`README.md`, `.gitignore`, build manifests, source folders) were overwritten.
+3. Show `git status --short`.
 ```
-Or ask the agent directly:
-> *"Follow [`KB_PLAYBOOK.md`](file:///c:/Projects/AG/AG_Skills_Rules/KB_PLAYBOOK.md) and `.agents/skills/kb-orchestrator/SKILL.md` to scan all sibling repositories in `../`, generate the full catalog and 4-tier frontend/backend/OpenAPI/DB specs, and bundle the offline viewer."*
+
+### Prompt 2 — Project Setup, Persona Alignment & Design Criteria
+```markdown
+Run `/project-setup` (`.agents/workflows/project-setup.md`) to configure `state/project-config.json` and `state/PROJECT_PROFILE.md`:
+- `operating_mode`: `<solo_full_project | team>` | `user_persona`: `<solo-builder | principal-architect | backend-developer | ...>`
+- `workspace.repo_topology`: `<single_repo | multi_repo>`
+- `documentation.requirements_format`: `<BRD | FRS | BOTH>`
+- `tracker.provider`: `<repo-task-list | jira>` | `project_key`: `<KEY>` | `methodology`: `<kanban | scrum>`
+- `tools.ui_design_adapter`: `<tool-stitch-mcp | markdown-wireframes>`
+
+Ask me for my **Project Design Criteria** (`design_criteria`), shared library repos (if any), and any legacy/TPS constraints before saving.
+For `single_repo` projects, preserve Part 1 of `README.md` (Developer/QA setup & testing) and optionally append Part 2 (KB & Development Workflow) at the bottom.
+```
+
+### Prompt 3 — Baseline Code Discovery & Offline Viewer Generation
+```markdown
+Bootstrap the Knowledge Base for this project:
+1. Run `python .agents/skills/kb-orchestrator/scripts/scan_workspace.py --workspace-root . --mode <single-repo | multi-repo>`.
+2. If existing specification documents exist in this repo, read them (do NOT delete or overwrite them) and link/index them under `catalog/inception/`.
+3. Run the relevant worker skills (`kb-frontend-worker`, `kb-service-worker`, `kb-openapi-worker`, `kb-infra-worker`) for all queued targets in `state/work-queue.json`.
+4. Run `python .agents/skills/kb-orchestrator/scripts/build_master_graph.py --kb-root .` to generate `graph/system-graph.json`, `llms.txt`, and `viewer.html`.
+```
 
 ---
 
-### Option B: Step-by-Step Guided Execution Using `KB_PLAYBOOK.md` Prompts
-Open [`KB_PLAYBOOK.md`](file:///c:/Projects/AG/AG_Skills_Rules/KB_PLAYBOOK.md) and copy-paste each prompt sequentially into your AI tool:
+# Part 2 — Knowledge Base & Autonomous Development Workflow
 
-1. **Step 1 — Workspace Discovery & Tech-Stack Inventory ([Prompt 1 in `KB_PLAYBOOK.md`](file:///c:/Projects/AG/AG_Skills_Rules/KB_PLAYBOOK.md#2-step-1-workspace-discovery-dual-process-bootstrap--tech-stack-profiling))**:
-   - The AI tool inspects all sibling folders in `../` without modifying them, classifies each repository by Archetype (`microservice`, `frontend`, `step-functions-monorepo`, `infra`, `shared-library`) and Tech Stack (`golang`, `java`, `python`, `angular`, `flutter`, `php`, `infra`), and writes [`state/workspace-inventory.md`](file:///c:/Projects/AG/AG_Skills_Rules/state/workspace-inventory.md).
-
-2. **Step 2 — Run the Incremental Scanner ([Prompt 2 in `KB_PLAYBOOK.md`](file:///c:/Projects/AG/AG_Skills_Rules/KB_PLAYBOOK.md#3-step-2-lifecycle-aware-incremental-scanner--master-graph-scripts))**:
-   - Runs [`scan_workspace.py`](file:///c:/Projects/AG/AG_Skills_Rules/.agents/skills/kb-orchestrator/scripts/scan_workspace.py):
-     ```powershell
-     python .agents/skills/kb-orchestrator/scripts/scan_workspace.py --workspace-root .
-     ```
-   - Compares each sibling repository's `git rev-parse HEAD` against [`state/scan-ledger.json`](file:///c:/Projects/AG/AG_Skills_Rules/state/scan-ledger.json), protects any `PROPOSED` or `APPROVED` specs in [`state/feature-lifecycle-ledger.json`](file:///c:/Projects/AG/AG_Skills_Rules/state/feature-lifecycle-ledger.json), and queues repositories needing `FULL_SCAN`, `DELTA_SCAN`, or `CONTRACT_AUDIT_ONLY` in [`state/work-queue.json`](file:///c:/Projects/AG/AG_Skills_Rules/state/work-queue.json).
-
-3. **Step 3 — Verify Modular Skills ([Prompt 3 in `KB_PLAYBOOK.md`](file:///c:/Projects/AG/AG_Skills_Rules/KB_PLAYBOOK.md#4-step-3-modular-agent--sub-agent-skill-definitions))**:
-   - Confirms the 6 Knowledge Base skills in `.agents/skills/` (`kb-orchestrator`, `kb-service-worker`, `kb-frontend-worker`, `kb-openapi-worker`, `kb-infra-worker`, `kb-sad-generator`) are loaded.
-
-4. **Step 4 — Batch Repository Scan & Catalog Generation ([Prompt 4 in `KB_PLAYBOOK.md`](file:///c:/Projects/AG/AG_Skills_Rules/KB_PLAYBOOK.md#5-step-4-execute-baseline-scan-non-destructive-contract-audit--catalog-generation))**:
-   - Paste **Prompt 4** into your AI tool. The AI processes queued sibling repositories in clean batches of up to 8 repos at a time:
-     - **Frontend Repos (Angular / Flutter)**: Uses `kb-frontend-worker` to extract the **4-Tier Frontend Hierarchy** (`Tier 1 Route -> Tier 2 Page/Screen -> Tier 3 Feature Component -> Tier 4 Shared Atomic Component`), resolves **2-Hop State-to-HTTP API calls**, and writes:
-       - `catalog/frontend/<repo>-PAGES_AND_ROUTING.md`
-       - `catalog/frontend/<repo>-REUSABLE_COMPONENTS.md`
-       - `catalog/frontend/DESIGN.md`
-       - `graph/fragments/<repo>.json`
-     - **Backend & Workflow Repos**: Uses `kb-service-worker` and `kb-openapi-worker` to extract controllers, domain modules, Step Function DAGs, SQL schemas, and OpenAPI 3.0.3 specs into:
-       - `catalog/services/<repo>.md`
-       - `catalog/database/schemas/<repo>.sql`
-       - `catalog/openapi/<repo>.openapi.json`
-       - `catalog/workflows/<workflow>.md`
-       - `graph/fragments/<repo>.json`
-     - **Non-Destructive Contract Audit**: If a `PROPOSED` or `APPROVED` contract already exists for a repo, the AI **never overwrites it**—it logs missing endpoints or schema drift to `state/diffs/<repo>.patch` and only transitions status to `IMPLEMENTED` when the code 100% matches.
-   - Reply **"Continue with the next batch"** until all sibling repositories in `state/work-queue.json` are processed.
-
-5. **Step 5 (Optional) — Infrastructure Scan ([Prompt 5 in `KB_PLAYBOOK.md`](file:///c:/Projects/AG/AG_Skills_Rules/KB_PLAYBOOK.md#6-step-5-optional-infrastructure-repository-scan--cross-service-reconciliation))**:
-   - Parses Terraform, Helm, K8s, Ingress, and observability configs in your infra repo into `catalog/infrastructure/*.md` and [`catalog/MISSING_SERVICES_AUDIT.md`](file:///c:/Projects/AG/AG_Skills_Rules/catalog/MISSING_SERVICES_AUDIT.md).
-
-6. **Step 6 — Synthesize Platform Architecture, ER Diagrams & OpenAPI Guide ([Prompt 6 in `KB_PLAYBOOK.md`](file:///c:/Projects/AG/AG_Skills_Rules/KB_PLAYBOOK.md#7-step-6-synthesize-master-architecture-er-diagrams--openapi-portal))**:
-   - Populates [`catalog/FULL_PLATFORM_ARCHITECTURE.md`](file:///c:/Projects/AG/AG_Skills_Rules/catalog/FULL_PLATFORM_ARCHITECTURE.md) (6 master Mermaid diagrams), [`catalog/database/ER_DIAGRAMS.md`](file:///c:/Projects/AG/AG_Skills_Rules/catalog/database/ER_DIAGRAMS.md), and [`catalog/openapi/OPENAPI_SPECIFICATION_GUIDE.md`](file:///c:/Projects/AG/AG_Skills_Rules/catalog/openapi/OPENAPI_SPECIFICATION_GUIDE.md).
-
-7. **Step 7 — Corporate SAD & Resumable 4-Question Interview ([Prompts 7A & 7B in `KB_PLAYBOOK.md`](file:///c:/Projects/AG/AG_Skills_Rules/KB_PLAYBOOK.md#8-step-7-corporate-software-architecture-document-sad--resumable-interview))**:
-   - Synthesizes [`catalog/SOFTWARE_ARCHITECTURE_DOCUMENT.md`](file:///c:/Projects/AG/AG_Skills_Rules/catalog/SOFTWARE_ARCHITECTURE_DOCUMENT.md) (~70% automated system facts) and interviews you in batches of **at most 4 questions at a time** (persisted in [`state/sad-questionnaire.json`](file:///c:/Projects/AG/AG_Skills_Rules/state/sad-questionnaire.json)) for the remaining ~30% business, SLA, and compliance context.
-
-8. **Step 8 — Routine Incremental Delta Sync ([Prompt 8 in `KB_PLAYBOOK.md`](file:///c:/Projects/AG/AG_Skills_Rules/KB_PLAYBOOK.md#9-step-8-routine-incremental-delta-scan--contract-drift-audit))**:
-   - Whenever developers push new Git commits to any sibling repository in `../` or architects add new `PROPOSED`/`APPROVED` specs in `catalog/`, run **Prompt 8** (or `scan_workspace.py` + `build_master_graph.py`) to perform a fast delta-only update.
-
-9. **Step 9 — Bundle & Open the 5-Tab Offline Viewer ([Prompt 9 in `KB_PLAYBOOK.md`](file:///c:/Projects/AG/AG_Skills_Rules/KB_PLAYBOOK.md#10-step-9-interactive-5-tab-architecture-reader-openapi-4-tier-ui--drift-viewer))**:
-   - Run:
-     ```powershell
-     python .agents/skills/kb-orchestrator/scripts/build_master_graph.py --kb-root .
-     ```
-   - This automatically runs [`bundle_viewer_data.py`](file:///c:/Projects/AG/AG_Skills_Rules/.agents/skills/kb-orchestrator/scripts/bundle_viewer_data.py), compiling [`graph/viewer-bundle.js`](file:///c:/Projects/AG/AG_Skills_Rules/graph/viewer-bundle.js) (`window.__KB_DATA__`) and updating [`viewer.html`](file:///c:/Projects/AG/AG_Skills_Rules/viewer.html). Double-click `viewer.html` in any browser (works 100% offline via `file://` with zero CORS errors).
+## 5. Scope, Tooling Portability & Pluggable Adapters
+- **Reference Tooling Scope**: Out-of-the-box workflows and MCP integrations target **Google Antigravity**, **Google Stitch MCP**, and **Jira**.
+- **Portability & Tool-Adapter Separation**: All core product, BA, architecture, CR delivery, testing, and drift-reconciliation skills are **tool-agnostic** and portable to Claude Code, Cursor, Codex, Figma, Markdown wireframes, GitHub Issues, Linear, or Git-native task lists.
+- **Pluggable Tool-Adapter Skills (`category: "tool-adapter"` in [`.agents/aas-stack.json`](file:///c:/Projects/AG/AG_Skills_Rules/.agents/aas-stack.json))**:
+  - **UI Design Adapter**: [`tool-stitch-mcp`](file:///c:/Projects/AG/AG_Skills_Rules/.agents/skills/tool-stitch-mcp/SKILL.md) encapsulates Stitch MCP mechanics, Progressive Disclosure / Screen Decomposition, and Post-Stitch Field Fidelity audits.
+  - **Task Tracker Adapters**: [`jira-automation`](file:///c:/Projects/AG/AG_Skills_Rules/.agents/skills/jira-automation/SKILL.md) (Atlassian MCP / Rube MCP / CLI) and [`tool-repo-task-tracker`](file:///c:/Projects/AG/AG_Skills_Rules/.agents/skills/tool-repo-task-tracker/SKILL.md) (`state/agile-backlog.json` + `state/TASKS.md`) implement the same bidirectional ticket interface (`sync_outbound_tasks`, `get_task`, `list_ready_tasks`, `transition_task`).
 
 ---
 
-## 3. How to Use `AIDLC_BLUEPRINT.md` for Forward Specification & Autonomous Delivery
-[`AIDLC_BLUEPRINT.md`](file:///c:/Projects/AG/AG_Skills_Rules/AIDLC_BLUEPRINT.md) defines the **3-Phase Closed-Loop Agent-Driven Software Factory** orchestrated via `/sdlc-orchestration` ([`.agents/workflows/sdlc-orchestration.md`](file:///c:/Projects/AG/AG_Skills_Rules/.agents/workflows/sdlc-orchestration.md)):
-1. **Phase 1: Forward Specification (`PROPOSED` -> `APPROVED`)**:
-   - `product-manager` (reviewed by `lead-product-reviewer`) authors PRDs in `catalog/inception/prd/`.
-   - `business-analyst` (reviewed by `lead-ba-reviewer`) authors BRDs & NFRs in `catalog/inception/brd/` and analytics in `catalog/inception/analytics/`.
-   - `principal-architect` (reviewed by `lead-architect-reviewer`) performs **Stage 1 Unit Segregation** (`catalog/domains/`), followed by `product-designer` (reviewed by `lead-design-reviewer`, with a mandatory **2-Screen User Checkpoint** and Stitch MCP integration) authoring `catalog/frontend/DESIGN.md` and 4-Tier UI specs, and **Stage 2 Technical Design** (9-Pattern Evaluation Matrix, OpenAPI contracts, DB schemas, and Corporate SAD).
-   - **Automated Verification Gate**: [`validate_aidlc_gate.py`](file:///c:/Projects/AG/AG_Skills_Rules/.agents/skills/kb-orchestrator/scripts/validate_aidlc_gate.py) verifies 100% lineage (`PRD -> BRD -> UI -> DB -> OpenAPI`) and promotes `PROPOSED` specs to `APPROVED`.
-2. **Phase 2: Parallel Execution (Target Code Repositories in `../`)**:
-   - `agile-planner`, `backend-developer`, `frontend-developer`, `qa-sdet`, and `devops-engineer` (each paired with their `lead-*-reviewer`) implement and test the `APPROVED` specifications in the target repositories.
-3. **Phase 3: Continuous Drift Reconciliation**:
-   - `kb-drift-auditor` (reviewed by `lead-kb-drift-reviewer`) scans the target repositories in `../`, promotes accurately implemented contracts from `APPROVED` to `IMPLEMENTED`, or flags divergences as `DRIFTED` in `state/diffs/<repo>.patch`.
+## 6. Project Setup & Persona Alignment (`/project-setup`)
+[`project-setup.md`](file:///c:/Projects/AG/AG_Skills_Rules/.agents/workflows/project-setup.md) persists all project preferences in **`state/project-config.json`** and `state/PROJECT_PROFILE.md`:
+- Solo full-project default (`solo_full_project`) or role-prioritized team workflows
+- `repo_topology` (`single_repo` vs. `multi_repo`) & `app_source_roots`
+- Stored **Project Design Criteria** (`design_criteria`) consumed by `product-designer` & `lead-design-reviewer`
+- `BRD` vs. external-client `FRS` preference, active task tracker adapter, `project_key`, `scrum` vs. `kanban`, shared FE/BE library repos, legacy constraints, and baseline TPS floor.
 
 ---
 
-## 4. Full Annotated Directory Hierarchy
+## 7. Change Request (CR) Delivery Flow (`/cr-orchestration`)
+For incremental features and Change Requests, trigger **[`/cr-orchestration`](file:///c:/Projects/AG/AG_Skills_Rules/.agents/workflows/cr-orchestration.md)** (`skills/cr-solution-delivery`). Every CR is stored co-located under **`catalog/change-requests/<CR-ID>-<slug>/`**:
+
+| File | Industry-Standard Name | Purpose & Key Guardrails |
+| :--- | :--- | :--- |
+| **`01-PRD.md`** | **Product Requirements Document (PRD)** *(Mandatory)* | Required for every CR; captures business problem, KPIs, personas, scope, and domain/regional compliance. |
+| **`02-BRD.md`** / **`02-FRS.md`** | **BRD / Functional Requirements Specification (FRS)** | Numbered business asks, Gherkin acceptance criteria, exact UI fields, and NFRs. **BRD and FRS are equivalent**; generate `02-FRS.md` whenever formal delivery/sign-off for an external client is required. |
+| **`03-SDD.md`** | **Solution Design Document (SDD)** | Evaluates KB + codebase + FE/BE shared libraries; includes `## Table of Contents`, Overall Solution, Impacted Microservices/Libraries Matrix, complete UI Additions/Updates check, verified non-Soft-404 External API docs, Internal OpenAPI updates, Baseline TPS preservation, and **Microservice-Level Solution Updates**. |
+| *(Chat-Only Audit)* | **Adversarial Solution Review** | Read-only Principal Architect critique in chat (no file edits): critical flaws first, UI & legacy/major-change check, TPS non-degradation check, and **good points listed last**. |
+| **`04-HLE.md`** | **High-Level Effort Estimate (HLE)** | Strictly 1:1 aligned to every BRD/FRS section/subsection (single or multi-line sub-items). **Zero code-level words** (no microservice/queue/table names); tailored for internal & customer non-technical resource evaluation. |
+| **`05-WBS.md`** | **Work Breakdown Structure (WBS)** | PM-readable with `## Table of Contents`; Overall summary + **Microservice-Level (BE)**, **UI-Level (FE)**, **Dev Lead** (PR reviews, releases, docs), and **QA** tasks allocated for Day-1 parallel start, with time estimates, rich **AI-Tool Context Packs**, and synced Jira / Repo Task Tracker IDs. |
+| **`06-Executive-Solution-Deck.md`** | **Executive Solution Deck** | Slide-ready business briefing summarizing problem, conceptual solution, UI highlights, HLE effort/timeline, risks, and decision ask. |
+| **`07-Solution-Proposal.md`** | **Solution-Proposal** | Client-ready Technical & Commercial proposal linking requirements, options evaluated, deliverables, HLE milestones, TPS/SLA guarantees, exclusions, and sign-off table. |
+
+---
+
+## 8. Greenfield AIDLC (`/sdlc-orchestration`) & Knowledge Base Playbook (`KB_PLAYBOOK.md`)
+- **Greenfield 3-Phase AIDLC ([`AIDLC_BLUEPRINT.md`](file:///c:/Projects/AG/AG_Skills_Rules/AIDLC_BLUEPRINT.md) & [`sdlc-orchestration.md`](file:///c:/Projects/AG/AG_Skills_Rules/.agents/workflows/sdlc-orchestration.md))**:
+  1. **Phase 1 (`PROPOSED` -> `APPROVED`)**: `product-manager` -> `business-analyst` (BRD/FRS) -> `principal-architect` Stage 1 -> `product-designer` (stored `design_criteria`, Progressive Disclosure, Post-Stitch Field Fidelity Audit, 2-Screen Gate, **7 adversarial probes**) -> `principal-architect` Stage 2 (9-Pattern Matrix, OpenAPI, DB, Corporate SAD) -> `validate_aidlc_gate.py --promote`.
+  2. **Phase 2 (Ticket-Driven Execution)**: `agile-planner` syncs tasks to `jira-automation` or `tool-repo-task-tracker`; developers/QA/DevOps pull tickets, implement with strict TDD, obtain paired Lead Reviewer `STATUS: OK`, and transition tickets.
+  3. **Phase 3 (Drift Reconciliation)**: `kb-drift-auditor` runs `scan_workspace.py` + `build_master_graph.py`, promoting verified contracts `APPROVED -> IMPLEMENTED` or logging divergences to `state/diffs/<repo>.patch`.
+- **Reverse-Engineering Playbook**: Follow [`KB_PLAYBOOK.md`](file:///c:/Projects/AG/AG_Skills_Rules/KB_PLAYBOOK.md) (Prompts 1–9) or `/kb-dual-process-playbook` for both `single_repo` and `multi_repo` codebases.
+
+---
+
+## 9. Annotated Directory Hierarchy, Governance & Model Registry
 ```text
-platform-knowledge-base/
-├── .agents/                                        # Reusable Antigravity V10.1 Agent & Skill Control Plane
-│   ├── aas-stack.json                              # Master V10.1 Registry (21 Personas, 49 Skills)
-│   ├── agents/                                     # 21 Declarative Agent-Level Personas + Paired Reviewers
-│   ├── skills/                                     # 49 Centralized Skills (Isolated per Agent)
-│   │   ├── kb-orchestrator/scripts/                # scan_workspace.py, validate_aidlc_gate.py, build_master_graph.py, bundle_viewer_data.py
-│   │   ├── kb-service-worker/
-│   │   ├── kb-frontend-worker/
-│   │   ├── kb-openapi-worker/
-│   │   ├── kb-infra-worker/
-│   │   └── kb-sad-generator/
-│   ├── workflows/                                  # sdlc-orchestration.md & kb-dual-process-playbook.md
+<kb-root>/                                          # Dedicated KB repo (multi_repo) OR App repo root (single_repo)
+├── .agents/                                        # V10.2 Agent, Skill & Adapter Control Plane
+│   ├── aas-stack.json                              # Master Registry (21 Personas, 52 Skills, Single-Source model_tiers)
+│   ├── agents/                                     # 21 Declarative Agent Personas + Paired Reviewers
+│   ├── skills/                                     # 52 Isolated Skills (Domain + Pluggable Tool Adapters)
+│   │   ├── tool-stitch-mcp/                        # Tool Adapter: Google Stitch MCP + Field Fidelity Audit
+│   │   ├── tool-repo-task-tracker/                 # Tool Adapter: Repo-Native Task List (Primary & Offline Fallback)
+│   │   ├── jira-automation/                        # Tool Adapter: Jira Scrum/Kanban Bidirectional Sync
+│   │   ├── cr-solution-delivery/                   # CR 7-Document Suite & Adversarial Solution Review
+│   │   └── kb-orchestrator/scripts/                # install_into_repo.py, scan_workspace.py, validate_aidlc_gate.py, build_master_graph.py, bundle_viewer_data.py, sync_models.py
+│   ├── workflows/                                  # project-setup.md, sdlc-orchestration.md, cr-orchestration.md, kb-dual-process-playbook.md
 │   └── rules/                                      # autonomous-sdlc.md & qa-agent.md
-├── state/                                          # Execution Ledgers & Drift Tracking
-│   ├── stack-profiles.json
-│   ├── scan-ledger.json
-│   ├── work-queue.json
-│   ├── feature-lifecycle-ledger.json
-│   ├── aidlc-gate-status.json
-│   ├── workspace-inventory.md
-│   ├── sad-questionnaire.json
+├── state/                                          # Project Config, Task Boards, Scan Ledgers & Drift Tracking
+│   ├── project-config.template.json                # Schema/template for state/project-config.json
+│   ├── agile-backlog.json & TASKS.md               # Structured Backlog & Human-Readable Kanban/Scrum Board
 │   └── diffs/
-├── catalog/                                        # Single Source of Truth (Specs + Reality)
-│   ├── SYSTEM_MAP.md
-│   ├── FULL_PLATFORM_ARCHITECTURE.md
-│   ├── SOFTWARE_ARCHITECTURE_DOCUMENT.md
-│   ├── MISSING_SERVICES_AUDIT.md
+├── catalog/                                        # Single Source of Truth (Specs + CRs + Reality)
 │   ├── inception/{prd,brd,analytics}/
-│   ├── domains/
-│   ├── database/{ER_DIAGRAMS.md,schemas/}
-│   ├── openapi/OPENAPI_SPECIFICATION_GUIDE.md
-│   ├── services/
-│   ├── frontend/DESIGN.md
-│   ├── workflows/
-│   └── infrastructure/
-├── graph/                                          # Full-Lineage Traceability Engine
-│   ├── system-graph.json
-│   ├── viewer-bundle.js
-│   └── fragments/{requirements-trace.json,inception-lineage.json}
-├── AIDLC_BLUEPRINT.md                              # V10.1 Multi-Agent Software Factory Blueprint (with TOC)
-├── KB_PLAYBOOK.md                                  # 9-Step Dual-Process Knowledge Base Prompt Playbook (with TOC)
-├── plan.md                                         # Dual-Process Checklist & Execution Plan
-├── llms.txt                                        # AI-Optimized Context Index
-├── viewer.html                                     # Interactive 5-Tab Architecture & Lineage Visualizer
-└── README.md
+│   ├── change-requests/<CR-ID>-<slug>/             # Co-located CR Suite (01-PRD .. 07-Solution-Proposal)
+│   ├── domains/ | database/schemas/ | openapi/ | services/ | frontend/ | workflows/ | infrastructure/
+└── graph/                                          # Stitched System Graph & Offline viewer-bundle.js
 ```
 
----
-
-## 5. Document Lifecycle & Non-Destructive Contract Protection
-Every Markdown document in `catalog/` and `state/` starts with standardized YAML frontmatter followed immediately by `## Table of Contents`:
-```yaml
----
-id: SPEC-AUTH-004
-type: domain # prd | brd | tracking | domain | service | frontend | database | openapi | workflow
-status: PROPOSED # PROPOSED | APPROVED | IMPLEMENTED | DRIFTED | DEPRECATED
-owner_agent: principal-architect
-upstream_refs: []
-downstream_services: []
-last_verified: 2026-11-08
----
-```
-- **Non-Destructive Protection**: `PROPOSED` and `APPROVED` specifications in `catalog/` are listed under `protected_contracts` in `state/work-queue.json` and are **never** overwritten by unimplemented code scans.
+- **Non-Destructive Protection**: `PROPOSED` and `APPROVED` specifications in `catalog/` are never overwritten by unimplemented code scans.
+- **External API Soft-404 Verification**: Agents must **never** trust HTTP `200 OK` alone—always inspect the response body to rule out Soft-404s and verify exact endpoints/schemas before citing them.
+- **Centralized Model Registry (`sync_models.py`)**: Edit `model_tiers` once in `.agents/aas-stack.json` and run `python .agents/skills/kb-orchestrator/scripts/sync_models.py --kb-root . --apply`.
 
 ---
 
-## 6. Declarative Agent Personas & Paired Reviewers (21 Personas, 49 Skills)
+## 10. Declarative Agent Personas & Paired Reviewers (21 Personas, 52 Skills)
 | Persona (`.agents/agents/*.md`) | Paired Read-Only Reviewer | Primary Scope |
 | :--- | :--- | :--- |
-| `sdlc-coordinator` | *(Master Orchestrator)* | Runs KB gate scripts; delegates all domain work |
-| `product-manager` | `lead-product-reviewer` | `catalog/inception/prd/**` |
-| `business-analyst` | `lead-ba-reviewer` | `catalog/inception/brd/**`, `catalog/inception/analytics/**` |
-| `principal-architect` | `lead-architect-reviewer` | Stage 1 Unit Segregation & Stage 2 9-Pattern Matrix, OpenAPI, DB, SAD |
-| `product-designer` | `lead-design-reviewer` | `catalog/frontend/**`, Stitch MCP, 2-Screen User Checkpoint, Two-Pillar UI/UX & Enterprise Security Invariants, 7-Probe Adversarial Reviews |
-| `agile-planner` | `lead-agile-reviewer` | `state/agile-backlog.json`, Jira MCP |
-| `backend-developer` | `lead-backend-reviewer` | Go/Backend services, TDD suites, `catalog/services/**`, `catalog/database/**` |
-| `frontend-developer` | `lead-frontend-reviewer` | Flutter/Angular 4-Tier UI, `catalog/frontend/**` |
-| `qa-sdet` | `lead-qa-reviewer` | Playwright E2E suites, Bug reproduction tests |
-| `devops-engineer` | `lead-devops-reviewer` | IaC, Dockerfiles, CI/CD, `catalog/infrastructure/**` |
-| `kb-drift-auditor` | `lead-kb-drift-reviewer` | Phase 3 Continuous Drift Reconciliation (`state/**`, `catalog/**`, `graph/**`) |
+| `sdlc-coordinator` | *(Master Orchestrator)* | Reads `state/project-config.json`; routes `/project-setup`, `/sdlc-orchestration`, `/cr-orchestration`; runs KB scripts |
+| `product-manager` | `lead-product-reviewer` | `catalog/inception/prd/**`, CR `01-PRD.md` (mandatory), `06-Executive-Solution-Deck.md`, `07-Solution-Proposal.md` |
+| `business-analyst` | `lead-ba-reviewer` | `catalog/inception/brd/**`, `catalog/inception/analytics/**`, CR `02-BRD.md` / client-facing `02-FRS.md`, `04-HLE.md` |
+| `principal-architect` | `lead-architect-reviewer` | Stage 1 Unit Segregation, Stage 2 9-Pattern Matrix/OpenAPI/DB/SAD, CR `03-SDD.md` + Chat-Only Adversarial Review, `04-HLE.md`, Soft-404 API checks |
+| `product-designer` | `lead-design-reviewer` | `catalog/frontend/**`, stored `design_criteria`, `tool-stitch-mcp`, Progressive Disclosure, Post-Stitch Field Fidelity Audit, 2-Screen Checkpoint, **7 Adversarial Probes** |
+| `agile-planner` | `lead-agile-reviewer` | CR `05-WBS.md` (BE/FE/DevLead + AI Context Packs), bidirectional sync via `jira-automation` or `tool-repo-task-tracker` (`state/agile-backlog.json`, `state/TASKS.md`) |
+| `backend-developer` | `lead-backend-reviewer` | Ticket-driven microservices & single-repo backends, TDD suites, `catalog/services/**`, `catalog/database/**`, Soft-404 API check |
+| `frontend-developer` | `lead-frontend-reviewer` | Ticket-driven Flutter/Android/Angular 4-Tier UI (`lib/**`, `android/**`, `apps/**`, `frontend/**`), `catalog/frontend/**` |
+| `qa-sdet` | `lead-qa-reviewer` | Ticket-driven Playwright/Flutter E2E & widget suites (`test/**`, `tests/**`, `integration_test/**`), Bug reproduction tests |
+| `devops-engineer` | `lead-devops-reviewer` | Ticket-driven IaC, Dockerfiles, CI/CD, `catalog/infrastructure/**` |
+| `kb-drift-auditor` | `lead-kb-drift-reviewer` | Phase 3 Continuous Drift Reconciliation (`state/**`, `catalog/**`, `graph/**`) for both `single_repo` and `multi_repo` |
 
 ---
 
-## 7. Framework Release History & Versioning
+## 11. Framework Release History & Versioning
 | Version | Release Date | Description / Key Capabilities |
 | :--- | :--- | :--- |
-| **v10.1.0** | 2026-11-08 | **Enterprise UI/UX Invariants & Adversarial Design Auditing Upgrade**:<br>• Introduced **Two Mandatory Pillars** for UI reviews: **Pillar A** (7 Core UI/UX Foundations: goal clarity, information architecture, interaction heuristics, visual hierarchy, accessibility, performance, feedback) & **Pillar B** (Mandatory Adversarial Security & Enterprise Invariants: Zero Pre-Auth Leakage, Federated SSO standards with zero vendor shouting, Zero Feature Hallucination, Cross-Device Visual Parity / Anti-Dullness).<br>• Expanded `lead-design-reviewer` with **7 adversarial negative probes** and a standardized evaluation rubric and report format.<br>• Integrated `skills/mobile-design` and pre-delivery verification checklists into `product-designer` and `.agents/rules/autonomous-sdlc.md`.<br>• Updated stack registry (`.agents/aas-stack.json`) to v10.1.0 with enriched agent descriptions and role definitions. |
-| **v10.0.0** | 2026-10-25 | Initial release of the Closed-Loop Autonomous AIDLC & Dual-Process Knowledge Base architecture: 21 Declarative Agent Personas (1 Master Coordinator + 10 Builders + 10 Paired Read-Only Adversarial Reviewers), 49 isolated skills, 3-Phase Software Factory orchestration (`/sdlc-orchestration`), and 9-Step prompt playbook (`KB_PLAYBOOK.md`). |
+| **v10.2.2** | 2026-11-23 | **Unified `docs/` KB Root for Single-Repo / Monorepo Projects**:<br>• Updated `install_into_repo.py` (`--kb-dir`, defaulting to `docs` in `single-repo` mode and `.` in `multi-repo` mode) so embedded single-repo apps only add `.agents/` and `docs/` (`docs/catalog/`, `docs/state/`, `docs/graph/`, `docs/framework/`, `docs/viewer.html`).<br>• Added automatic `kb_root` detection across `scan_workspace.py`, `validate_aidlc_gate.py`, `build_master_graph.py`, and `bundle_viewer_data.py` (which also auto-writes `viewer.html` if missing), and added `docs/**` permissions across all 21 agent manifests. |
+| **v10.2.1** | 2026-11-23 | **Single-Repo / Monorepo Mode, Safe Installer & Two-Part README Standard**:<br>• Upgraded `scan_workspace.py` with `repo_topology` (`single_repo` vs. `multi_repo`), `--mode` flag, KB-owned path exclusion during `single_repo` code diffs, and native `android` stack detection.<br>• Added non-destructive [`install_into_repo.py`](file:///c:/Projects/AG/AG_Skills_Rules/.agents/skills/kb-orchestrator/scripts/install_into_repo.py) installer (supports `--dry-run`, `--mode`, `--update-agents`; protects existing `README.md`, `.gitignore`, and app code).<br>• Expanded engineering/QA `allowed_paths` for root-level Flutter/Android/monorepo codebases (`lib/**`, `android/**`, `src/**`, `test/**`, `integration_test/**`, `pubspec.yaml`).<br>• Established the **Two-Part `README.md` Standard** (Part 1: Developer/QA Setup & Testing first; Part 2: Knowledge Base & Development Workflow second) and generalized onboarding prompts for all supported scenarios. |
+| **v10.2.0** | 2026-11-23 | **Change Request (CR) Delivery Suite, Pluggable Tool Adapters, Project Setup & Centralized Model Registry**: Separated `tool-stitch-mcp`, `jira-automation`, and `tool-repo-task-tracker`; added `/project-setup` (with stored `design_criteria`), `/cr-orchestration` + 7-doc CR suite (`01-PRD` .. `07-Solution-Proposal`), Progressive Disclosure & Post-Stitch Field Fidelity Audit (Probe 7), Soft-404 external API verification, and single-source `model_tiers` + `sync_models.py`. |
+| **v10.1.0** | 2026-11-08 | **Enterprise UI/UX Invariants & Adversarial Design Auditing Upgrade**: Introduced Two Mandatory Pillars for UI reviews, expanded `lead-design-reviewer`, integrated `skills/mobile-design`, and upgraded stack registry to v10.1.0. |
+| **v10.0.0** | 2026-10-25 | Initial release of the Closed-Loop Autonomous AIDLC & Dual-Process Knowledge Base architecture: 21 Declarative Agent Personas, 49 isolated skills, `/sdlc-orchestration`, and `KB_PLAYBOOK.md`. |

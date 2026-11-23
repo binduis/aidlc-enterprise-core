@@ -2,11 +2,7 @@
 name: kb-sad-generator
 description: Corporate Software Architecture Document (SAD) & Resumable 4-Question Interview Skill. Synthesizes the Corporate SAD in catalog/SOFTWARE_ARCHITECTURE_DOCUMENT.md (Sections 0-5 including all 32 ordered Cross-Cutting Concerns 3.5.1-3.5.32) by combining automated Knowledge Base facts (~70%) with a stateful, resumable 4-question human interview (~30%) persisted in state/sad-questionnaire.json.
 degrees_of_freedom: medium
-target_models:
-  - claude-3-7-sonnet
-  - claude-3-opus
-  - gemini-3.1-pro
-  - gemini-2.5-pro
+target_models: [gemini-4-neon, claude-opus-5-5, claude-sonnet-5-5]
 ---
 
 # Corporate SAD & Resumable Interview Generator (`kb-sad-generator`)

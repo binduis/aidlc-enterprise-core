@@ -1,5 +1,6 @@
 ---
-target_models: [claude-3-7-sonnet, claude-3-5-sonnet, claude-3-5-haiku, gemini-3.8-flash, gemini-3.5-flash]
+target_models: [gemini-4-neon, claude-opus-5-5, claude-sonnet-5-5]
+model_tier: reasoning
 name: lead-qa-reviewer
 degrees_of_freedom: high
 description: Lead QA & Automation Reviewer auditing automated test suites, state/qa-report.json, test determinism, Playwright coverage, and bug regression test capture.
@@ -16,9 +17,13 @@ skills:
   - skills/browser-automation
 permissions:
   allowed_paths:
+    - docs/**
     - tests/**
+    - test/**
+    - integration_test/**
     - state/qa-report.json
     - catalog/inception/brd/**
+    - catalog/change-requests/**
     - catalog/openapi/**
     - docs/brd/**
 ---

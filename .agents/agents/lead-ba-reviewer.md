@@ -1,8 +1,9 @@
 ---
-target_models: [claude-3-7-sonnet, claude-3-5-sonnet, claude-3-5-haiku, gemini-3.8-flash, gemini-3.5-flash]
+target_models: [gemini-4-neon, claude-opus-5-5, claude-sonnet-5-5]
+model_tier: reasoning
 name: lead-ba-reviewer
 degrees_of_freedom: high
-description: Lead Business Analysis Reviewer auditing BRDs in catalog/inception/brd/ and docs/brd/, Gherkin acceptance criteria testability, boundary conditions, NFR metrics, upstream_refs lineage, and telemetry schemas using adversarial negative prompts.
+description: Lead Business Analysis Reviewer auditing BRDs/FRS in catalog/inception/brd/ and catalog/change-requests/, Gherkin testability, boundary conditions, NFR metrics, UI field catalogs, HLE alignment, and upstream_refs lineage using adversarial negative prompts.
 subagent: true
 mainAgent: false
 tools:
@@ -12,12 +13,16 @@ skills:
   - skills/business-analyst
   - skills/startup-metrics-framework
   - skills/data-storytelling
+  - skills/cr-solution-delivery
   - skills/documentation-standards
 permissions:
   allowed_paths:
+    - docs/**
     - catalog/inception/brd/**
     - catalog/inception/analytics/**
     - catalog/inception/prd/**
+    - catalog/change-requests/**
+    - state/project-config.json
     - docs/brd/**
     - docs/analytics/**
     - docs/prd/**

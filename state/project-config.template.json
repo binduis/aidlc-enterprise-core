@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "version": "10.2.0",
+  "operating_mode": "solo_full_project",
+  "user_persona": "solo-builder",
+  "team_composition": {
+    "team_size": 1,
+    "dev_lead": 0,
+    "be_developers": 1,
+    "fe_developers": 1,
+    "qa_engineers": 0,
+    "pm_ba": 0,
+    "devops_engineers": 0,
+    "ai_assisted_dev": true,
+    "notes": "Default assumes a single user running the full project end-to-end."
+  },
+  "documentation": {
+    "requirements_format": "BRD",
+    "external_client_frs": false,
+    "cr_artifacts_enabled": [
+      "01-PRD",
+      "02-BRD",
+      "03-SDD",
+      "04-HLE",
+      "05-WBS",
+      "06-Executive-Solution-Deck",
+      "07-Solution-Proposal"
+    ]
+  },
+  "design_criteria": {
+    "defined": false,
+    "brand_style_summary": "",
+    "color_palette_notes": "",
+    "typography_notes": "",
+    "target_platforms": ["web", "tablet", "mobile"],
+    "accessibility_target": "WCAG-AA",
+    "information_density_strategy": "progressive_disclosure_or_split_screens",
+    "reference_design_system": "",
+    "additional_constraints": []
+  },
+  "tools": {
+    "ide_platform": "antigravity",
+    "ui_design_adapter": "tool-stitch-mcp",
+    "task_tracker_adapter": "tool-repo-task-tracker",
+    "fallback_task_tracker_adapter": "tool-repo-task-tracker"
+  },
+  "tracker": {
+    "provider": "repo-task-list",
+    "mcp_adapter": "none",
+    "project_key": "PROJ",
+    "methodology": "kanban",
+    "board_name": "Default Board",
+    "mandatory_ticket_sync": true
+  },
+  "workspace": {
+    "repo_topology": "single_repo",
+    "kb_root": "docs",
+    "kb_repo": "platform-knowledge-base",
+    "parent_workspace_path": ".",
+    "app_source_roots": [],
+    "frontend_library_repos": [],
+    "backend_library_repos": [],
+    "legacy_constraints": "",
+    "baseline_tps_sla": "Baseline system TPS must not degrade under any Change Request or feature rollout."
+  },
+  "workflow_priorities": [
+    "sdlc-orchestration",
+    "cr-orchestration",
+    "kb-dual-process-playbook"
+  ]
+}

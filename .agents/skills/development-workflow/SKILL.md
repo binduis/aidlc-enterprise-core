@@ -1,14 +1,14 @@
 ---
-target_models: [claude-3-7-sonnet, claude-3-5-sonnet, claude-3-5-haiku, gemini-3.8-flash, gemini-3.5-flash]
+target_models: [gemini-4-argon, claude-sonnet-5-5, gemini-4-neon, gpt-oss-120b]
 name: development-workflow
 degrees_of_freedom: medium
-description: End-to-end JIRA-integrated development workflow for agent developers.
+description: End-to-end ticket-integrated development workflow for agent developers supporting pluggable task trackers (Jira via jira-automation OR in-repo task list via tool-repo-task-tracker).
 globs: ["*"]
 alwaysApply: true
 ---
 ### Execution Autonomy & Degrees of Freedom
 - **Autonomy Level**: Medium Degree of Freedom (Pattern-Guided)
-- **Guidance**: Adhere to architectural patterns, interfaces, and conventions while adapting implementation logic to domain needs.
+- **Guidance**: Adhere to architectural patterns, interfaces, and conventions while adapting implementation logic to domain needs. Read `state/project-config.json` to resolve `<PROJECT_KEY>`, active tracker adapter (`jira-automation` vs. `tool-repo-task-tracker`), and `scrum` vs. `kanban` workflow rules.
 
 # Development Workflow
 
@@ -18,14 +18,14 @@ alwaysApply: true
 
 - [Principle: Ticket-First Development](#principle-ticket-first-development)
 - [The 9-Step Process](#the-9-step-process)
-- [JIRA Summary](#jira-summary)
+- [Ticket Summary](#ticket-summary)
 - [Approach](#approach)
 - [Files to Create](#files-to-create)
 - [Files to Modify](#files-to-modify)
 - [Architectural Decisions](#architectural-decisions)
 - [Risks & Open Questions](#risks-open-questions)
 - [Task Breakdown](#task-breakdown)
-- [JIRA MCP Quick Reference](#jira-mcp-quick-reference)
+- [Tracker Adapter Quick Reference](#tracker-adapter-quick-reference)
 - [Pre-Push Checklist](#pre-push-checklist)
 - [Self-Verification & Quality Checklist](#self-verification-quality-checklist)
 
@@ -35,7 +35,7 @@ alwaysApply: true
 ## Principle: Ticket-First Development
 
 
-Every code change starts with a JIRA ticket. No code is written without understanding the requirements, acceptance criteria, and scope first. This ensures traceability from ticket to branch to commit to merge request.
+Every code change starts with a tracked ticket (via Jira MCP `jira-automation` OR the repo-native task list `tool-repo-task-tracker` in `state/agile-backlog.json` / `state/TASKS.md`). No code is written without understanding the requirements, acceptance criteria, and scope first. This ensures traceability from ticket to branch to commit to merge request.
 
 
 ## The 9-Step Process
@@ -44,24 +44,24 @@ Every code change starts with a JIRA ticket. No code is written without understa
 ### Step 1: Read the Ticket
 
 
-Before writing any code, read the JIRA ticket via the Atlassian MCP server and understand:
-- What the ticket asks for (summary, description)
+Before writing any code, read the ticket via the configured tracker adapter (Jira MCP or `state/agile-backlog.json`) and understand:
+- What the ticket asks for (summary, description, linked PRD/BRD/SDD/OpenAPI specs)
 - Acceptance criteria (definition of done)
 - Linked tickets or dependencies
-- Priority and sprint placement
+- Priority and sprint / Kanban board placement
 
 
 After reading and understanding the ticket, **transition the ticket to "In Progress"** to signal that work has begun.
 
 
 Example prompt:
-> "Read JIRA ticket CAERCI-2374 and summarize the requirements, acceptance criteria, subtasks, and any linked tickets. Then move it to In Progress."
+> "Read ticket `<PROJECT_KEY>-104` and summarize the requirements, acceptance criteria, subtasks, and any linked tickets. Then move it to In Progress."
 
 
 ### Step 2: Create the Branch
 
 
-Create a branch from `develop` following `git-branching-strategy` conventions. The rest of the steps should be continued from the new branch.
+Create a branch from `develop` (or configured base branch) following `git-branching-strategy` conventions (`<Type>/<PROJECT_KEY>-<ID>/<Short-Description>`). The rest of the steps should be continued from the new branch.
 
 
 
@@ -71,34 +71,34 @@ Create a branch from `develop` following `git-branching-strategy` conventions. T
 **Switch to Plan mode** before this step. Do not write any code yet.
 
 
-In Plan mode, research the codebase and produce a detailed implementation plan covering:
-- Which module does this belong to? (new feature module or existing?)
+In Plan mode, research the codebase and Knowledge Base (`catalog/`) and produce a detailed implementation plan covering:
+- Which module/service does this belong to? (new feature module or existing?)
 - What new files need to be created? (list full paths)
 - What existing files need to be modified?
 - What services need to be created or modified?
-- What models/interfaces are needed for the API contract?
-- What shared components from `ComponentsModule` can be reused? The common components are in src\app\components. Use the components to reduce the code redundancy as much as possible. If you think that it is good to create a new component suggest it to the user and get the user consent before creating the new component. If any update need in an existing component, ask it from the user. Try to use the existing components as much as possible.
-- Does this require new routes? With which guards and `allowedRoles`?
-- What state management is needed? (local component state vs. shared BehaviorSubject)
-- Are there any risks, dependencies, or open questions?
+- What models/interfaces are needed for the API contract (`catalog/openapi/`)?
+- What shared UI/backend components from the configured shared library repos (`state/project-config.json`) can be reused to reduce code redundancy? Before creating a new shared component or modifying an existing shared component, confirm impact with the user/lead reviewer.
+- Does this require new routes, auth guards, or role permissions?
+- What state management is needed?
+- Are there any risks, legacy constraints, baseline TPS impacts, dependencies, or open questions?
 
 
-Write the plan as a markdown file under the `planning_docs/` folder at the project root.
+Write the plan as a markdown file under the `planning_docs/` folder (or inside the active CR folder if part of a Change Request).
 
 
 **Naming convention:** Use the ticket ID and description from the branch name.
-- Branch: `Feature/CAERCI-2374/Group-CXO-Dashboard` --> File: `planning_docs/CAERCI-2374-Group-CXO-Dashboard.md`
-- Branch: `Bugfix/CAERCI-1234/Auth-Token-Refresh` --> File: `planning_docs/CAERCI-1234-Auth-Token-Refresh.md`
+- Branch: `Feature/<PROJECT_KEY>-104/Group-Executive-Dashboard` --> File: `planning_docs/<PROJECT_KEY>-104-Group-Executive-Dashboard.md`
+- Branch: `Bugfix/<PROJECT_KEY>-210/Auth-Token-Refresh` --> File: `planning_docs/<PROJECT_KEY>-210-Auth-Token-Refresh.md`
 
 
 **Plan document structure:**
 
 
 ```markdown
-# CAERCI-<ticket>: <Title>
+# <PROJECT_KEY>-<ticket>: <Title>
 
 
-## JIRA Summary
+## Ticket Summary
 [Ticket summary and acceptance criteria from Step 1]
 
 
@@ -145,7 +145,7 @@ As implementation progresses, **keep the plan document updated** -- check off co
 
 
 Example prompt to trigger this step:
-> "Plan the implementation for CAERCI-2374. Use plan mode -- show me the approach before writing any code."
+> "Plan the implementation for PROJ-2374. Use plan mode -- show me the approach before writing any code."
 
 
 ### Step 4: Implement (SWITCH BACK TO AGENT MODE)
@@ -254,7 +254,7 @@ Following `documentation-standards`:
 
 Following `commit-message-conventions`:
 - One logical change per commit (atomic commits)
-- Format: `feat(CAERCI-2374): add group-level CXO dashboard`
+- Format: `feat(PROJ-2374): add group-level CXO dashboard`
 - Squash any WIP commits before creating the MR
 - Body explains WHY, not WHAT
 
@@ -268,7 +268,7 @@ After pushing, update the JIRA ticket:
 
 
 Example prompt:
-> "Update JIRA ticket CAERCI-2374: add a comment with the implementation summary and branch name, then move it to Done."
+> "Update JIRA ticket PROJ-2374: add a comment with the implementation summary and branch name, then move it to Done."
 
 
 ## JIRA MCP Quick Reference
@@ -279,7 +279,7 @@ The Atlassian JIRA MCP server provides these capabilities from within Cursor:
 
 | Action | How |
 |--------|-----|
-| Read a ticket | Ask to read CAERCI-XXXX details |
+| Read a ticket | Ask to read PROJ-XXXX details |
 | List sprint tickets | Ask for open tickets in current sprint |
 | Search with JQL | Ask to search with a JQL query |
 | Transition status | Ask to move a ticket to a specific status |

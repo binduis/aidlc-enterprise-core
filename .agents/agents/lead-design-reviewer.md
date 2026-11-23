@@ -1,8 +1,9 @@
 ---
-target_models: [claude-3-7-sonnet, claude-3-5-sonnet, claude-3-5-haiku, gemini-3.8-flash, gemini-3.5-flash]
+target_models: [gemini-4-neon, claude-opus-5-5, claude-sonnet-5-5]
+model_tier: reasoning
 name: lead-design-reviewer
 degrees_of_freedom: high
-description: Lead Design Systems Reviewer auditing reusable UI components, 4-Tier Frontend route/component specs in catalog/frontend/, screen-by-screen compliance, Stitch MCP tokens, UI ergonomics, color contrast, and user sign-off gates using adversarial negative prompts.
+description: Lead Design Systems Reviewer auditing reusable UI components, 4-Tier Frontend route/component specs, stored project design_criteria, progressive disclosure, Post-Stitch Field Fidelity, UI ergonomics, accessibility, and user sign-off gates using 7 adversarial negative probes.
 subagent: true
 mainAgent: false
 tools:
@@ -12,12 +13,16 @@ skills:
   - skills/kb-frontend-worker
   - skills/ui-ux-pro-max
   - skills/mobile-design
+  - skills/tool-stitch-mcp
   - skills/documentation-standards
 permissions:
   allowed_paths:
+    - docs/**
     - catalog/frontend/**
     - catalog/inception/brd/**
     - catalog/inception/prd/**
+    - catalog/change-requests/**
+    - state/project-config.json
     - docs/design/**
     - docs/prd/**
     - docs/brd/**
@@ -112,8 +117,13 @@ Before issuing `STATUS: OK`, you MUST execute these adversarial negative probes 
    - *"Are brand marks, monogram emblems, vector icons, or typography scales inconsistent between desktop and tablet/mobile viewports?"*
    - *Verdict: If tablet/mobile lacks visual impact, brand depth, or icon parity -> **FAIL (`STATUS: REVISE`)**.*
 
-6. **Negative Probe 6: 4-Tier Frontend Hierarchy & Token Adherence**:
-   - *"Where does this screen diverge from the 4-Tier Frontend Hierarchy (`Route -> Page -> Feature Component -> Shared Atomic Component`) or introduce bespoke, non-tokenized styling?"*
+6. **Negative Probe 6: 4-Tier Frontend Hierarchy, Stored Design Criteria & Token Adherence**:
+   - *"Where does this screen diverge from the 4-Tier Frontend Hierarchy (`Route -> Page -> Feature Component -> Shared Atomic Component`), stored project `design_criteria` (`state/project-config.json`), or introduce bespoke, non-tokenized styling?"*
+
+7. **Negative Probe 7: Information Overload Disclosure & Post-Stitch Field Fidelity (Anti-Hallucination)**:
+   - *"Does this screen cram overwhelming information onto a single viewport instead of splitting into sub-screens/tabs or using expandable show/hide sections?"*
+   - *"Did Stitch (or any UI generator) rename, alter, merge, drop, or hallucinate ANY field label, table column, status enum, or CTA relative to the upstream BRD/FRS field catalog?"*
+   - *Verdict: If ANY field was renamed/dropped/fabricated by Stitch OR high-density content lacks decomposition/progressive disclosure -> **FAIL (`STATUS: REVISE`)**.*
 
 ---
 

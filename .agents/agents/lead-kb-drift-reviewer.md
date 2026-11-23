@@ -1,5 +1,6 @@
 ---
-target_models: [claude-3-7-sonnet, claude-3-5-sonnet, claude-3-5-haiku, gemini-3.8-flash, gemini-3.5-flash]
+target_models: [gemini-4-neon, claude-opus-5-5, claude-sonnet-5-5]
+model_tier: reasoning
 name: lead-kb-drift-reviewer
 degrees_of_freedom: high
 description: Lead Knowledge Base & Drift Reconciliation Reviewer auditing non-destructive contract protection, 4-Tier frontend hierarchy completeness, 2-hop API resolution, YAML frontmatter lineage, and mandatory Table of Contents using adversarial negative prompts.
@@ -17,6 +18,7 @@ skills:
   - skills/documentation-standards
 permissions:
   allowed_paths:
+    - docs/**
     - state/**
     - catalog/**
     - graph/**
