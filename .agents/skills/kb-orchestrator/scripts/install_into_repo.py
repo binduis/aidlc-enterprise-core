@@ -48,6 +48,9 @@ CATALOG_SUBDIRS = [
     "catalog/frontend",
     "catalog/workflows",
     "catalog/infrastructure",
+    "catalog/qa",
+    "catalog/guides",
+    "catalog/runbooks",
     "state/diffs",
     "graph/fragments",
 ]

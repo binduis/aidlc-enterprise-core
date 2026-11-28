@@ -54,7 +54,7 @@ python --version
 ## 4. Execution Pipeline & Deterministic Scripts
 
 ### Step 1: 3-Tier Incremental Git-Diff & Lifecycle-Aware Scan
-Run [`scripts/scan_workspace.py`](file:///c:/Projects/AG/AG_Skills_Rules/skills/kb-orchestrator/scripts/scan_workspace.py) to inspect sibling/target repositories and `catalog/` specs:
+Run [`scripts/scan_workspace.py`](scripts/scan_workspace.py) to inspect sibling/target repositories and `catalog/` specs:
 ```powershell
 python .agents/skills/kb-orchestrator/scripts/scan_workspace.py --workspace-root .
 ```
@@ -67,7 +67,7 @@ python .agents/skills/kb-orchestrator/scripts/scan_workspace.py --workspace-root
 - **Tier 3 (Non-Destructive Contract Protection)**: Scans `catalog/**` for `status: PROPOSED` or `status: APPROVED` (`info.x-lifecycle-status` in OpenAPI JSON, `-- @status:` in SQL) and populates `protected_contracts` so worker skills never overwrite unimplemented forward-engineering specs.
 
 ### Step 2: Automated AIDLC Lineage Gate Verification
-Before transitioning from Phase 1 (Inception) to Phase 2 (Construction), run [`scripts/validate_aidlc_gate.py`](file:///c:/Projects/AG/AG_Skills_Rules/skills/kb-orchestrator/scripts/validate_aidlc_gate.py):
+Before transitioning from Phase 1 (Inception) to Phase 2 (Construction), run [`scripts/validate_aidlc_gate.py`](scripts/validate_aidlc_gate.py):
 ```powershell
 python .agents/skills/kb-orchestrator/scripts/validate_aidlc_gate.py --kb-root . --promote
 ```
@@ -79,7 +79,7 @@ python .agents/skills/kb-orchestrator/scripts/validate_aidlc_gate.py --kb-root .
 Dispatch specialized worker skills (`kb-service-worker`, `kb-frontend-worker`, `kb-openapi-worker`, `kb-infra-worker`, `kb-sad-generator`) **only** for repositories in `state/work-queue.json` with `status == "PENDING"` and only for domains listed in `affected_targets`.
 
 ### Step 4: Master Graph Assembly, Auto-TOC & Offline Viewer Bundling
-After workers emit their fragments in `graph/fragments/`, execute [`scripts/build_master_graph.py`](file:///c:/Projects/AG/AG_Skills_Rules/skills/kb-orchestrator/scripts/build_master_graph.py):
+After workers emit their fragments in `graph/fragments/`, execute [`scripts/build_master_graph.py`](scripts/build_master_graph.py):
 ```powershell
 python .agents/skills/kb-orchestrator/scripts/build_master_graph.py --kb-root .
 ```
@@ -88,7 +88,7 @@ This script:
 2. Merges all `graph/fragments/*.json` into `graph/system-graph.json` with all 7 cross-layer edge types (`satisfies_requirement`, `maps_to_ui_route`, `renders_component`, `calls_endpoint`, `implemented_by`, `reads_writes_table`, `publishes_Consumes_event`).
 3. Enforces and auto-injects the mandatory `## Table of Contents` at the top of every `catalog/**/*.md` file.
 4. Generates `llms.txt`, `catalog/SYSTEM_MAP.md`, `catalog/database/ER_DIAGRAMS.md`, and `catalog/openapi/OPENAPI_SPECIFICATION_GUIDE.md`.
-5. Invokes [`scripts/bundle_viewer_data.py`](file:///c:/Projects/AG/AG_Skills_Rules/skills/kb-orchestrator/scripts/bundle_viewer_data.py) to compile `graph/viewer-bundle.js` (`window.__KB_DATA__`) and ensure the self-contained 5-Tab `viewer.html` portal is up to date.
+5. Invokes [`scripts/bundle_viewer_data.py`](scripts/bundle_viewer_data.py) to compile `graph/viewer-bundle.js` (`window.__KB_DATA__`) and ensure the self-contained 5-Tab `viewer.html` portal is up to date.
 
 ---
 

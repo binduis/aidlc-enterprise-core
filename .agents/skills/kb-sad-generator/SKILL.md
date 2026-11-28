@@ -94,6 +94,14 @@ Always generate `catalog/SOFTWARE_ARCHITECTURE_DOCUMENT.md` with YAML frontmatte
   - **3.4 Data View** (linked to `catalog/database/ER_DIAGRAMS.md`)
   - **3.5 Cross-Cutting Concerns (All 32 Ordered Subsections: `3.5.1` – `3.5.32`)**:
     `3.5.1 Error and Exception Handling`, `3.5.2 Logging`, `3.5.3 Auditability and Control`, `3.5.4 Availability`, `3.5.5 Backup`, `3.5.6 Accessibility`, `3.5.7 Capacity (Current and Forecast)`, `3.5.8 Compliance`, `3.5.9 Configuration Management` (linked to `catalog/infrastructure/CONFIGURATION_MANAGEMENT_PLAN.md`), `3.5.10 Data Integrity`, `3.5.11 Data Retention`, `3.5.12 Data Privacy (a. Data-Oriented, b. Process-Oriented)`, `3.5.13 Deployment`, `3.5.14 Disaster Recovery`, `3.5.15 Fault Tolerance`, `3.5.16 Internationalization and Localization`, `3.5.17 Interoperability`, `3.5.18 Modifiability`, `3.5.19 Performance / Response Time`, `3.5.20 Platform Compatibility`, `3.5.21 Portability`, `3.5.22 Reliability (MTBF/MTTF)`, `3.5.23 Reusability` (with Tier 4 Shared Atomic Frontend Components & shared backend libraries IP table), `3.5.24 Robustness`, `3.5.25 Scalability`, `3.5.26 Security (Cyber and Physical)`, `3.5.27 Testability`, `3.5.28 Throughput`, `3.5.29 Usability (Human Factors)`, `3.5.30 Volume`, `3.5.31 Version Control`, `3.5.32 System Upgrades & Migrations`
+- **3.5 Cross-Cutting Concerns** (`3.5.1`–`3.5.32`) above, followed immediately by:
+  - **3.6 Implementation & Low-Level Design Contracts** *(Developer handoff contracts; mark any non-applicable subsection explicitly as `N/A`)*:
+    - **3.6.1 Core Sequence Flows & Entity State Machines** (Mermaid `sequenceDiagram` covering happy path + failure/rollback/compensation, and `stateDiagram-v2` showing allowed & illegal state transitions)
+    - **3.6.2 Async Events, Queues & Scheduled Jobs** (`Event/Topic | Producer | Consumer | Payload Schema Ref | Partition/Idempotency Key | Retry & DLQ Policy`)
+    - **3.6.3 Canonical Error Code & Retryability Catalog** (`Error Code | HTTP/Domain Status | Retryable (Y/N) | Client/UI Handling`)
+    - **3.6.4 Authorization (RBAC) & Data-Isolation Matrix** (`Endpoint / Screen / Action | Allowed Roles | Ownership / Tenant / UID Partition Rule`)
+    - **3.6.5 Concurrency, Idempotency, Caching & Migration Strategy** (Idempotency keys, optimistic/pessimistic locking, cache key/TTL/invalidation triggers, and zero-downtime expand-contract DB migration + rollback steps)
+    - **3.6.6 Runtime Config, Feature Flags, Secrets & External API Resilience** (Env vars, tenant feature-flag keys, secret names [never values], and verified external API timeouts, retries & circuit breakers)
 - **4. Technology Selection and Technical Stack** (`4.1 Protocol Selection & Specification`, `4.2 Third-Party Tools & Licenses Table`)
 - **5. Architectural Key Decisions, 9-Pattern Matrix Evaluation & Tradeoffs**
 
@@ -104,5 +112,5 @@ Always generate `catalog/SOFTWARE_ARCHITECTURE_DOCUMENT.md` with YAML frontmatte
 - [ ] `state/sad-questionnaire.json` initialized/updated before writing `catalog/SOFTWARE_ARCHITECTURE_DOCUMENT.md`.
 - [ ] At most 4 unanswered questions asked in a single user turn.
 - [ ] Zero hallucinated SLA, RTO/RPO, compliance, or budget figures; unanswered items marked `PENDING USER INPUT`.
-- [ ] `catalog/SOFTWARE_ARCHITECTURE_DOCUMENT.md` contains YAML frontmatter, `## Table of Contents`, Sections 0–5, and all 32 ordered Cross-Cutting Concerns (`3.5.1`–`3.5.32`).
+- [ ] `catalog/SOFTWARE_ARCHITECTURE_DOCUMENT.md` contains YAML frontmatter, `## Table of Contents`, Sections 0–5, all 32 ordered Cross-Cutting Concerns (`3.5.1`–`3.5.32`), and all 6 Implementation & Low-Level Design Contracts (`3.6.1`–`3.6.6`, with explicit `N/A` where non-applicable).
 ```

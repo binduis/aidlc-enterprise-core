@@ -1,7 +1,11 @@
-# Workspace Rule: Autonomous V10.2 AIDLC, Change Request & Dual-Process Knowledge Base Governance
+# Workspace Rule: Autonomous V10.3.1 AIDLC, Change Request & Dual-Process Knowledge Base Governance
+
+## Table of Contents
+- [Purpose](#purpose)
+- [Rules & Guidelines](#rules--guidelines)
 
 ## Purpose
-Govern multi-agent autonomous development workflows, Change Request (CR) delivery, and Dual-Process Knowledge Base synchronization across any software engineering project, enforcing persona isolation, paired Lead Reviewer gates, pluggable tool adapters, non-destructive contract protection, and deterministic verification standards.
+Govern multi-agent autonomous development workflows, Change Request (CR) delivery, and Dual-Process Knowledge Base synchronization across any software engineering project, enforcing persona isolation, paired Lead Reviewer gates, pluggable tool adapters, non-destructive contract protection, universal Semantic Versioning, and deterministic verification standards.
 
 ## Rules & Guidelines
 
@@ -26,8 +30,9 @@ Govern multi-agent autonomous development workflows, Change Request (CR) deliver
    - Contracts transition from `PROPOSED` to `APPROVED` via `validate_aidlc_gate.py --promote` after unbroken lineage (`PRD -> BRD/FRS -> UI/SDD -> DB Schema -> OpenAPI Contract`) and Lead Reviewer `STATUS: OK` verification.
    - Contracts transition from `APPROVED` to `IMPLEMENTED` only when 100% verified in source code, or to `DRIFTED` (with a unified diff in `state/diffs/<repo_name>.patch`) if code diverges from the contract.
 
-5. **Mandatory YAML Frontmatter, `owner_agent` & Agent-First Table of Contents**:
-   - Every Markdown file in `catalog/` and `state/` MUST begin with YAML frontmatter (`id`, `type`, `status`, `owner_agent`, `upstream_refs`, `downstream_services`, `last_verified`) followed immediately by an explicit `## Table of Contents` (or `## Contents & Quick Index` in `SKILL.md` files >100 lines).
+5. **Mandatory YAML Frontmatter, `owner_agent` & Universal `> 50 Lines` Table of Contents**:
+   - Every Markdown file in `catalog/` and `state/` MUST begin with YAML frontmatter (`id`, `type`, `status`, `owner_agent`, `upstream_refs`, `downstream_services`, `last_verified`).
+   - **Universal `> 50 Lines` TOC Rule**: EVERY Markdown file longer than **50 lines** across the entire framework and Knowledge Base — including `.agents/agents/*.md`, `.agents/skills/*/SKILL.md`, `.agents/workflows/*.md`, `.agents/rules/*.md`, `catalog/**/*.md`, and `state/**/*.md` — MUST include an explicit `## Table of Contents` (or `## Contents & Quick Index`) immediately after the top `# Title` for O(1) human and agent navigation.
 
 6. **Two-Stage Architecture, 4-Tier Frontend, Design Criteria & Stitch Guardrails**:
    - **Architect Stage 1**: Segregate requirements into cohesive units (`catalog/domains/`) and release phases with 100% user story traceability and zero premature technical design.
@@ -58,7 +63,10 @@ Govern multi-agent autonomous development workflows, Change Request (CR) deliver
    - Every planned unit of work MUST be synced to the active task tracker adapter (`jira-automation` for Jira Scrum/Kanban OR `tool-repo-task-tracker` using `state/agile-backlog.json` & `state/TASKS.md`), and every development task MUST start by pulling its tracked ticket (`In Progress -> Branch -> TDD -> Reviewer STATUS: OK -> In Review / Done`).
    - Single users and repo-native teams use `tool-repo-task-tracker` directly (which also acts as an automatic offline fallback when Jira MCP is unavailable).
 
-10. **Deterministic TDD, Bug Regression Capture & Git Hygiene**:
-    - Backend and frontend implementation must follow strict TDD.
-    - Every reported bug requires an automated failing reproduction test authored BEFORE applying the fix.
-    - Follow `git-branching-strategy` (`<Type>/<PROJECT_KEY>-<ID>/<Short-Description>`) and `commit-message-conventions`.
+10. **Deterministic TDD, Universal Semantic Versioning, Project QA Playbook (Visual/Screenshot QA), Additional KB & Git Hygiene**:
+    - **Strict TDD & Bug Reproducers**: Backend, frontend, and Android implementation must follow strict TDD; every reported bug requires an automated failing reproduction test authored BEFORE applying the fix.
+    - **Universal Semantic Versioning (`.agents/rules/semantic-versioning.md`)**: All development and DevOps agents (`backend-developer`, `frontend-developer`, `android-developer`, `devops-engineer`) MUST bump **PATCH** on bug fixes, **MINOR** on new features, and **MAJOR** ONLY with explicit user confirmation (plus incrementing `+BUILD`/`versionCode` on mobile builds).
+    - **Project-Level Manual & Visual QA Playbook (`<kb_root>/catalog/qa/`)**: Maintain a reusable project QA playbook (e.g., `QA-001-<project>-test-scenarios.md`, `type: qa`) for interactive **Android Simulator/Emulator and Browser** manual/visual QA — navigating real screens, capturing and visually inspecting **screenshots** across viewports/languages to catch real layout, overlap, contrast, and UX issues that headless tests miss, using shared predefined QA accounts, running mandatory **Suite Z / Delete Account** teardown for any newly created disposable accounts, and cleaning temporary build caches. Link it from `README.md` Part 1.
+    - **Additional Project-Specific KB Docs (`<kb_root>/catalog/guides/`, `<kb_root>/catalog/runbooks/`, or custom `catalog/<topic>/`)**: Projects may store additional domain knowledge, runbooks, onboarding guides, or compliance docs inside `catalog/` with standard YAML frontmatter (`type: qa | runbook | guide | playbook`) + TOC so scanners preserve them non-destructively and `build_master_graph.py` indexes them into `llms.txt` and `viewer.html`.
+    - **Mandatory Post-Change Verification Loop (Android / Mobile & CR Delivery)**: Code+Docs co-update -> Conditional codegen (`build_runner`/`gen-l10n`) -> Static lint (0/0) -> Full tests (100% incl. multi-language `360px` layout & privacy gates) -> Release APK/artifact `aapt2` & `apksigner` checks -> Live Simulator/Browser visual screenshot QA against `catalog/qa/` -> Disposable account teardown & temp cache cleanup.
+    - Follow `git-branching-strategy` (`<Type>/<PROJECT_KEY>-<ID>/<Short-Description>`) and `commit-message-conventions`. Never commit signing secrets (`android/key.properties`, `*.jks`).

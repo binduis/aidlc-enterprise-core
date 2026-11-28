@@ -129,6 +129,9 @@ def ensure_directories(kb_root: Path) -> None:
         kb_root / "catalog" / "frontend",
         kb_root / "catalog" / "workflows",
         kb_root / "catalog" / "infrastructure",
+        kb_root / "catalog" / "qa",
+        kb_root / "catalog" / "guides",
+        kb_root / "catalog" / "runbooks",
         kb_root / "graph" / "fragments",
     ]
     for d in dirs:

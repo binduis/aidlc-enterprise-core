@@ -85,7 +85,14 @@ If `state/project-config.json` is missing any required field (e.g., library repo
 - **4. External API References (Verified)**: Table of external APIs with verified URL, API version, verification date, auth model, and Soft-404 check confirmation.
 - **5. Internal OpenAPI & Schema Contract Updates**: List of every `catalog/openapi/*.openapi.json` and `catalog/database/schemas/*.sql` contract being added or modified (with backward-compatibility notes).
 - **6. Performance, Legacy Constraints & Baseline TPS Preservation**: Explicit analysis proving baseline TPS will not degrade (query indexes, caching, async/backpressure, connection pools, payload budgets).
-- **7. Microservice-Level & Frontend-Level Solution Updates** *(Dedicated subsection per impacted microservice / frontend repo / shared library)*:
+- **7. Implementation & Low-Level Design Contracts (Delta Tables; mark `N/A` if unused)**:
+  - **7.1 Sequence Flows & Entity State Transitions** (Mermaid `sequenceDiagram` with failure/rollback + `stateDiagram-v2`)
+  - **7.2 Async Events, Queues & Scheduled Jobs** (Topic/Queue, Producer, Consumer, Schema, Partition/Idempotency Key, Retry & DLQ)
+  - **7.3 Canonical Error Codes & Retryability** (Error Code, Status, Retryable Y/N, Client/UI Handling)
+  - **7.4 RBAC & Tenant/UID Data Isolation** (Endpoint/Screen -> Roles -> Ownership/Partition Rule)
+  - **7.5 Concurrency, Idempotency, Caching & Zero-Downtime DB Migration/Rollback**
+  - **7.6 Runtime Config, Feature Flags, Secret Names & External API Timeouts/Circuit Breakers**
+- **8. Microservice-Level & Frontend-Level Solution Updates** *(Dedicated subsection per impacted microservice / frontend repo / shared library)*:
   - Detailed API/controller changes, domain logic, DB migrations, queues/events, shared library updates, error handling, observability, feature flags, and rollback plan.
 
 ---
@@ -181,6 +188,7 @@ Client- or leadership-ready formal proposal containing:
 - [ ] `03-SDD.md` lists impacted microservices, shared FE/BE libraries, UI updates, verified (non-Soft-404) external API URLs, internal OpenAPI updates, TPS non-degradation, and microservice-level updates.
 - [ ] Adversarial Solution Review executed read-only in chat with critical flaws first and good points LAST.
 - [ ] `04-HLE.md` maps 1:1 to BRD/FRS sections and contains ZERO code-level words (no microservice/queue/table names).
-- [ ] `05-WBS.md` covers BE (microservice-level with AI context packs), FE (UI-level), Dev Lead, and QA with Day-1 parallel tasks and synced tracker ticket IDs.
+- [ ] `05-WBS.md` covers BE (microservice-level with AI context packs), FE/Android (UI-level), Dev Lead, and QA with Day-1 parallel tasks and synced tracker ticket IDs.
 - [ ] `06-Executive-Solution-Deck.md` and `07-Solution-Proposal.md` align with `01-PRD.md` and `04-HLE.md` with zero technical jargon leaks.
+- [ ] Step 7 Post-Change Verification completed after every code fix: Code+Docs co-update -> Conditional codegen (`build_runner`/`gen-l10n`) -> Static lint (0/0) -> Full tests (100% incl. multi-language layout & privacy gates) -> APK/Artifact `aapt2` & `apksigner` inspection (if mobile/distributing) -> Live Emulator/Browser QA against project QA doc -> Disposable account teardown (Suite Z / Delete Account) & temp cache cleanup.
 ```

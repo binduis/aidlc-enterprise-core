@@ -107,6 +107,8 @@ Perform a **Phase 0 Dual-Process Directory Bootstrap & Tech-Stack Discovery** in
    - `catalog/domains/`
    - `catalog/openapi/` (for `OPENAPI_SPECIFICATION_GUIDE.md` and `<service_repo>.openapi.json`)
    - `catalog/infrastructure/` (for `CONFIGURATION_MANAGEMENT_PLAN.md`, `DEPLOYMENT_SITE_SURVEY.md`, and cloud topology specs)
+   - `catalog/qa/` (for the project-level **Manual & Visual QA Playbook** `QA-001-<project>-test-scenarios.md`, Android simulator & live browser screenshot checklists, shared QA accounts, and Suite Z teardown)
+   - `catalog/guides/` & `catalog/runbooks/` (for **additional project-specific KB documents** — onboarding guides, operational runbooks, domain glossaries, compliance references; add YAML frontmatter `type: qa | guide | runbook | playbook` + `## Table of Contents` so scanners preserve them non-destructively and `build_master_graph.py` indexes them into `llms.txt` and `viewer.html`)
    - `graph/fragments/`
 
 2. **Initialize Starter Templates, `plan.md`, `README.md` & Lifecycle State Files (if they do not exist):**
@@ -579,6 +581,13 @@ Using `.agents/skills/kb-sad-generator/SKILL.md`, generate `platform-knowledge-b
        - **3.5.30 Volume**
        - **3.5.31 Version Control**
        - **3.5.32 System Upgrades & Migrations**
+     - **3.6 Implementation & Low-Level Design Contracts** *(Developer handoff contracts; mark any non-applicable subsection explicitly as `N/A`)*:
+       - **3.6.1 Core Sequence Flows & Entity State Machines** (Mermaid `sequenceDiagram` with happy path + failure/rollback paths, and `stateDiagram-v2` for stateful entities)
+       - **3.6.2 Async Events, Queues & Scheduled Jobs** (Table: `Event/Topic | Producer | Consumer | Payload Schema Ref | Partition/Idempotency Key | Retry & DLQ Policy`)
+       - **3.6.3 Canonical Error Code & Retryability Catalog** (Table: `Error Code | HTTP/Domain Status | Retryable (Y/N) | Client/UI Handling`)
+       - **3.6.4 Authorization (RBAC) & Data-Isolation Matrix** (Table: `Endpoint / Screen / Action | Allowed Roles | Ownership / Tenant / UID Partition Rule`)
+       - **3.6.5 Concurrency, Idempotency, Caching & Migration Strategy** (Idempotency keys, locking/race-condition guards, cache key/TTL/invalidation table, and zero-downtime DB migration + rollback plan)
+       - **3.6.6 Runtime Config, Feature Flags, Secrets & External API Resilience** (Env vars, feature-flag keys, secret names [never values], and verified external API timeouts, retries & circuit breakers)
    - **4. Technology Selection and Technical Stack**
      - **4.1 Protocol Selection & Specification**
      - **4.2 Third-Party Tools & Licenses Table** (`Name of Third-Party Software Component and Version | Purpose | Link/URL | Software License Type | Licensing Agreement Link/URL` — extracted from `pyproject.toml`, `requirements.txt`, `package.json`, `pubspec.yaml`, `pom.xml`, `go.mod`, `composer.json`)

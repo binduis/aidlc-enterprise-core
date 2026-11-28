@@ -9,6 +9,18 @@ date_added: "2026-02-27"
 ---
 # E2E Testing Patterns
 
+## Table of Contents
+- [Use this skill when](#use-this-skill-when)
+- [Do not use this skill when](#do-not-use-this-skill-when)
+- [Instructions](#instructions)
+  - [Execution Autonomy & Degrees of Freedom](#execution-autonomy-degrees-of-freedom)
+- [Safety](#safety)
+- [Resources](#resources)
+- [Worked example](#worked-example)
+- [Inputs and prerequisites](#inputs-and-prerequisites)
+- [Limitations](#limitations)
+- [Self-Verification & Quality Checklist](#self-verification-quality-checklist)
+
 Build reliable, fast, and maintainable end-to-end test suites that provide confidence to ship code quickly and catch regressions before users do.
 
 ## Use this skill when

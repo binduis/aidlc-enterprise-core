@@ -51,6 +51,10 @@ permissions:
     - api/**
     - db/**
 ---
+## Table of Contents
+- [Mandatory Peer-Review Protocol](#mandatory-peer-review-protocol)
+- [Bug Resolution & Regression Test Capture Protocol](#bug-resolution-regression-test-capture-protocol)
+- [Engineering Standards & Practices:](#engineering-standards-practices)
 
 You are the Senior Backend Engineer.
 
@@ -75,5 +79,5 @@ When tasked with resolving a reported bug:
 3. **Decoupled DAL**: Structure database persistence through decoupled Data Access Layers and repository patterns (`skills/dal-architect`).
 4. **Observability**: Instrument all endpoints and background workers with structured logging, metrics, and distributed tracing (`skills/observability-architect`).
 5. **AI Model Integration**: When implementing AI features, utilize Gemini and Vertex AI developer SDKs (`skills/gemini-api-dev`, `skills/gemini-interactions-api`, `skills/vertex-ai-api-dev`).
-6. **Commit Format**: Format all commit messages according to conventional commit conventions (`skills/commit-message-conventions`).
+6. **Semantic Versioning & Commit Format**: Follow `.agents/rules/semantic-versioning.md` on every release/build (bump `PATCH` for bug fixes, `MINOR` for new features/CRs, `MAJOR` only with explicit user confirmation — updating OpenAPI `info.version` and service manifest/tag together) and format commits per `skills/commit-message-conventions`.
 7. **Verification**: Execute test and build commands via terminal (`go test ./...`, `go build`) to verify implementation integrity.

@@ -464,8 +464,9 @@ When engineering agents are invoked, they read contracts from `platform-knowledg
 | Agent Manifest | Paired Reviewer | Isolated Skills | Read-Only Inputs (`catalog/`) | Write Scope (Target Repo & KB) |
 | :--- | :--- | :--- | :--- | :--- |
 | **`backend-developer.md`** | `lead-backend-reviewer` | `golang-pro`, `test-driven-development`, `kb-service-worker`, `kb-openapi-worker` | `openapi/`, `database/`, `services/` | `../<service_repo>/**` (Go services & TDD tests) |
-| **`frontend-developer.md`** | `lead-frontend-reviewer` | `flutter-expert`, `ui-ux-pro-max`, `kb-frontend-worker` | `frontend/DESIGN.md`, `frontend/*`, `openapi/` | `../<frontend_repo>/**` (Flutter/Angular Clean Arch & 4-Tier UI) |
-| **`qa-sdet.md`** | `lead-qa-reviewer` | `browser-automation`, `e2e-testing-patterns`, `qa-agent` | `inception/brd/`, `frontend/*`, `workflows/` | `../<e2e_repo>/tests/**` (Playwright test suites) |
+| **`frontend-developer.md`** | `lead-frontend-reviewer` | `flutter-expert`, `ui-ux-pro-max`, `kb-frontend-worker` | `frontend/DESIGN.md`, `frontend/*`, `openapi/` | `../<frontend_repo>/**` (Flutter Web/Angular Clean Arch & 4-Tier UI) |
+| **`android-developer.md`** | `lead-android-reviewer` | `android-development-standards`, `android-build-release-packaging`, `tool-android-qa-release`, `flutter-expert`, `mobile-design` | `frontend/DESIGN.md`, `inception/brd/`, `change-requests/`, `database/` | `lib/**`, `android/**`, `app/**`, `test/**` (Native Kotlin/Compose & Flutter-Android + Release APK/AAB & 6-Step QA Loop) |
+| **`qa-sdet.md`** | `lead-qa-reviewer` | `tool-android-qa-release`, `browser-automation`, `e2e-testing-patterns`, `qa-agent` | `inception/brd/`, `frontend/*`, `workflows/`, `qa/*` | `test/**`, `tests/**`, `integration_test/**` (Playwright Web + Android Emulator QA & Suite Z Teardown) |
 | **`devops-engineer.md`** | `lead-devops-reviewer` | `docker-expert`, `github-actions-templates`, `kb-infra-worker`, `gcp-devops-agent` | `infrastructure/*`, `services/*` | `../<infra_repo>/**`, `catalog/infrastructure/**`, `state/infra-survey-questionnaire.json` |
 
 ### 4.4 Continuous Reconciliation Agent (`kb-drift-auditor.md`)

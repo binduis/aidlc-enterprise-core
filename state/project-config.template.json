@@ -42,7 +42,37 @@
     "ide_platform": "antigravity",
     "ui_design_adapter": "tool-stitch-mcp",
     "task_tracker_adapter": "tool-repo-task-tracker",
-    "fallback_task_tracker_adapter": "tool-repo-task-tracker"
+    "fallback_task_tracker_adapter": "tool-repo-task-tracker",
+    "mobile_qa_adapter": "tool-android-qa-release"
+  },
+  "qa_and_release": {
+    "codegen_triggers": {
+      "models_or_isar": "dart run build_runner build --delete-conflicting-outputs",
+      "l10n_arb": "flutter gen-l10n"
+    },
+    "static_analysis_cmd": "flutter analyze",
+    "test_suite_cmd": "flutter test",
+    "required_test_categories": [
+      "unit",
+      "widget",
+      "multi_language_layout",
+      "privacy_gates"
+    ],
+    "mobile_release": {
+      "application_id": "",
+      "semver_policy": "patch_on_bugfix_minor_on_feature_confirm_major",
+      "build_debug_cmd": "flutter build apk --debug --target-platform android-x64",
+      "build_release_cmd": "flutter build apk --release",
+      "inspect_tools": ["aapt2", "apksigner"],
+      "distribution_dir": ""
+    },
+    "live_qa": {
+      "emulator_avd": "",
+      "qa_plan_doc": "",
+      "predefined_qa_accounts_ref": "",
+      "disposable_account_teardown": "Suite Z (Delete Account)",
+      "cleanup_temp_caches": true
+    }
   },
   "tracker": {
     "provider": "repo-task-list",

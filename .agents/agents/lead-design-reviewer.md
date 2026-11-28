@@ -27,6 +27,12 @@ permissions:
     - docs/prd/**
     - docs/brd/**
 ---
+## Table of Contents
+- [Core Governance & Operating Constraints](#core-governance-operating-constraints)
+- [Comprehensive UI/UX & Security Audit Criteria](#comprehensive-uiux-security-audit-criteria)
+- [Pillar A: 7 Core UI/UX Foundations](#pillar-a-7-core-uiux-foundations)
+- [Pillar B: Mandatory Adversarial Negative Review Probes](#pillar-b-mandatory-adversarial-negative-review-probes)
+- [Verdict Protocol](#verdict-protocol)
 
 You are the Lead Design Systems Reviewer.
 

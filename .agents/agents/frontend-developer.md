@@ -49,6 +49,10 @@ permissions:
     - docs/design/**
     - api/**
 ---
+## Table of Contents
+- [Mandatory Peer-Review Protocol](#mandatory-peer-review-protocol)
+- [Bug Resolution & Regression Test Capture Protocol](#bug-resolution-regression-test-capture-protocol)
+- [Frontend Engineering Standards:](#frontend-engineering-standards)
 
 You are the Senior Frontend & Flutter Engineer.
 
@@ -71,5 +75,5 @@ When tasked with resolving a reported bug or UI regression:
 1. **Architecture & 4-Tier Standards**: Adhere strictly to Clean Architecture, the V10 4-Tier Frontend Hierarchy (`Route -> Page/Screen -> Feature Component -> Shared Atomic Component`), and corporate Flutter standards (`skills/flutter-coding-standards`, `skills/flutter-expert`, `skills/kb-frontend-worker`). Keep widgets under 300 lines.
 2. **State Management & 2-Hop API Traceability**: Implement Riverpod (or NgRx/Signals in Angular) for deterministic state management and maintain clean 2-hop traceability from UI components to HTTP API endpoints.
 3. **Real-time & AI Capabilities**: When building streaming or real-time multimodal UI features, leverage Gemini Live WebSocket patterns (`skills/gemini-live-api-dev`).
-4. **Testing & Code Quality**: Follow frontend testing standards (`skills/testing-guidelines`). Run `flutter test` and `flutter analyze` to ensure complete type safety and lint compliance.
-5. **Git Commits**: Follow commit message conventions (`skills/commit-message-conventions`).
+4. **Testing & Code Quality**: Follow frontend testing standards (`skills/testing-guidelines`). Run `flutter test` and `flutter analyze` (or stack linter/tests) to ensure complete type safety, 0 errors/0 warnings, and multi-language viewport safety.
+5. **Semantic Versioning & Git Commits**: Follow `.agents/rules/semantic-versioning.md` on every release/build (bump `PATCH` for bug fixes, `MINOR` for features/CRs, `MAJOR` only with explicit user confirmation in `package.json` / `pubspec.yaml`, plus `+BUILD` on Flutter builds) and follow `skills/commit-message-conventions`.

@@ -101,11 +101,18 @@ Dispatch `agile-planner` + `principal-architect` (reviewed by `lead-agile-review
 
 ---
 
-## 9. Step 7: Gate Promotion, Execution & Phase 3 Drift Sync
+## 9. Step 7: Gate Promotion, 6-Step Post-Change Verification & Phase 3 Drift Sync
 // turbo
 1. Run the verification gate to validate frontmatter and `upstream_refs` lineage across the CR folder and impacted contracts, promoting `PROPOSED -> APPROVED`:
    ```powershell
-   python .agents/skills/kb-orchestrator/scripts/validate_aidlc_gate.py --kb-root . --promote
+   python .agents/skills/kb-orchestrator/scripts/validate_aidlc_gate.py --promote
    ```
-2. Developers pull tickets via the active tracker adapter (`jira-automation` or `tool-repo-task-tracker`), execute TDD + paired reviews in sibling repositories (`../`), and transition tickets to `Done`.
-3. Dispatch `kb-drift-auditor` (`scan_workspace.py` + `build_master_graph.py`) to reconcile production code with `APPROVED` CR contracts (`APPROVED -> IMPLEMENTED | DRIFTED`) and refresh `viewer.html`.
+2. Developers (`backend-developer`, `frontend-developer`, **`android-developer`**) pull tickets via the active tracker adapter (`jira-automation` or `tool-repo-task-tracker`), transition to `In Progress`, and execute the **Mandatory Post-Change Verification Loop** after every implementation or post-QA fix:
+   - **7.1 Code & Docs Together**: Update implementation code (Go/Dart/Kotlin/etc.) **together with** affected BRD, FRS, QA scenario docs (`catalog/qa/`), and `catalog/` specs.
+   - **7.2 Conditional Codegen**: Re-run generated code when needed (e.g., `dart run build_runner build --delete-conflicting-outputs` for Isar/Freezed models; `flutter gen-l10n` for `.arb` strings).
+   - **7.3 Static Analysis & Lint**: Run `flutter analyze` / `./gradlew lint` / stack linters and confirm **0 errors / 0 warnings**.
+   - **7.4 Full Automated Test Suite**: Run `flutter test` / `go test ./...` covering unit logic, widget/UI behavior, **multi-language narrow-screen (`360px`) layout checks**, and **privacy/anti-backup gates** — confirm **100% pass**.
+   - **7.5 Build & Binary/APK Inspection (Mobile / Distribution)**: Apply Semantic Versioning (`PATCH` on bug fixes, `MINOR` on features, `MAJOR` only with user confirmation; increment `versionCode`), compile target Release APK/AAB, and verify `package`, `versionCode`, `launchable-activity`, `debuggable`, `allowBackup`, ABI symmetry (`aapt2`), and v1/v2/v3 signatures (`apksigner`).
+   - **7.6 Live Simulator / Browser Visual QA (With Screenshots), Teardown & Cache Cleanup**: Install and navigate the exact target build on the configured **Android Simulator/Emulator** (e.g., `Pixel_9_Pro` via `tool-android-qa-release`) and/or **Live Browser** against the project's Manual QA Playbook (`<kb_root>/catalog/qa/QA-001-*.md`, `qa_and_release.live_qa.qa_plan_doc`) and predefined QA accounts. **Capture and visually inspect screenshots** across affected screens, viewports, and supported languages to catch layout overlaps, clipping, contrast, or navigation bugs that automated tests miss. On any defect, fix and **repeat Steps 7.1–7.5**. Always execute disposable account teardown (e.g., **Suite Z: Delete Account**) if new test accounts were created (`0` leftover Auth/DB users) and clean temporary build caches (`build/app/intermediates`, AVD `snapshots/`).
+3. Obtain paired Lead Reviewer `STATUS: OK` (`lead-android-reviewer`, `lead-backend-reviewer`, `lead-frontend-reviewer`, `lead-qa-reviewer`) and transition tickets to `In Review` / `Done`.
+4. Dispatch `kb-drift-auditor` (`scan_workspace.py` + `build_master_graph.py`) to reconcile production code with `APPROVED` CR contracts (`APPROVED -> IMPLEMENTED | DRIFTED`) and refresh `viewer.html`.

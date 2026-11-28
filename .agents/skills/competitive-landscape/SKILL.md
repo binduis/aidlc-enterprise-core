@@ -9,6 +9,15 @@ date_added: '2026-02-27'
 ---
 # Competitive Landscape Analysis
 
+## Table of Contents
+- [Use this skill when](#use-this-skill-when)
+- [Do not use this skill when](#do-not-use-this-skill-when)
+- [Instructions](#instructions)
+  - [Execution Autonomy & Degrees of Freedom](#execution-autonomy-degrees-of-freedom)
+- [Resources](#resources)
+- [Limitations](#limitations)
+- [Self-Verification & Quality Checklist](#self-verification-quality-checklist)
+
 Comprehensive frameworks for analyzing competition, identifying differentiation opportunities, and developing winning market positioning strategies.
 
 ## Use this skill when

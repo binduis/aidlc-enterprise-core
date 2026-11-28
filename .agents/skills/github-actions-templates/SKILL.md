@@ -13,6 +13,20 @@ date_added: "2026-02-27"
 
 # GitHub Actions Workflow Patterns
 
+## Table of Contents
+  - [Execution Autonomy & Degrees of Freedom](#execution-autonomy-degrees-of-freedom)
+- [When to Use](#when-to-use)
+- [Inputs](#inputs)
+- [Test Workflow](#test-workflow)
+- [Matrix Builds](#matrix-builds)
+- [Build and Publication](#build-and-publication)
+- [Deployment](#deployment)
+- [Verification](#verification)
+- [Example](#example)
+- [Limitations](#limitations)
+- [Sources](#sources)
+- [Self-Verification & Quality Checklist](#self-verification-quality-checklist)
+
 ## When to Use
 
 Implement testing, matrix builds, artifact preparation or an explicitly authorized deployment workflow for an existing repository.

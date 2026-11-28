@@ -13,6 +13,19 @@ date_added: "2026-02-27"
 
 # Concise Planning
 
+## Table of Contents
+  - [Execution Autonomy & Degrees of Freedom](#execution-autonomy-degrees-of-freedom)
+- [Goal](#goal)
+- [Workflow](#workflow)
+  - [1. Scan Context](#1-scan-context)
+  - [2. Minimal Interaction](#2-minimal-interaction)
+  - [3. Generate Plan](#3-generate-plan)
+- [Plan Template](#plan-template)
+- [Checklist Guidelines](#checklist-guidelines)
+- [When to Use](#when-to-use)
+- [Limitations](#limitations)
+- [Self-Verification & Quality Checklist](#self-verification-quality-checklist)
+
 ## Goal
 
 Turn a user request into a **single, actionable plan** with atomic steps.

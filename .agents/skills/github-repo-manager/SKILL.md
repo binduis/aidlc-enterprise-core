@@ -10,6 +10,17 @@ description: A skill for the AI assistant to manage GitHub repositories, handle 
 
 # GitHub Repository Manager
 
+## Table of Contents
+  - [Execution Autonomy & Degrees of Freedom](#execution-autonomy-degrees-of-freedom)
+- [1. User Consent Protocol](#1-user-consent-protocol)
+- [2. Command Line Usage](#2-command-line-usage)
+  - [Standard Commands](#standard-commands)
+- [3. Branching Strategy for Code Reviews (CRs)](#3-branching-strategy-for-code-reviews-crs)
+- [4. Commit Message Guidelines](#4-commit-message-guidelines)
+- [5. File Management & Clean Commits](#5-file-management-clean-commits)
+- [6. Typical Workflow Summary](#6-typical-workflow-summary)
+- [Self-Verification & Quality Checklist](#self-verification-quality-checklist)
+
 This skill defines the standard operating procedures for managing version control using Git and GitHub. When executing tasks related to repository creation, branching, or committing, you MUST adhere to these guidelines.
 
 ## 1. User Consent Protocol

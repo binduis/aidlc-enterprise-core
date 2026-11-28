@@ -26,7 +26,7 @@ Inspect `state/project-config.json` (or initialize from `state/project-config.te
 ### Batch A — User Persona & Team Composition
 1. **Operating Mode & Primary Persona**: Are you a **single user running the full project** *(default)*, or **part of a team**? If part of a team, what is your primary persona?
    - `solo-builder` *(default — full end-to-end SDLC)*
-   - `product-manager` | `project-manager` | `business-analyst` | `ui-ux-designer` | `principal-architect` | `dev-lead` | `backend-developer` | `frontend-developer` | `qa-sdet` | `devops-engineer`
+   - `product-manager` | `project-manager` | `business-analyst` | `ui-ux-designer` | `principal-architect` | `dev-lead` | `backend-developer` | `frontend-developer` | `android-developer` | `qa-sdet` | `devops-engineer`
 2. **Team Size & Composition**: How many people are on the team and in which roles (e.g., `1 Dev Lead, 2 BE Devs, 2 FE Devs, 1 QA, 1 PM/BA`)? Are developers using AI coding tools (`ai_assisted_dev: true/false`)?
 3. **Requirements Format (`BRD` vs. `FRS`)**: Do you prefer **BRD** *(default)*, **FRS** (for external client delivery/sign-off), or **BOTH**? Which Change Request deliverables do you routinely need (`01-PRD`, `02-BRD/FRS`, `03-SDD`, `04-HLE`, `05-WBS`, `06-Executive-Solution-Deck`, `07-Solution-Proposal`)?
 4. **Task Tracker & Agile Methodology**:
@@ -43,7 +43,9 @@ Inspect `state/project-config.json` (or initialize from `state/project-config.te
 6. **Project Design Criteria**: Are there any specific **UI/UX design criteria** to store for this project (brand guidelines, color palette, typography, dark/light theme, target devices/breakpoints, WCAG accessibility level, layout density / progressive-disclosure rules, or existing design system references)?
    - Store all responses under `design_criteria` in `<kb_root>/state/project-config.json` and seed `<kb_root>/catalog/frontend/DESIGN.md` so `product-designer` and `lead-design-reviewer` enforce them automatically.
 7. **UI Design Tool Adapter**: Will you use **Google Stitch MCP** (`tool-stitch-mcp`, default), **Markdown Wireframes** (`markdown-wireframes`), or another pluggable adapter (e.g., Figma)?
-8. **Legacy Constraints & Baseline TPS Floor**: Are there legacy architecture constraints (areas that cannot be rewritten easily) or baseline system TPS / SLA floors that must never degrade?
+8. **Legacy Constraints, Baseline TPS & QA/Release Profile (`qa_and_release`)**:
+   - Are there legacy architecture constraints or baseline system TPS / SLA floors that must never degrade?
+   - For mobile/Android projects (optional), capture `qa_and_release`: target emulator AVD (e.g., `Pixel_9_Pro`), project QA Plan document path (`catalog/qa/QA-001-*.md`), predefined shared QA accounts reference, mandatory disposable-account teardown suite (e.g., `Suite Z (Delete Account)`), `application_id`, distribution folder, codegen commands (`build_runner`, `gen-l10n`), and APK inspection tools (`aapt2`, `apksigner`).
 
 ---
 
@@ -52,10 +54,10 @@ Inspect `state/project-config.json` (or initialize from `state/project-config.te
 2. Generate or update a human-readable summary in **`<kb_root>/state/PROJECT_PROFILE.md`** (with YAML frontmatter and `## Table of Contents`) summarizing topology, `kb_root`, persona, team mix, design criteria, tracker adapter, and shared library repos.
 3. If `design_criteria.defined == true`, initialize or update the Design Criteria section of `<kb_root>/catalog/frontend/DESIGN.md`.
 4. If `tracker.provider == "repo-task-list"`, initialize `<kb_root>/state/agile-backlog.json` and `<kb_root>/state/TASKS.md` if they do not exist yet.
-5. **Two-Part `README.md` Convention for `single_repo` App Projects**:
+5. **Two-Part `README.md`, Manual QA Playbook (`catalog/qa/`) & Additional KB Docs**:
    - NEVER overwrite an existing application `README.md` or `.gitignore`.
-   - Keep **Part 1 (Top of `README.md`)** strictly focused on **Developers, QA & Contributors**: project overview, prerequisites, environment setup, running the app, running unit/widget/E2E tests, and build/release commands.
-   - Add **Part 2 (Bottom of `README.md`)** for **Knowledge Base & Autonomous Development Workflow**: linking to `docs/catalog/`, `docs/state/TASKS.md`, `docs/framework/`, `/project-setup`, `/sdlc-orchestration`, `/cr-orchestration`, and `docs/viewer.html`.
+   - Keep **Part 1 (Top of `README.md`)** strictly focused on **Developers, QA & Contributors**: project overview, prerequisites, environment setup, running the app, running automated tests, and **Manual Testing Steps** linking directly to `<kb_root>/catalog/qa/QA-001-<project>-test-scenarios.md` (interactive Android Simulator/Emulator & Live Browser screenshot QA).
+   - Add **Part 2 (Bottom of `README.md`)** for **Knowledge Base & Autonomous Development Workflow**: linking to `<kb_root>/catalog/` (including `qa/`, `guides/`, `runbooks/`), `<kb_root>/state/TASKS.md`, `<kb_root>/framework/`, `/project-setup`, `/sdlc-orchestration`, `/cr-orchestration`, and `<kb_root>/viewer.html`.
 
 ---
 

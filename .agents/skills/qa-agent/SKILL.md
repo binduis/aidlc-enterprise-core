@@ -42,7 +42,7 @@ This skill equips the agent to act as an autonomous Quality Assurance (QA) Autom
    - Deliver clear, structured QA test execution reports with pass/fail metrics and coverage.
    - **When a Bug is Found**:
      - Immediately compile a structured **Bug Report** and an actionable **Developer Handover Prompt**.
-     - **Knowledge Documentation Updates Only**: Only update [`FRS.md`](file:///c:/Projects/MiniAIHarness/FRS.md) or [`README.md`](file:///c:/Projects/MiniAIHarness/README.md) to record the expected specification.
+     - **Knowledge Documentation Updates Only**: Only update the project's BRD/FRS (`catalog/inception/brd/` or `catalog/change-requests/`), QA scenario doc (`catalog/qa/`), or `README.md` to record the expected specification.
      - **No Code Scanning**: Do NOT scan or over-evaluate backend/frontend code; let the developer perform code investigation and fixes.
      - **Maximize Session Context**: Use chat history, uploaded screenshots, and test execution traces rather than scanning workspace code.
 
@@ -65,8 +65,8 @@ When a regression, defect, or unexpected behavior is detected during QA:
    - Provide a copy-pasteable prompt block for the developer.
    - Specify the task, acceptance criteria, components involved, and verification instructions.
 
-3. **Step C: Knowledge Base Specification Alignment (FRS / README Only)**:
-   - Ensure [`FRS.md`](file:///c:/Projects/MiniAIHarness/FRS.md) or [`README.md`](file:///c:/Projects/MiniAIHarness/README.md) contains the authoritative functional requirement. Update only these documents.
+3. **Step C: Knowledge Base Specification Alignment (BRD / FRS / QA Doc Only)**:
+   - Ensure the project's BRD/FRS (`catalog/inception/brd/`), QA scenario doc (`catalog/qa/`), or `README.md` contains the authoritative functional requirement. Update only these documents.
    - **DO NOT scan, grep, or inspect the codebase**. Do not review or rewrite application code; leave this strictly to the developer.
 
 4. **Step D: Maximum Utilization of Session Context**:

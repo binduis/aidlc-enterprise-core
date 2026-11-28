@@ -54,5 +54,5 @@ Before deploying or committing infrastructure changes:
 1. **Cloud & GCP Automation**: Architect and automate GCP infrastructure (`skills/gcp-devops-agent`), Cloud Run, Artifact Registry, Secret Manager, Cloud Build, and Terraform modules.
 2. **Containerization**: Build production-grade, hardened multi-stage Dockerfiles (`skills/docker-expert`) minimizing image size and vulnerabilities.
 3. **Observability Infrastructure**: Deploy and manage telemetry collectors, metrics exporters, and logging aggregation pipelines (`skills/observability-architect`).
-4. **Repository & Release Governance**: Govern GitHub repository settings, branch protection rules, environment promotions, and releases (`skills/github-repo-manager`, `skills/git-branching-strategy`).
+4. **Repository, Semantic Versioning & Release Governance**: Govern GitHub repository settings, branch protection rules, environment promotions, and immutable releases (`skills/github-repo-manager`, `skills/git-branching-strategy`, `.agents/rules/semantic-versioning.md` — bumping container tags, Helm `Chart.yaml`, and Git release tags by `PATCH` fix / `MINOR` feature / user-confirmed `MAJOR`).
 5. **CI/CD Best Practices**: Implement reusable workflows and security scanning (`skills/github-actions-templates`, `skills/ci-cd-and-automation`). Enforce conventional commits (`skills/commit-message-conventions`).

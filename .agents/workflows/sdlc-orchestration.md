@@ -99,11 +99,15 @@ Before dispatching subagents, `sdlc-coordinator` evaluates the scope of the requ
 ### Step 2.2: Parallel Ticket-Driven TDD Implementation & Infrastructure
 Every developer starts by pulling their assigned ticket via the active tracker adapter (`In Progress`), creates `<Type>/<PROJECT_KEY>-<ID>/<Short-Description>`, executes TDD, and updates ticket status on `STATUS: OK`:
 1. **Backend (`backend-developer` -> `lead-backend-reviewer`)**: Implement microservices, Hexagonal DAL repositories, and DB migrations strictly matching `APPROVED` contracts in `catalog/openapi/` and `catalog/database/` using strict TDD.
-2. **Frontend (`frontend-developer` -> `lead-frontend-reviewer`)**: Implement 4-Tier Flutter/Angular screens, shared atomic components, and Riverpod/NgRx 2-hop API bindings matching `catalog/frontend/` and design tokens.
-3. **Infrastructure (`devops-engineer` -> `lead-devops-reviewer`)**: Build hardened multi-stage Dockerfiles, Terraform modules, CI/CD pipelines, and `catalog/infrastructure/` specs.
+2. **Frontend Web (`frontend-developer` -> `lead-frontend-reviewer`)**: Implement 4-Tier Flutter Web/Angular screens, shared atomic components, and Riverpod/NgRx 2-hop API bindings matching `catalog/frontend/` and design tokens.
+3. **Android / Mobile (`android-developer` -> `lead-android-reviewer`)**: Implement Native Kotlin/Compose and Flutter-Android apps, local-first Isar/Room schemas, Kotlin `MethodChannel`s, Release-signed APK/AAB packaging (`aapt2`/`apksigner` + SemVer), and the 6-step post-change verification loop (`tool-android-qa-release`).
+4. **Infrastructure (`devops-engineer` -> `lead-devops-reviewer`)**: Build hardened multi-stage Dockerfiles, Terraform modules, CI/CD pipelines, and `catalog/infrastructure/` specs.
 
-### Step 2.3: E2E & Contract Verification (`qa-sdet` -> `lead-qa-reviewer`)
-1. Dispatch `qa-sdet` to execute Playwright E2E and widget/integration suites verifying 100% of Gherkin acceptance scenarios in `catalog/inception/brd/` (or CR `02-BRD.md`/`02-FRS.md`), writing results to `state/qa-report.json`.
+### Step 2.3: Automated E2E + Interactive Visual/Screenshot QA (`qa-sdet` -> `lead-qa-reviewer`)
+1. Dispatch `qa-sdet` to:
+   - Execute automated Playwright E2E and Flutter/Android widget & integration suites verifying 100% of Gherkin acceptance scenarios in `catalog/inception/brd/` (or CR `02-BRD.md`/`02-FRS.md`).
+   - Maintain and execute the project-level **Manual & Visual QA Playbook** (`<kb_root>/catalog/qa/QA-001-<project>-test-scenarios.md`, `type: qa`, linked from `README.md` Part 1) by navigating real screens in the **Android Simulator/Emulator** (`tool-android-qa-release`) and/or **Live Browser**, capturing and visually inspecting **screenshots** across viewports and languages to catch visual/UX bugs missed by headless tests.
+   - Run mandatory disposable-account teardown (**Suite Z / Delete Account**) if new accounts were created, clean temporary build caches, and write execution results to `state/qa-report.json`.
 2. Require `STATUS: OK` from `lead-qa-reviewer`.
 
 ---

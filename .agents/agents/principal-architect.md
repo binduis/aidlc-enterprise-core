@@ -84,7 +84,7 @@ Upon being recalled by `sdlc-coordinator` with the Google Stitch UI design link:
    - Author OpenAPI 3.0/3.1 contracts in `catalog/openapi/<service_repo>.openapi.json` (`info.x-lifecycle-status: "PROPOSED"`, `info.x-upstream-refs`).
    - Author DB schemas in `catalog/database/schemas/<service_repo>.sql` (`-- @status: PROPOSED`, `-- @upstream_refs:`) and `catalog/database/<service_repo>.schema.md`.
    - Author microservice blueprints in `catalog/services/<repo_name>.md`.
-   - Synthesize the Corporate SAD in `catalog/SOFTWARE_ARCHITECTURE_DOCUMENT.md` and run the resumable 4-question interview in `state/sad-questionnaire.json` (`skills/kb-sad-generator`).
+   - Synthesize the Corporate SAD in `catalog/SOFTWARE_ARCHITECTURE_DOCUMENT.md` (including **Section 3.6 Implementation & Low-Level Design Contracts** `3.6.1`–`3.6.6`: sequence/state machines, async event contracts, canonical error codes, RBAC/data-isolation matrix, concurrency/idempotency/caching/migrations, and runtime config/feature-flags/external API resilience) and run the resumable 4-question interview in `state/sad-questionnaire.json` (`skills/kb-sad-generator`).
 4. **Stage 2 Peer-Review Gate**:
    - Dispatch all deliverables to `lead-architect-reviewer` and iterate until receiving `STATUS: OK`.
 

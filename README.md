@@ -30,7 +30,7 @@ last_verified: 2026-11-23
 # Part 1 — Developer, QA & Environment Setup
 
 ## 1. Overview & Prerequisites
-This repository is the **V10.2 Multi-Agent AIDLC Control Plane & Dual-Process Knowledge Base Template**. It packages 21 declarative agent personas (1 Master Coordinator, 10 Builders, 10 Paired Read-Only Reviewers), 52 isolated skills (including pluggable tool adapters), orchestration workflows, governance rules, and zero-dependency Python 3 automation scripts.
+This repository is the **V10.3 Multi-Agent AIDLC Control Plane & Dual-Process Knowledge Base Template**. It packages **23 declarative agent personas** (1 Master Coordinator, 11 Builders, 11 Paired Read-Only Reviewers), **55 isolated skills** (including pluggable tool adapters for UI design, task tracking, and Android live QA/release), orchestration workflows, governance rules, and zero-dependency Python 3 automation scripts.
 
 ### Local Prerequisites (Developers, Architects & QA)
 | Requirement | Purpose | Verification Command |
@@ -54,7 +54,7 @@ This framework natively supports **both repository topologies**, **solo or team 
 ---
 
 ### Scenario A — Installing into an Existing Single-Repo / Monorepo Project (`single_repo`)
-Use the non-destructive installer [`install_into_repo.py`](file:///c:/Projects/AG/AG_Skills_Rules/.agents/skills/kb-orchestrator/scripts/install_into_repo.py). In `single-repo` mode, it keeps your application root clean by adding **only `.agents/` and `docs/`** — placing `catalog/`, `state/`, `graph/`, and `framework/` (`AIDLC_BLUEPRINT.md`, `KB_PLAYBOOK.md`) cleanly inside **`docs/`** and seeding `docs/state/project-config.json` with `repo_topology: "single_repo"` and `kb_root: "docs"`. It **refuses to touch** existing `README.md`, `.gitignore`, or any app source/manifest files.
+Use the non-destructive installer [`install_into_repo.py`](.agents/skills/kb-orchestrator/scripts/install_into_repo.py). In `single-repo` mode, it keeps your application root clean by adding **only `.agents/` and `docs/`** — placing `catalog/`, `state/`, `graph/`, and `framework/` (`AIDLC_BLUEPRINT.md`, `KB_PLAYBOOK.md`) cleanly inside **`docs/`** and seeding `docs/state/project-config.json` with `repo_topology: "single_repo"` and `kb_root: "docs"`. It **refuses to touch** existing `README.md`, `.gitignore`, or any app source/manifest files.
 
 1. **Preview safely (dry-run):**
    ```powershell
@@ -101,7 +101,7 @@ Use the non-destructive installer [`install_into_repo.py`](file:///c:/Projects/A
 ---
 
 ### Scenario C — Choosing Solo vs. Team, Task Tracker & Documentation Modes
-All three axes are stored in `state/project-config.json` (template: [`state/project-config.template.json`](file:///c:/Projects/AG/AG_Skills_Rules/state/project-config.template.json)) and can be changed anytime via `/project-setup`:
+All three axes are stored in `state/project-config.json` (template: [`state/project-config.template.json`](state/project-config.template.json)) and can be changed anytime via `/project-setup`:
 - **Solo vs. Team Persona**: Defaults to `solo_full_project` (`solo-builder`). Team members pick their role (`principal-architect`, `dev-lead`, `product-manager`, `project-manager`, `business-analyst`, `ui-ux-designer`, `backend-developer`, `frontend-developer`, `qa-sdet`, `devops-engineer`) to prioritize matching workflows.
 - **Task Tracker Adapter**: Use **`tool-repo-task-tracker`** (`state/agile-backlog.json` + `state/TASKS.md`) for single users, Git-native teams, or offline fallback; or **`jira-automation`** for Jira (`scrum` or `kanban`).
 - **Requirements Format**: **`BRD`** (default internal) or **`FRS`** (external client delivery/sign-off — equivalent specification in this framework) or **`BOTH`**.
@@ -170,14 +170,15 @@ Bootstrap the Knowledge Base for this project:
 ## 5. Scope, Tooling Portability & Pluggable Adapters
 - **Reference Tooling Scope**: Out-of-the-box workflows and MCP integrations target **Google Antigravity**, **Google Stitch MCP**, and **Jira**.
 - **Portability & Tool-Adapter Separation**: All core product, BA, architecture, CR delivery, testing, and drift-reconciliation skills are **tool-agnostic** and portable to Claude Code, Cursor, Codex, Figma, Markdown wireframes, GitHub Issues, Linear, or Git-native task lists.
-- **Pluggable Tool-Adapter Skills (`category: "tool-adapter"` in [`.agents/aas-stack.json`](file:///c:/Projects/AG/AG_Skills_Rules/.agents/aas-stack.json))**:
-  - **UI Design Adapter**: [`tool-stitch-mcp`](file:///c:/Projects/AG/AG_Skills_Rules/.agents/skills/tool-stitch-mcp/SKILL.md) encapsulates Stitch MCP mechanics, Progressive Disclosure / Screen Decomposition, and Post-Stitch Field Fidelity audits.
-  - **Task Tracker Adapters**: [`jira-automation`](file:///c:/Projects/AG/AG_Skills_Rules/.agents/skills/jira-automation/SKILL.md) (Atlassian MCP / Rube MCP / CLI) and [`tool-repo-task-tracker`](file:///c:/Projects/AG/AG_Skills_Rules/.agents/skills/tool-repo-task-tracker/SKILL.md) (`state/agile-backlog.json` + `state/TASKS.md`) implement the same bidirectional ticket interface (`sync_outbound_tasks`, `get_task`, `list_ready_tasks`, `transition_task`).
+- **Pluggable Tool-Adapter Skills (`category: "tool-adapter"` in [`.agents/aas-stack.json`](.agents/aas-stack.json))**:
+  - **UI Design Adapter**: [`tool-stitch-mcp`](.agents/skills/tool-stitch-mcp/SKILL.md) encapsulates Stitch MCP mechanics, Progressive Disclosure / Screen Decomposition, and Post-Stitch Field Fidelity audits.
+  - **Task Tracker Adapters**: [`jira-automation`](.agents/skills/jira-automation/SKILL.md) (Atlassian MCP / Rube MCP / CLI) and [`tool-repo-task-tracker`](.agents/skills/tool-repo-task-tracker/SKILL.md) (`state/agile-backlog.json` + `state/TASKS.md`) implement the same bidirectional ticket interface (`sync_outbound_tasks`, `get_task`, `list_ready_tasks`, `transition_task`).
+  - **Mobile / Android QA & Release Adapter**: [`tool-android-qa-release`](.agents/skills/tool-android-qa-release/SKILL.md) (paired with [`android-development-standards`](.agents/skills/android-development-standards/SKILL.md) and [`android-build-release-packaging`](.agents/skills/android-build-release-packaging/SKILL.md)) encapsulates the 6-step Android post-change verification loop, `aapt2`/`apksigner` checks, live emulator QA, Suite Z disposable-account teardown, and host cache cleanup.
 
 ---
 
 ## 6. Project Setup & Persona Alignment (`/project-setup`)
-[`project-setup.md`](file:///c:/Projects/AG/AG_Skills_Rules/.agents/workflows/project-setup.md) persists all project preferences in **`state/project-config.json`** and `state/PROJECT_PROFILE.md`:
+[`project-setup.md`](.agents/workflows/project-setup.md) persists all project preferences in **`state/project-config.json`** and `state/PROJECT_PROFILE.md`:
 - Solo full-project default (`solo_full_project`) or role-prioritized team workflows
 - `repo_topology` (`single_repo` vs. `multi_repo`) & `app_source_roots`
 - Stored **Project Design Criteria** (`design_criteria`) consumed by `product-designer` & `lead-design-reviewer`
@@ -186,7 +187,7 @@ Bootstrap the Knowledge Base for this project:
 ---
 
 ## 7. Change Request (CR) Delivery Flow (`/cr-orchestration`)
-For incremental features and Change Requests, trigger **[`/cr-orchestration`](file:///c:/Projects/AG/AG_Skills_Rules/.agents/workflows/cr-orchestration.md)** (`skills/cr-solution-delivery`). Every CR is stored co-located under **`catalog/change-requests/<CR-ID>-<slug>/`**:
+For incremental features and Change Requests, trigger **[`/cr-orchestration`](.agents/workflows/cr-orchestration.md)** (`skills/cr-solution-delivery`). Every CR is stored co-located under **`catalog/change-requests/<CR-ID>-<slug>/`**:
 
 | File | Industry-Standard Name | Purpose & Key Guardrails |
 | :--- | :--- | :--- |
@@ -202,11 +203,11 @@ For incremental features and Change Requests, trigger **[`/cr-orchestration`](fi
 ---
 
 ## 8. Greenfield AIDLC (`/sdlc-orchestration`) & Knowledge Base Playbook (`KB_PLAYBOOK.md`)
-- **Greenfield 3-Phase AIDLC ([`AIDLC_BLUEPRINT.md`](file:///c:/Projects/AG/AG_Skills_Rules/AIDLC_BLUEPRINT.md) & [`sdlc-orchestration.md`](file:///c:/Projects/AG/AG_Skills_Rules/.agents/workflows/sdlc-orchestration.md))**:
+- **Greenfield 3-Phase AIDLC ([`AIDLC_BLUEPRINT.md`](AIDLC_BLUEPRINT.md) & [`sdlc-orchestration.md`](.agents/workflows/sdlc-orchestration.md))**:
   1. **Phase 1 (`PROPOSED` -> `APPROVED`)**: `product-manager` -> `business-analyst` (BRD/FRS) -> `principal-architect` Stage 1 -> `product-designer` (stored `design_criteria`, Progressive Disclosure, Post-Stitch Field Fidelity Audit, 2-Screen Gate, **7 adversarial probes**) -> `principal-architect` Stage 2 (9-Pattern Matrix, OpenAPI, DB, Corporate SAD) -> `validate_aidlc_gate.py --promote`.
   2. **Phase 2 (Ticket-Driven Execution)**: `agile-planner` syncs tasks to `jira-automation` or `tool-repo-task-tracker`; developers/QA/DevOps pull tickets, implement with strict TDD, obtain paired Lead Reviewer `STATUS: OK`, and transition tickets.
   3. **Phase 3 (Drift Reconciliation)**: `kb-drift-auditor` runs `scan_workspace.py` + `build_master_graph.py`, promoting verified contracts `APPROVED -> IMPLEMENTED` or logging divergences to `state/diffs/<repo>.patch`.
-- **Reverse-Engineering Playbook**: Follow [`KB_PLAYBOOK.md`](file:///c:/Projects/AG/AG_Skills_Rules/KB_PLAYBOOK.md) (Prompts 1–9) or `/kb-dual-process-playbook` for both `single_repo` and `multi_repo` codebases.
+- **Reverse-Engineering Playbook**: Follow [`KB_PLAYBOOK.md`](KB_PLAYBOOK.md) (Prompts 1–9) or `/kb-dual-process-playbook` for both `single_repo` and `multi_repo` codebases.
 
 ---
 
@@ -223,15 +224,17 @@ For incremental features and Change Requests, trigger **[`/cr-orchestration`](fi
 │   │   ├── cr-solution-delivery/                   # CR 7-Document Suite & Adversarial Solution Review
 │   │   └── kb-orchestrator/scripts/                # install_into_repo.py, scan_workspace.py, validate_aidlc_gate.py, build_master_graph.py, bundle_viewer_data.py, sync_models.py
 │   ├── workflows/                                  # project-setup.md, sdlc-orchestration.md, cr-orchestration.md, kb-dual-process-playbook.md
-│   └── rules/                                      # autonomous-sdlc.md & qa-agent.md
+│   └── rules/                                      # autonomous-sdlc.md, qa-agent.md & semantic-versioning.md
 ├── state/                                          # Project Config, Task Boards, Scan Ledgers & Drift Tracking
 │   ├── project-config.template.json                # Schema/template for state/project-config.json
 │   ├── agile-backlog.json & TASKS.md               # Structured Backlog & Human-Readable Kanban/Scrum Board
 │   └── diffs/
-├── catalog/                                        # Single Source of Truth (Specs + CRs + Reality)
+├── catalog/                                        # Single Source of Truth (Specs + CRs + QA + Custom KB + Reality)
 │   ├── inception/{prd,brd,analytics}/
 │   ├── change-requests/<CR-ID>-<slug>/             # Co-located CR Suite (01-PRD .. 07-Solution-Proposal)
-│   ├── domains/ | database/schemas/ | openapi/ | services/ | frontend/ | workflows/ | infrastructure/
+│   ├── qa/                                         # Project-Level Manual & Visual QA Playbook (Android Simulator & Browser Screenshots)
+│   ├── guides/ | runbooks/                         # Additional Project-Specific KB Docs (indexed into llms.txt & viewer.html)
+│   └── domains/ | database/schemas/ | openapi/ | services/ | frontend/ | workflows/ | infrastructure/
 └── graph/                                          # Stitched System Graph & Offline viewer-bundle.js
 ```
 
@@ -241,7 +244,7 @@ For incremental features and Change Requests, trigger **[`/cr-orchestration`](fi
 
 ---
 
-## 10. Declarative Agent Personas & Paired Reviewers (21 Personas, 52 Skills)
+## 10. Declarative Agent Personas & Paired Reviewers (23 Personas, 55 Skills)
 | Persona (`.agents/agents/*.md`) | Paired Read-Only Reviewer | Primary Scope |
 | :--- | :--- | :--- |
 | `sdlc-coordinator` | *(Master Orchestrator)* | Reads `state/project-config.json`; routes `/project-setup`, `/sdlc-orchestration`, `/cr-orchestration`; runs KB scripts |
@@ -249,10 +252,11 @@ For incremental features and Change Requests, trigger **[`/cr-orchestration`](fi
 | `business-analyst` | `lead-ba-reviewer` | `catalog/inception/brd/**`, `catalog/inception/analytics/**`, CR `02-BRD.md` / client-facing `02-FRS.md`, `04-HLE.md` |
 | `principal-architect` | `lead-architect-reviewer` | Stage 1 Unit Segregation, Stage 2 9-Pattern Matrix/OpenAPI/DB/SAD, CR `03-SDD.md` + Chat-Only Adversarial Review, `04-HLE.md`, Soft-404 API checks |
 | `product-designer` | `lead-design-reviewer` | `catalog/frontend/**`, stored `design_criteria`, `tool-stitch-mcp`, Progressive Disclosure, Post-Stitch Field Fidelity Audit, 2-Screen Checkpoint, **7 Adversarial Probes** |
-| `agile-planner` | `lead-agile-reviewer` | CR `05-WBS.md` (BE/FE/DevLead + AI Context Packs), bidirectional sync via `jira-automation` or `tool-repo-task-tracker` (`state/agile-backlog.json`, `state/TASKS.md`) |
+| `agile-planner` | `lead-agile-reviewer` | CR `05-WBS.md` (BE/FE/Android/DevLead + AI Context Packs), bidirectional sync via `jira-automation` or `tool-repo-task-tracker` (`state/agile-backlog.json`, `state/TASKS.md`) |
 | `backend-developer` | `lead-backend-reviewer` | Ticket-driven microservices & single-repo backends, TDD suites, `catalog/services/**`, `catalog/database/**`, Soft-404 API check |
-| `frontend-developer` | `lead-frontend-reviewer` | Ticket-driven Flutter/Android/Angular 4-Tier UI (`lib/**`, `android/**`, `apps/**`, `frontend/**`), `catalog/frontend/**` |
-| `qa-sdet` | `lead-qa-reviewer` | Ticket-driven Playwright/Flutter E2E & widget suites (`test/**`, `tests/**`, `integration_test/**`), Bug reproduction tests |
+| `frontend-developer` | `lead-frontend-reviewer` | Ticket-driven Flutter Web/Angular 4-Tier UI (`apps/**`, `frontend/**`, `lib/**`), `catalog/frontend/**` |
+| `android-developer` | `lead-android-reviewer` | Native Kotlin/Compose & Flutter-Android apps, local-first Isar/Room, Kotlin `MethodChannel`, Release APK/AAB (`aapt2`/`apksigner` + SemVer), **6-step post-change loop**, **8-probe Android audit** |
+| `qa-sdet` | `lead-qa-reviewer` | Playwright E2E, Flutter/Android widget & live emulator QA (`tool-android-qa-release`), Suite Z disposable-account teardown, Bug reproduction tests |
 | `devops-engineer` | `lead-devops-reviewer` | Ticket-driven IaC, Dockerfiles, CI/CD, `catalog/infrastructure/**` |
 | `kb-drift-auditor` | `lead-kb-drift-reviewer` | Phase 3 Continuous Drift Reconciliation (`state/**`, `catalog/**`, `graph/**`) for both `single_repo` and `multi_repo` |
 
@@ -261,8 +265,11 @@ For incremental features and Change Requests, trigger **[`/cr-orchestration`](fi
 ## 11. Framework Release History & Versioning
 | Version | Release Date | Description / Key Capabilities |
 | :--- | :--- | :--- |
+| **v10.3.2** | 2026-11-28 | **Developer-Ready Low-Level Design Contracts in Corporate SAD & CR SDD**:<br>• Added **Section `3.6 Implementation & Low-Level Design Contracts`** (`3.6.1`–`3.6.6`: Sequence Flows & State Machines, Async Events/Queues/DLQ, Canonical Error Code & Retryability Catalog, RBAC & Data-Isolation Matrix, Concurrency/Idempotency/Caching/Zero-Downtime Migrations, and Runtime Config/Feature Flags/Secrets/External API Resilience) to [`kb-sad-generator/SKILL.md`](.agents/skills/kb-sad-generator/SKILL.md), [`KB_PLAYBOOK.md`](KB_PLAYBOOK.md), [`principal-architect.md`](.agents/agents/principal-architect.md), [`lead-architect-reviewer.md`](.agents/agents/lead-architect-reviewer.md), and CR `03-SDD.md` in [`cr-solution-delivery/SKILL.md`](.agents/skills/cr-solution-delivery/SKILL.md) so teams can start coding cleanly from FRS + SAD/SDD + Contracts + Tasks without maintaining a separate design document. |
+| **v10.3.1** | 2026-11-28 | **Universal `> 50 Lines` TOC Rule, Stack-Wide Semantic Versioning & Visual QA / Custom KB Support**:<br>• Enforced mandatory `## Table of Contents` / `## Contents & Quick Index` on **every Markdown file > 50 lines** (including all `.agents/agents/*.md`, `.agents/skills/*/SKILL.md`, `.agents/rules/*.md`, `.agents/workflows/*.md`, and `catalog/`).<br>• Added universal [`.agents/rules/semantic-versioning.md`](.agents/rules/semantic-versioning.md) (`PATCH` bug fix / `MINOR` feature / user-confirmed `MAJOR`) wired across `backend-developer`, `frontend-developer`, `android-developer`, `devops-engineer`, and their paired Lead Reviewers.<br>• Added first-class scaffolding & orchestration governance for **`catalog/qa/`** (Project-Level Manual & Visual QA Playbook using live Android Simulator & Browser navigation with mandatory visual screenshot inspection) and **Additional Project KB Docs** (`catalog/guides/`, `catalog/runbooks/`, `type: qa | guide | runbook | playbook`). |
+| **v10.3.0** | 2026-11-28 | **Dedicated Android Engineering, 8-Probe Android Review & 6-Step Post-Change QA/Release Loop**:<br>• Added paired **`android-developer`** & **`lead-android-reviewer`** personas (**23 personas**, **55 skills**) covering both Native Kotlin/Compose and Flutter-Android.<br>• Added 3 modular Android skills: [`android-development-standards`](.agents/skills/android-development-standards/SKILL.md), [`android-build-release-packaging`](.agents/skills/android-build-release-packaging/SKILL.md), and pluggable [`tool-android-qa-release`](.agents/skills/tool-android-qa-release/SKILL.md).<br>• Codified the **6-Step Post-Change Verification Loop** into `/cr-orchestration` Step 7, `autonomous-sdlc.md`, `qa-sdet`, and `qa_and_release` in `state/project-config.template.json` (Code+Docs co-update, conditional `build_runner`/`gen-l10n`, 0/0 `flutter analyze`, 100% tests incl. 6-language `360px` layout & privacy gates, SemVer + Release APK `aapt2`/`apksigner` checks, live emulator QA against project QA doc, Suite Z disposable-account teardown, and temp cache cleanup).<br>• Embedded battle-tested OEM/Android 15–16 protections (`category.LAUNCHER` check, `useLegacyPackaging` 4 KB/16 KB alignment, never distributing `--debug` APKs, `kDebugMode`-guarded atomic QA seeding, DatePicker focus-jump & notification watermark fixes, and Gradle `-Xmx2560m` heap tuning). |
 | **v10.2.2** | 2026-11-23 | **Unified `docs/` KB Root for Single-Repo / Monorepo Projects**:<br>• Updated `install_into_repo.py` (`--kb-dir`, defaulting to `docs` in `single-repo` mode and `.` in `multi-repo` mode) so embedded single-repo apps only add `.agents/` and `docs/` (`docs/catalog/`, `docs/state/`, `docs/graph/`, `docs/framework/`, `docs/viewer.html`).<br>• Added automatic `kb_root` detection across `scan_workspace.py`, `validate_aidlc_gate.py`, `build_master_graph.py`, and `bundle_viewer_data.py` (which also auto-writes `viewer.html` if missing), and added `docs/**` permissions across all 21 agent manifests. |
-| **v10.2.1** | 2026-11-23 | **Single-Repo / Monorepo Mode, Safe Installer & Two-Part README Standard**:<br>• Upgraded `scan_workspace.py` with `repo_topology` (`single_repo` vs. `multi_repo`), `--mode` flag, KB-owned path exclusion during `single_repo` code diffs, and native `android` stack detection.<br>• Added non-destructive [`install_into_repo.py`](file:///c:/Projects/AG/AG_Skills_Rules/.agents/skills/kb-orchestrator/scripts/install_into_repo.py) installer (supports `--dry-run`, `--mode`, `--update-agents`; protects existing `README.md`, `.gitignore`, and app code).<br>• Expanded engineering/QA `allowed_paths` for root-level Flutter/Android/monorepo codebases (`lib/**`, `android/**`, `src/**`, `test/**`, `integration_test/**`, `pubspec.yaml`).<br>• Established the **Two-Part `README.md` Standard** (Part 1: Developer/QA Setup & Testing first; Part 2: Knowledge Base & Development Workflow second) and generalized onboarding prompts for all supported scenarios. |
+| **v10.2.1** | 2026-11-23 | **Single-Repo / Monorepo Mode, Safe Installer & Two-Part README Standard**:<br>• Upgraded `scan_workspace.py` with `repo_topology` (`single_repo` vs. `multi_repo`), `--mode` flag, KB-owned path exclusion during `single_repo` code diffs, and native `android` stack detection.<br>• Added non-destructive [`install_into_repo.py`](.agents/skills/kb-orchestrator/scripts/install_into_repo.py) installer (supports `--dry-run`, `--mode`, `--update-agents`; protects existing `README.md`, `.gitignore`, and app code).<br>• Expanded engineering/QA `allowed_paths` for root-level Flutter/Android/monorepo codebases (`lib/**`, `android/**`, `src/**`, `test/**`, `integration_test/**`, `pubspec.yaml`).<br>• Established the **Two-Part `README.md` Standard** (Part 1: Developer/QA Setup & Testing first; Part 2: Knowledge Base & Development Workflow second) and generalized onboarding prompts for all supported scenarios. |
 | **v10.2.0** | 2026-11-23 | **Change Request (CR) Delivery Suite, Pluggable Tool Adapters, Project Setup & Centralized Model Registry**: Separated `tool-stitch-mcp`, `jira-automation`, and `tool-repo-task-tracker`; added `/project-setup` (with stored `design_criteria`), `/cr-orchestration` + 7-doc CR suite (`01-PRD` .. `07-Solution-Proposal`), Progressive Disclosure & Post-Stitch Field Fidelity Audit (Probe 7), Soft-404 external API verification, and single-source `model_tiers` + `sync_models.py`. |
 | **v10.1.0** | 2026-11-08 | **Enterprise UI/UX Invariants & Adversarial Design Auditing Upgrade**: Introduced Two Mandatory Pillars for UI reviews, expanded `lead-design-reviewer`, integrated `skills/mobile-design`, and upgraded stack registry to v10.1.0. |
 | **v10.0.0** | 2026-10-25 | Initial release of the Closed-Loop Autonomous AIDLC & Dual-Process Knowledge Base architecture: 21 Declarative Agent Personas, 49 isolated skills, `/sdlc-orchestration`, and `KB_PLAYBOOK.md`. |

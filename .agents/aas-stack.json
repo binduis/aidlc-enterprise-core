@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "version": "10.2.2",
+  "version": "10.3.2",
   "name": "Antigravity Autonomous SDLC Stack Manifest Registry",
-  "description": "Centralized registry of 21 personas (1 Coordinator + 10 Builders + 10 Paired Lead Reviewers) and 52 skills (including pluggable tool-adapter skills and CR delivery) conforming to V10.2.1 Dual-Process AIDLC & Knowledge Base Architecture (Single-Repo & Multi-Repo).",
+  "description": "Centralized registry of 23 personas (1 Coordinator + 11 Builders including android-developer + 11 Paired Lead Reviewers including lead-android-reviewer) and 55 skills (including pluggable tool-adapter skills, Android build/release/QA skills, and CR delivery) conforming to V10.3 Dual-Process AIDLC & Knowledge Base Architecture (Single-Repo & Multi-Repo).",
   "orchestration": {
     "coordinator": "sdlc-coordinator",
     "project_setup": ".agents/workflows/project-setup.md",
@@ -91,6 +91,71 @@
         "api/**"
       ],
       "model_tier": "balanced"
+    },
+    {
+      "name": "android-developer",
+      "manifest": ".agents/agents/android-developer.md",
+      "description": "Principal Android & Mobile Engineer implementing native Android (Kotlin/Jetpack Compose) and Flutter-Android apps, local-first Isar/Room persistence, Firebase integration, Kotlin MethodChannels, Gradle/APK release packaging, and the 6-step post-change verification loop.",
+      "role": "Principal Android & Mobile Engineer",
+      "model_tier": "balanced",
+      "reviewer": "lead-android-reviewer",
+      "mainAgent": false,
+      "subagent": true,
+      "tools": [
+        "view_file",
+        "write_to_file",
+        "replace_file_content",
+        "run_command",
+        "grep_search"
+      ],
+      "inheritMcp": true,
+      "skills": [
+        "skills/android-development-standards",
+        "skills/android-build-release-packaging",
+        "skills/tool-android-qa-release",
+        "skills/flutter-expert",
+        "skills/flutter-coding-standards",
+        "skills/mobile-design",
+        "skills/kb-frontend-worker",
+        "skills/development-workflow",
+        "skills/jira-automation",
+        "skills/tool-repo-task-tracker",
+        "skills/test-driven-development",
+        "skills/testing-guidelines",
+        "skills/documentation-standards",
+        "skills/commit-message-conventions"
+      ],
+      "allowed_paths": [
+        "docs/**",
+        "lib/**",
+        "android/**",
+        "app/**",
+        "src/**",
+        "assets/**",
+        "test/**",
+        "tests/**",
+        "integration_test/**",
+        "pubspec.yaml",
+        "analysis_options.yaml",
+        "l10n.yaml",
+        "apps/**",
+        "frontend/**",
+        "catalog/frontend/**",
+        "catalog/database/**",
+        "catalog/change-requests/**",
+        "catalog/inception/**",
+        "state/agile-backlog.json",
+        "state/TASKS.md",
+        "state/project-config.json",
+        "graph/fragments/**",
+        "api/**"
+      ],
+      "target_models": [
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ]
     },
     {
       "name": "backend-developer",
@@ -377,6 +442,53 @@
         "api/**"
       ],
       "model_tier": "reasoning"
+    },
+    {
+      "name": "lead-android-reviewer",
+      "manifest": ".agents/agents/lead-android-reviewer.md",
+      "description": "Principal Android Reviewer providing read-only 8-probe adversarial audits for Kotlin/Jetpack Compose and Flutter-Android apps covering manifest/OEM install safety, APK signing & SemVer, privacy/anti-backup, concurrency/lifecycle, multi-language overflow, codegen/tests, live emulator QA teardown, and code+doc co-updates.",
+      "role": "Principal Android Code, Manifest & Release Reviewer",
+      "model_tier": "reasoning",
+      "mainAgent": false,
+      "subagent": true,
+      "tools": [
+        "view_file",
+        "grep_search"
+      ],
+      "skills": [
+        "skills/android-development-standards",
+        "skills/android-build-release-packaging",
+        "skills/tool-android-qa-release",
+        "skills/code-review-guidelines",
+        "skills/flutter-coding-standards",
+        "skills/flutter-expert",
+        "skills/testing-guidelines",
+        "skills/documentation-standards"
+      ],
+      "allowed_paths": [
+        "docs/**",
+        "lib/**",
+        "android/**",
+        "app/**",
+        "src/**",
+        "assets/**",
+        "test/**",
+        "tests/**",
+        "integration_test/**",
+        "pubspec.yaml",
+        "analysis_options.yaml",
+        "l10n.yaml",
+        "apps/**",
+        "frontend/**",
+        "catalog/**",
+        "state/**",
+        "api/**"
+      ],
+      "target_models": [
+        "gemini-4-neon",
+        "claude-opus-5-5",
+        "claude-sonnet-5-5"
+      ]
     },
     {
       "name": "lead-architect-reviewer",
@@ -700,6 +812,7 @@
         "grep_search"
       ],
       "skills": [
+        "skills/tool-android-qa-release",
         "skills/code-review-guidelines",
         "skills/testing-guidelines",
         "skills/e2e-testing-patterns",
@@ -875,6 +988,7 @@
         "skills/development-workflow",
         "skills/jira-automation",
         "skills/tool-repo-task-tracker",
+        "skills/tool-android-qa-release",
         "skills/browser-automation",
         "skills/go-playwright",
         "skills/e2e-testing-patterns",
@@ -911,6 +1025,30 @@
         "claude-sonnet-5-5"
       ],
       "model_tier": "reasoning"
+    },
+    {
+      "name": "android-build-release-packaging",
+      "path": "skills/android-build-release-packaging",
+      "category": "mobile",
+      "model_tier": "balanced",
+      "target_models": [
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ]
+    },
+    {
+      "name": "android-development-standards",
+      "path": "skills/android-development-standards",
+      "category": "mobile",
+      "model_tier": "balanced",
+      "target_models": [
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ]
     },
     {
       "name": "api-patterns",
@@ -1445,6 +1583,19 @@
         "gpt-oss-120b"
       ],
       "model_tier": "balanced"
+    },
+    {
+      "name": "tool-android-qa-release",
+      "path": "skills/tool-android-qa-release",
+      "category": "tool-adapter",
+      "adapter_type": "mobile-qa-tool",
+      "model_tier": "balanced",
+      "target_models": [
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ]
     },
     {
       "name": "tool-repo-task-tracker",

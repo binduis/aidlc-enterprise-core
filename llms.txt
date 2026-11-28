@@ -8,7 +8,7 @@
 - [KB_PLAYBOOK.md](KB_PLAYBOOK.md): Universal Prompt Playbook — Step-by-step prompts to bootstrap, scan sibling repositories in `../`, extract 4-Tier Frontend & Backend/OpenAPI/DB contracts non-destructively, and synthesize the Corporate SAD.
 
 ## Agent Control Plane & Skill Registry (`.agents/`)
-- [Master Stack Registry](.agents/aas-stack.json): Centralized registry of 21 agent personas (1 Master Coordinator + 10 Builders + 10 Paired Read-Only Adversarial Reviewers), 52 isolated skills (including separated `tool-adapter` skills), and single-source-of-truth `model_tiers`.
+- [Master Stack Registry](.agents/aas-stack.json): Centralized registry of 23 agent personas (1 Master Coordinator + 11 Builders including `android-developer` + 11 Paired Read-Only Adversarial Reviewers including `lead-android-reviewer`), 55 isolated skills (including separated `tool-adapter` skills `tool-stitch-mcp`, `jira-automation`, `tool-repo-task-tracker`, `tool-android-qa-release`), and single-source-of-truth `model_tiers`.
 - [Project Setup Workflow](.agents/workflows/project-setup.md): Interactive onboarding (`/project-setup`) storing user persona (default: solo full project), team mix, BRD/FRS preference, design criteria, tracker adapter, and shared library repos in `state/project-config.json`.
 - [SDLC Orchestration Workflow](.agents/workflows/sdlc-orchestration.md): End-to-end 3-Phase AIDLC orchestration workflow (`/sdlc-orchestration`).
 - [Change Request Orchestration Workflow](.agents/workflows/cr-orchestration.md): End-to-end CR delivery workflow (`/cr-orchestration`) generating the 7-document suite in `catalog/change-requests/<CR-ID>-<slug>/`.
