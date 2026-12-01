@@ -107,7 +107,7 @@ def main() -> int:
                     }
                 )
 
-        if art_type not in ("PRD", "FRS", "SDD", "HLE", "WBS", "DECK", "PROPOSAL", "SAD", "ADR", "DESIGN_TOKENS", "INFRA", "DOMAIN", "DATABASE", "FRONTEND", "OPENAPI", "QA", "GUIDE", "RUNBOOK", "PLAYBOOK") and not upstream_refs:
+        if art_type not in ("PRD", "FRS", "SDD", "CR_BRIEF", "HLE", "WBS", "DECK", "PROPOSAL", "SAD", "ADR", "DESIGN_TOKENS", "INFRA", "DOMAIN", "DATABASE", "FRONTEND", "OPENAPI", "QA", "GUIDE", "RUNBOOK", "PLAYBOOK") and not upstream_refs:
             warnings.append(
                 {
                     "artifact_id": art_id,

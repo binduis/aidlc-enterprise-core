@@ -71,10 +71,14 @@ Evaluate technical architecture in `catalog/domains/`, `catalog/openapi/`, `cata
 
 ---
 
-#### CHANGE REQUEST (CR) ADVERSARIAL SOLUTION REVIEW (Chat-Only Principal Critique)
-When auditing `catalog/change-requests/<CR-ID>-<slug>/03-SDD.md` (and `04-HLE.md`):
+#### CHANGE REQUEST (CR) TRIAGE & ADVERSARIAL SOLUTION REVIEW (Chat-Only Principal Critique)
+When auditing **Track B Fast-Track Clearance (`03-CR-Dev-Brief.md`)** OR **Track A Full Solution (`03-SDD.md` & `04-HLE.md`)** inside `<kb_root>/catalog/change-requests/<CR-ID>-<slug>/`:
 1. **Strict Chat-Only / Zero File Edits**: Output the full evaluation in chat only; do NOT modify any files.
-2. **Audit Checks**:
+2. **Track B (`03-CR-Dev-Brief.md`) Mandatory Triage Audit (When Architect Claims `ARCH_CHANGE = NO`)**:
+   - Verify `principal-architect` actually read and cited the relevant Knowledge Base docs (`SAD`, `DESIGN.md`, `PAGES_AND_ROUTING.md`, `REUSABLE_COMPONENTS.md`, DB schemas, OpenAPI, BRD/FRS).
+   - Adversarially challenge the `"No Architecture Change"` claim: *"Did this ticket sneak in an unflagged DB schema/migration change, new/breaking API contract, privacy/anti-backup regression, new third-party dependency, reusable-component bypass, or baseline TPS degradation that actually requires Track A (`03-SDD.md`)?"*
+   - Verify the **Detailed Development Instructions** are concrete and complete (exact files, reusable components, state/error handling, localization, automated + visual QA checks, and KB docs to co-update) before issuing **`STATUS: OK`** to unlock downstream development.
+3. **Track A (`03-SDD.md` & `04-HLE.md`) Audit Checks**:
    - Evaluate using the Knowledge Base, sibling microservice repos (`../`), and configured FE/BE library repos (`state/project-config.json`).
    - Verify **all UI additions & updates** are captured.
    - Verify **human readability, mandatory `## Table of Contents`, and structure** (overall solution first, followed by microservice-level solution updates).

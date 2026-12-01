@@ -58,6 +58,17 @@ Example prompt:
 > "Read ticket `<PROJECT_KEY>-104` and summarize the requirements, acceptance criteria, subtasks, and any linked tickets. Then move it to In Progress."
 
 
+### Step 1B: Mandatory Pre-Implementation Architect KB Evaluation & Lead Architect Gate (`STATUS: OK`)
+
+
+**NEVER jump straight from reading a CR / feature ticket to writing application code** (even when working inside a single primary agent session without spawning separate subagents):
+1. **Consult the Knowledge Base (`principal-architect` role)**: Read `<kb_root>/catalog/` (`SOFTWARE_ARCHITECTURE_DOCUMENT.md`, `DESIGN.md`, `PAGES_AND_ROUTING.md`, `REUSABLE_COMPONENTS.md`, `database/schemas/`, `openapi/`, `BRD`/`FRS`) to evaluate architectural impact.
+2. **Classify Track**:
+   - If **any architecture-level change** is required (new service/module, DB schema/migration, new/breaking API contract, security/privacy/auth change, external API integration, or TPS risk) -> route to full `/cr-orchestration` (`03-SDD.md` + `lead-architect-reviewer` `STATUS: OK`).
+   - If **no architecture-level change** is required -> produce an **Architecture Clearance & Detailed Development Instructions Brief** (`<kb_root>/catalog/change-requests/<TICKET-ID>-<slug>/03-CR-Dev-Brief.md`).
+3. **Obtain `lead-architect-reviewer` `STATUS: OK`**: Audit the evaluation & Detailed Development Instructions adversarially against the KB. Only after explicit **`STATUS: OK`** may you proceed to Step 2 (Branching) and Step 3/Implementation.
+
+
 ### Step 2: Create the Branch
 
 

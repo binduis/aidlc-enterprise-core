@@ -5,43 +5,49 @@ description: Execute the Change Request (CR) end-to-end delivery workflow (/cr-o
 # Change Request (CR) Orchestration Workflow (`/cr-orchestration`)
 
 ## Contents & Quick Index
-1. [CR Folder & Mandatory Document Suite](#1-cr-folder--mandatory-document-suite)
-2. [Step 0: Context Hydration & Ticket Intake](#2-step-0-context-hydration--ticket-intake)
-3. [Step 1: Mandatory PRD & BRD / FRS Authoring](#3-step-1-mandatory-prd--brd--frs-authoring)
-4. [Step 2: Solution Design Document (`03-SDD.md`) & External API Verification](#4-step-2-solution-design-document-03-sddmd--external-api-verification)
+1. [CR Folder & Two-Track Document Suite](#1-cr-folder--two-track-document-suite)
+2. [Step 0: Context Hydration, Ticket Intake & Mandatory Architect Triage Gate](#2-step-0-context-hydration-ticket-intake--mandatory-architect-triage-gate)
+3. [Step 1: Mandatory PRD & BRD / FRS Authoring (Track A)](#3-step-1-mandatory-prd--brd--frs-authoring-track-a)
+4. [Step 2: Solution Design Document (`03-SDD.md`) & External API Verification (Track A)](#4-step-2-solution-design-document-03-sddmd--external-api-verification-track-a)
 5. [Step 3: Adversarial Principal Architect Solution Review (Chat-Only)](#5-step-3-adversarial-principal-architect-solution-review-chat-only)
 6. [Step 4: High-Level Effort Estimate (`04-HLE.md` — Non-Technical)](#6-step-4-high-level-effort-estimate-04-hlemd--non-technical)
 7. [Step 5: Work Breakdown Structure (`05-WBS.md`) & Tracker Sync](#7-step-5-work-breakdown-structure-05-wbsmd--tracker-sync)
 8. [Step 6: Executive Solution Deck & Solution-Proposal](#8-step-6-executive-solution-deck--solution-proposal)
-9. [Step 7: Gate Promotion, Execution & Phase 3 Drift Sync](#9-step-7-gate-promotion-execution--phase-3-drift-sync)
+9. [Step 7: Gate Promotion, 6-Step Post-Change Verification & Phase 3 Drift Sync](#9-step-7-gate-promotion-6-step-post-change-verification--phase-3-drift-sync)
 
 ---
 
-## 1. CR Folder & Mandatory Document Suite
-Create a dedicated folder per Change Request inside **`catalog/change-requests/<CR-ID>-<slug>/`** (for example, `catalog/change-requests/CR-2026-042-multi-currency-billing/`):
+## 1. CR Folder & Two-Track Document Suite
+Create a dedicated folder per Change Request inside **`<kb_root>/catalog/change-requests/<CR-ID>-<slug>/`** (for example, `catalog/change-requests/CR-2026-042-multi-currency-billing/` or `docs/catalog/change-requests/MYF-2-doctor-report/`):
 
-1. **`01-PRD.md`** *(Mandatory — a must)* — Product Requirements Document
-2. **`02-BRD.md`** *(or **`02-FRS.md`** when external client-facing)* — Business / Functional Requirements
-3. **`03-SDD.md`** — Solution Design Document (Overall + Microservice-Level Updates)
-4. **`04-HLE.md`** — High-Level Effort Estimate (1:1 BRD/FRS aligned, zero code jargon)
-5. **`05-WBS.md`** — Work Breakdown Structure (Microservice BE + UI FE + Dev Lead tasks + AI Context Packs)
-6. **`06-Executive-Solution-Deck.md`** — Executive Solution Deck (Slide-ready business briefing)
-7. **`07-Solution-Proposal.md`** — Solution-Proposal (Client/leadership technical & commercial sign-off document)
+- **Track A (`ARCH_CHANGE = YES` — Full CR Suite)**:
+  1. **`01-PRD.md`** *(Mandatory)* — Product Requirements Document
+  2. **`02-BRD.md`** *(or **`02-FRS.md`** when external client-facing)* — Business / Functional Requirements
+  3. **`03-SDD.md`** — Solution Design Document (Overall + Section 7 Low-Level Contracts + Microservice-Level Updates)
+  4. **`04-HLE.md`** — High-Level Effort Estimate (1:1 BRD/FRS aligned, zero code jargon)
+  5. **`05-WBS.md`** — Work Breakdown Structure (Microservice BE + UI/Android FE + Dev Lead tasks + AI Context Packs)
+  6. **`06-Executive-Solution-Deck.md`** — Executive Solution Deck (Slide-ready business briefing)
+  7. **`07-Solution-Proposal.md`** — Solution-Proposal (Client/leadership technical & commercial sign-off document)
+- **Track B (`ARCH_CHANGE = NO` — Fast-Track Cleared CR)**:
+  - **`03-CR-Dev-Brief.md`** (`type: cr_brief`) — Architecture Clearance & Detailed Development Instructions Brief approved with **`STATUS: OK`** by `lead-architect-reviewer` before passing straight to **Step 7 (Implementation, 6-Step Verification & Phase 3 KB Sync)**.
 
 Detailed templates and authoring rules live in `.agents/skills/cr-solution-delivery/SKILL.md`.
 
 ---
 
-## 2. Step 0: Context Hydration & Ticket Intake
-1. Read `state/project-config.json` (if absent, apply defaults or offer `/project-setup`) to load:
-   - `user_persona`, `team_composition`, `documentation.requirements_format` (`BRD` vs. `FRS`), `design_criteria`
-   - `workspace.kb_repo`, `workspace.parent_workspace_path`, `workspace.frontend_library_repos`, `workspace.backend_library_repos`, `workspace.legacy_constraints`, `workspace.baseline_tps_sla`
-   - `tracker` (`jira-automation` or `tool-repo-task-tracker`), `project_key`, `methodology` (`scrum` | `kanban`)
-2. **Inbound Ticket Intake**: If the CR originated from an existing Jira ticket or repo task ID (e.g., `PROJ-412`), pull its details via the active task tracker adapter first and link it in YAML frontmatter (`tracker_ref: PROJ-412`).
+## 2. Step 0: Context Hydration, Ticket Intake & Mandatory Architect Triage Gate
+1. Read `<kb_root>/state/project-config.json` (if absent, apply defaults or offer `/project-setup`) to load `user_persona`, `team_composition`, `documentation.requirements_format`, `design_criteria`, `workspace` (`kb_root`, `repo_topology`, shared FE/BE libraries, legacy constraints, baseline TPS floor), `tracker`, and `qa_and_release`.
+2. **Inbound Ticket Intake**: If the CR originated from an existing Jira ticket or repo task ID (e.g., `MYF-2` or `PROJ-412`), pull its details via the active task tracker adapter first and link it in YAML frontmatter (`tracker_ref: MYF-2`).
+3. **Mandatory Pre-Implementation Architect Triage Gate (NEVER SKIP — Even in Single-Session Runs)**:
+   - **Step 0A (`principal-architect` KB Evaluation)**: Read `<kb_root>/catalog/` (SAD, `FULL_PLATFORM_ARCHITECTURE.md`, `DESIGN.md`, `PAGES_AND_ROUTING.md`, `REUSABLE_COMPONENTS.md`, `database/schemas/`, `openapi/`, `BRD`/`FRS`) to evaluate architectural impact:
+     - If **ANY** architecture-level change exists (new service/module, DB schema/migration, new/breaking API contract, auth/security/privacy change, external API integration, TPS risk, or legacy constraint conflict) -> classify **`ARCH_CHANGE = YES`** and execute **Track A (Steps 1–7)**.
+     - If **NO** architecture-level change exists -> classify **`ARCH_CHANGE = NO`** and author **`03-CR-Dev-Brief.md`** (KB docs reviewed, zero-impact proof, exact impacted files, reusable components, state/data flow, edge cases, localization/test requirements, and docs to co-update).
+   - **Step 0B (`lead-architect-reviewer` Mandatory Approval)**: Audit `03-CR-Dev-Brief.md` (Track B) or `03-SDD.md` (Track A) read-only against the KB to verify zero hidden architectural, schema, privacy, UI-reuse, or TPS blindspots.
+   - **Hard Gate**: Do **NOT** pass work downstream to developers or write any code until `lead-architect-reviewer` issues explicit **`STATUS: OK`**. Once `STATUS: OK` is granted on Track B, hand the approved Detailed Development Instructions directly to **Step 7**.
 
 ---
 
-## 3. Step 1: Mandatory PRD & BRD / FRS Authoring
+## 3. Step 1: Mandatory PRD & BRD / FRS Authoring (Track A)
 1. **`01-PRD.md` (`product-manager` -> `lead-product-reviewer`)**:
    - Mandatory for every CR. Author or delta-link the PRD in `catalog/change-requests/<CR-ID>-<slug>/01-PRD.md` (`type: prd`, `status: PROPOSED`) with `## Table of Contents`.
    - Iterate with `lead-product-reviewer` until `STATUS: OK`.
@@ -53,7 +59,7 @@ Detailed templates and authoring rules live in `.agents/skills/cr-solution-deliv
 
 ---
 
-## 4. Step 2: Solution Design Document (`03-SDD.md`) & External API Verification
+## 4. Step 2: Solution Design Document (`03-SDD.md`) & External API Verification (Track A)
 Dispatch `principal-architect` (using `skills/cr-solution-delivery`):
 1. Evaluate `01-PRD.md`, `02-BRD.md`/`02-FRS.md`, the Knowledge Base (`catalog/`, `graph/`), all sibling service/frontend repos in `../`, and the configured **Frontend & Backend Library Repositories**.
 2. Ask the user clarifying questions if requirements, legacy boundaries, or external contracts are ambiguous.

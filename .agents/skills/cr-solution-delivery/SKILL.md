@@ -22,21 +22,35 @@ description: End-to-end Change Request (CR) documentation, adversarial solution 
 
 ---
 
-## 1. CR Folder Convention & Mandatory Document Suite
-All artifacts for a Change Request live together in one self-contained folder so stakeholders, architects, PMs, and AI tools have complete co-located context:
+## 1. CR Folder Convention & Two-Track Document Suite
+All artifacts for a Change Request live together in one self-contained folder under `<kb_root>/catalog/change-requests/<CR-ID>-<slug>/`:
 
+### Track A — Architecture-Impacting CR (`ARCH_CHANGE = YES`, Full 7-Document Suite)
 ```text
 catalog/change-requests/<CR-ID>-<slug>/
 ├── 01-PRD.md                       # MANDATORY: Product Requirements Document (or verified reference)
 ├── 02-BRD.md                       # Business Requirements Document (or 02-FRS.md for external clients)
-├── 03-SDD.md                       # Solution Design Document (Overall + Microservice-Level Updates)
+├── 03-SDD.md                       # Solution Design Document (Overall + Section 7 Contracts + Microservice Updates)
 ├── 04-HLE.md                       # High-Level Effort Estimate (Non-technical, 1:1 mapped to BRD/FRS)
 ├── 05-WBS.md                       # Work Breakdown Structure (Microservice/UI/DevLead tasks + AI Context)
 ├── 06-Executive-Solution-Deck.md   # Executive Solution Deck (Slide-ready business briefing)
 └── 07-Solution-Proposal.md         # Technical & Commercial Solution-Proposal (Client sign-off doc)
 ```
 
-Every Markdown document MUST begin with V10.2 YAML frontmatter (`id`, `type`, `status`, `owner_agent`, `upstream_refs`, `downstream_services`, `last_verified`) followed immediately by `## Table of Contents`.
+### Track B — No Architecture-Level Change (`ARCH_CHANGE = NO`, Fast-Track Cleared CR)
+When `principal-architect` evaluates the Knowledge Base (`<kb_root>/catalog/`) and confirms **zero architectural, schema, contract, security/privacy, or baseline TPS impact**, and `lead-architect-reviewer` grants explicit **`STATUS: OK`**, the CR may fast-track straight to downstream development using a single co-located brief:
+```text
+catalog/change-requests/<TICKET-ID>-<slug>/
+└── 03-CR-Dev-Brief.md              # Architecture Clearance & Detailed Development Instructions (type: cr_brief)
+```
+**Required Sections of `03-CR-Dev-Brief.md`** (with YAML frontmatter `type: cr_brief`, `status: PROPOSED -> APPROVED`, `owner_agent: principal-architect`, `tracker_ref` + `## Table of Contents`):
+1. **Ticket / CR Summary & Acceptance Criteria**
+2. **Knowledge Base Documents Reviewed** (explicit list of `<kb_root>/catalog/` files read: SAD, `DESIGN.md`, `PAGES_AND_ROUTING.md`, `REUSABLE_COMPONENTS.md`, DB schemas, OpenAPI, BRD/FRS)
+3. **Architecture Impact Clearance (`ARCH_CHANGE: NO`)** — explicit checklist confirming zero new services, zero DB schema migrations, zero breaking API changes, zero privacy/security regressions, and zero baseline TPS degradation
+4. **Detailed Development Instructions (For Downstream Engineers)** — exact impacted files/modules, existing Tier-4/shared components & services to reuse, exact state/provider/data flow, edge cases & error handling, localization/accessibility expectations, required unit/widget/visual QA scenarios, and exact KB/BRD/FRS/QA docs to co-update
+5. **Lead Architect Review Sign-Off** — `lead-architect-reviewer` verdict (`STATUS: OK`) recorded before coding begins.
+
+Every Markdown document MUST begin with V10.3 YAML frontmatter (`id`, `type`, `status`, `owner_agent`, `upstream_refs`, `downstream_services`, `last_verified`) followed immediately by `## Table of Contents`.
 
 ---
 

@@ -90,9 +90,13 @@ Upon being recalled by `sdlc-coordinator` with the Google Stitch UI design link:
 
 ---
 
-### CHANGE REQUEST (CR) SOLUTIONING & HLE PROTOCOL (`skills/cr-solution-delivery`)
-When executing `/cr-orchestration` inside `catalog/change-requests/<CR-ID>-<slug>/`:
-1. **Hydrate Workspace Context**: Read `state/project-config.json` for `workspace.kb_repo`, sibling repos (`../`), `workspace.frontend_library_repos`, `workspace.backend_library_repos`, `workspace.legacy_constraints`, and `workspace.baseline_tps_sla`. Ask clarifying questions before drafting if anything is ambiguous.
+### CHANGE REQUEST (CR) TRIAGE, SOLUTIONING & HLE PROTOCOL (`skills/cr-solution-delivery`)
+For **EVERY** Change Request or Jira feature ticket (before ANY developer writes code):
+0. **Mandatory Pre-Implementation Architect Triage (`ARCH_CHANGE = YES | NO`)**:
+   - Consult the Knowledge Base (`<kb_root>/catalog/`: `SOFTWARE_ARCHITECTURE_DOCUMENT.md`, `FULL_PLATFORM_ARCHITECTURE.md`, `DESIGN.md`, `PAGES_AND_ROUTING.md`, `REUSABLE_COMPONENTS.md`, `database/schemas/`, `openapi/`, `BRD`/`FRS`) first.
+   - **Track B (`ARCH_CHANGE = NO` — No Architecture-Level Change)**: If the ticket fits cleanly inside existing architecture, schemas, API contracts, privacy rules, and baseline TPS floor, author **`<kb_root>/catalog/change-requests/<TICKET-ID>-<slug>/03-CR-Dev-Brief.md`** (`type: cr_brief`) listing the exact KB docs reviewed, zero-impact clearance proof, and **Detailed Development Instructions** (impacted files, reusable components/services, state/data flow, edge cases, localization/test requirements, and docs to co-update). Submit to `lead-architect-reviewer` and pass downstream ONLY after explicit **`STATUS: OK`**.
+   - **Track A (`ARCH_CHANGE = YES` — Architecture-Impacting CR)**: Execute steps 1–5 below.
+1. **Hydrate Workspace Context**: Read `<kb_root>/state/project-config.json` for `workspace.kb_repo`, sibling repos (`../`), `workspace.frontend_library_repos`, `workspace.backend_library_repos`, `workspace.legacy_constraints`, and `workspace.baseline_tps_sla`. Ask clarifying questions before drafting if anything is ambiguous.
 2. **External API URL & Soft-404 Verification Invariant**: Whenever citing external API docs, **never trust HTTP `200 OK` alone**—inspect the returned content to verify it is NOT a Soft-404 (`"Page not found"`, `"404"`, login redirect, empty SPA shell) and confirm the exact endpoint, version, auth, and payload schema exist on the page. Record verified URLs and dates.
 3. **Author `03-SDD.md` (Solution Design Document)**: Save in the same CR folder with YAML frontmatter (`owner_agent: principal-architect`, `type: sdd`), `## Table of Contents`, Overall Solution, Impacted Microservices/UIs/Shared Libraries Matrix, complete UI Additions/Updates check, verified External API docs, Internal OpenAPI updates, Baseline TPS Non-Degradation analysis, and **Microservice-Level Solution Updates**.
 4. **Author `04-HLE.md` (High-Level Effort Estimate)**: Co-author with `business-analyst` in the same CR folder, mapping 1:1 to every BRD/FRS section/subsection with **zero code-level words** (no microservice names, queue names, or DB tables).
