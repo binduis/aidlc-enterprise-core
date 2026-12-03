@@ -88,7 +88,13 @@ This script:
 2. Merges all `graph/fragments/*.json` into `graph/system-graph.json` with all 7 cross-layer edge types (`satisfies_requirement`, `maps_to_ui_route`, `renders_component`, `calls_endpoint`, `implemented_by`, `reads_writes_table`, `publishes_Consumes_event`).
 3. Enforces and auto-injects the mandatory `## Table of Contents` at the top of every `catalog/**/*.md` file.
 4. Generates `llms.txt`, `catalog/SYSTEM_MAP.md`, `catalog/database/ER_DIAGRAMS.md`, and `catalog/openapi/OPENAPI_SPECIFICATION_GUIDE.md`.
-5. Invokes [`scripts/bundle_viewer_data.py`](scripts/bundle_viewer_data.py) to compile `graph/viewer-bundle.js` (`window.__KB_DATA__`) and ensure the self-contained 5-Tab `viewer.html` portal is up to date.
+5. Invokes [`scripts/bundle_viewer_data.py`](scripts/bundle_viewer_data.py) to compile `graph/viewer-bundle.js` (`window.__KB_DATA__`) and ensure the self-contained 5-Tab `viewer.html` portal is up to date (pass `--refresh-viewer` to `bundle_viewer_data.py` whenever upgrading `viewer.html` to the latest node-driven template).
+
+### Mandatory `viewer.html` Main Page (Tab 1: System Graph) Standard
+Whenever generating, refreshing, or auditing `viewer.html`, Tab 1 (**Interactive System Graph**) MUST be **100% node-driven from the project's actual `graph/system-graph.json` (`nodes[]` and `edges[]`)**:
+- **Dynamic Categorization & Counts**: Derive node-type filter controls, live counts (`visible / total`), Cytoscape node colors/shapes, and layer-based group presets dynamically at runtime from the project's actual `node.type` and `node.layer` schema — NEVER hardcode fixed generic archetypes or static filter lists.
+- **Real-Property Search & Edge-Driven Lineage**: Search across every real property and custom schema field on each node object, and compute upstream/downstream lineage highlighting directly from real `system-graph.json` edges (with `edge.type` visibility and `1-hop` vs. `full-lineage` toggle).
+- **Schema-Driven Node Inspector & Neighbours**: Render the Node Inspector strictly from the selected node's actual keys/values (zero hardcoded placeholder rows) plus clickable **Incoming (Upstream)** and **Outgoing (Downstream)** connected neighbours grouped by real `edge.type` and cross-tab links to bundled Markdown/OpenAPI/SQL artifacts.
 
 ---
 
@@ -133,4 +139,5 @@ Copy and tick this checklist before completing any `kb-orchestrator` run:
 - [ ] `build_master_graph.py` & `bundle_viewer_data.py` executed with 0 errors.
 - [ ] Every Markdown file in `catalog/` contains valid YAML frontmatter and a `## Table of Contents` section.
 - [ ] `graph/system-graph.json`, `graph/viewer-bundle.js`, `viewer.html`, and `llms.txt` are generated and synchronized.
+- [ ] `viewer.html` Tab 1 System Graph derives filters, live counts, Cytoscape colors/shapes, group presets, search, lineage highlighting, and node inspector + connected neighbours dynamically from `system-graph.json` (zero hardcoded generic archetypes or placeholders).
 ```

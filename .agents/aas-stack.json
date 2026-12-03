@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "version": "10.3.3",
+  "version": "10.3.5",
   "name": "Antigravity Autonomous SDLC Stack Manifest Registry",
   "description": "Centralized registry of 23 personas (1 Coordinator + 11 Builders including android-developer + 11 Paired Lead Reviewers including lead-android-reviewer) and 55 skills (including pluggable tool-adapter skills, Android build/release/QA skills, and CR delivery) conforming to V10.3 Dual-Process AIDLC & Knowledge Base Architecture (Single-Repo & Multi-Repo).",
   "orchestration": {

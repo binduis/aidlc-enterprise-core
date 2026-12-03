@@ -94,9 +94,13 @@ Dispatch `principal-architect` + `business-analyst` (reviewed by `lead-architect
 ## 7. Step 5: Work Breakdown Structure (`05-WBS.md`) & Tracker Sync
 Dispatch `agile-planner` + `principal-architect` (reviewed by `lead-agile-reviewer`):
 1. Save `05-WBS.md` in the **same CR folder** with `## Table of Contents` (human-readable for Project Managers).
-2. Structure with **Overall Solution & Day-1 Parallel Team Plan** first, followed by **Microservice-Level (BE Developer)**, **UI/Screen-Level (FE Developer)**, **Dev Lead** (PR reviews, releases, doc updates, cross-repo integration), and **QA/DevOps** task breakdowns.
-3. Use `team_composition` from `state/project-config.json` (or ask user) so every team member has tasks from Day 1, with time estimates and rich **AI-Tool Microservice Context Packs** (especially detailed for backend microservices).
-4. **Mandatory Tracker Sync**: Push all WBS tasks to the active tracker adapter (`jira-automation` for Jira Scrum/Kanban, OR `tool-repo-task-tracker` for `state/agile-backlog.json` & `state/TASKS.md`) and write assigned Ticket IDs back into `05-WBS.md`.
+2. Apply **Smart WBS Sizing, Topology, Token-Saving & Affinity Rules**:
+   - Organize into vertical **QA-Ready Waves** so completing each wave immediately yields a runnable, testable increment.
+   - Adapt structure to `workspace.repo_topology` (`single_repo` feature/module batches vs. `multi_repo` microservice BE + UI FE + Dev Lead tracks) and `operating_mode` (`solo` sequential batches vs. `team` Day-1 parallel utilization with Dev Lead tasks).
+   - **Token-Saving Batching**: Group tightly-related dev sub-tasks on the same files/module into **one QA-ready execution ticket/batch** (with an atomic sub-task checklist) to avoid redundant AI context reloads and repeated build/QA cycles.
+   - **Engineer Affinity (Team Mode)**: Assign similar/adjacent work (same microservice, feature folder, UI screen family, or repeated pattern) to the **same engineer** to prevent merge conflicts and context switching.
+   - Include time estimates and rich **AI-Tool Context Packs**.
+3. **Mandatory Tracker Sync**: Push all WBS tasks/batches to the active tracker adapter (`jira-automation` for Jira Scrum/Kanban, OR `tool-repo-task-tracker` for `<kb_root>/state/agile-backlog.json` & `TASKS.md`) and write assigned Ticket IDs back into `05-WBS.md`.
 
 ---
 

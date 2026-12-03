@@ -208,7 +208,7 @@ def merge_fragments_and_stitch(kb_root: Path) -> Dict[str, Any]:
             for api in frag.get("exposes_apis", []):
                 norm_p = normalize_api_path(api.get("normalized_path") or api.get("path", ""))
                 ep_id = f"api:{api.get('method', 'GET').upper()}:{norm_p}"
-                add_node(ep_id, {"id": ep_id, "label": f"{api.get('method', 'GET')} {norm_p}", "type": "OPENAPI_ENDPOINT", "method": api.get("method", "GET").upper(), "http_path": norm_p, "status": api.get("lifecycle_status", "IMPLEMENTED")})
+                add_node(ep_id, {"id": ep_id, "label": f"{api.get('method', 'GET')} {norm_p}", "type": "OPENAPI_ENDPOINT", "layer": "api", "method": api.get("method", "GET").upper(), "http_path": norm_p, "status": api.get("lifecycle_status", "IMPLEMENTED")})
                 if api.get("handled_by_module"):
                     add_edge(ep_id, f"module:{svc_name}:{api.get('handled_by_module')}", "API_HANDLED_BY_MODULE")
             for db in frag.get("databases", []):
@@ -260,16 +260,54 @@ def merge_fragments_and_stitch(kb_root: Path) -> Dict[str, Any]:
             if target_ep:
                 add_edge(nid, target_ep, "PAGE_CALLS_API", {"normalized_path": f"{m} {p}"})
 
+    # Compute dynamic graph schema directly from actual nodes and edges (zero hardcoded archetypes)
+    node_list = list(nodes_by_id.values())
+    node_type_counts: Dict[str, int] = {}
+    node_layer_meta: Dict[str, Dict[str, Any]] = {}
+    status_counts: Dict[str, int] = {}
+    edge_type_counts: Dict[str, int] = {}
+    discovered_fields: Set[str] = set()
+
+    for node in node_list:
+        ntype = str(node.get("type") or "UNCLASSIFIED")
+        nlayer = str(node.get("layer") or "unclassified")
+        nstatus = str(node.get("status") or "UNKNOWN")
+        node_type_counts[ntype] = node_type_counts.get(ntype, 0) + 1
+        status_counts[nstatus] = status_counts.get(nstatus, 0) + 1
+        layer_entry = node_layer_meta.setdefault(nlayer, {"count": 0, "types": []})
+        layer_entry["count"] += 1
+        if ntype not in layer_entry["types"]:
+            layer_entry["types"].append(ntype)
+        for k in node.keys():
+            discovered_fields.add(str(k))
+
+    for layer_entry in node_layer_meta.values():
+        layer_entry["types"].sort()
+
+    for edge in edges:
+        etype = str(edge.get("type") or "RELATED_TO")
+        edge_type_counts[etype] = edge_type_counts.get(etype, 0) + 1
+
     now_iso = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     system_graph = {
-        "version": "10.0.0",
+        "version": "10.3.5",
         "generated_at": now_iso,
         "supported_edge_types": EDGE_TYPES,
-        "summary": {
-            "total_nodes": len(nodes_by_id),
-            "total_edges": len(edges),
+        "schema": {
+            "node_types": dict(sorted(node_type_counts.items())),
+            "node_layers": dict(sorted(node_layer_meta.items())),
+            "edge_types": dict(sorted(edge_type_counts.items())),
+            "statuses": dict(sorted(status_counts.items())),
+            "node_fields": sorted(discovered_fields),
         },
-        "nodes": list(nodes_by_id.values()),
+        "summary": {
+            "total_nodes": len(node_list),
+            "total_edges": len(edges),
+            "distinct_node_types": len(node_type_counts),
+            "distinct_layers": len(node_layer_meta),
+            "distinct_edge_types": len(edge_type_counts),
+        },
+        "nodes": node_list,
         "edges": edges,
     }
     save_json(kb_root / "graph" / "system-graph.json", system_graph)

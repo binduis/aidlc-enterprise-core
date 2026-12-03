@@ -652,10 +652,20 @@ Verify `platform-knowledge-base/.agents/skills/kb-orchestrator/scripts/bundle_vi
 - `diffPatches`: Every contract discrepancy & git diff file in `state/diffs/*.patch`.
 - `sadQuestionnaire`: Full contents of `state/sad-questionnaire.json`.
 
-Next, generate `platform-knowledge-base/viewer.html` (using Tailwind CSS, Cytoscape.js, Mermaid.js, Marked.js, and Highlight.js) featuring 5 integrated pages:
-1. **🕸️ Tab 1: Interactive System Graph Page:**
-   - Visualizes the full end-to-end chain from **Inception Requirements (PRD/BRD/Tracking)** -> **Tier 1 Route** -> **Tier 2 Page/Screen** -> **OpenAPI Endpoint** -> **Backend Controller/Router Module** -> **Microservice** -> **Database Schema (`.sql`)**.
-   - Includes color-coded lifecycle status badges (`PROPOSED` in blue, `APPROVED` in amber, `IMPLEMENTED` in emerald, `DRIFTED` in rose) and filter toggles. Clicking any node highlights its full upstream requirement and downstream code path.
+Next, generate `platform-knowledge-base/viewer.html` (using Tailwind CSS or zero-dependency responsive CSS, Cytoscape.js, Mermaid.js, Marked.js, and Highlight.js) featuring 5 integrated pages:
+1. **🕸️ Tab 1: Node-Driven Interactive System Graph Page (Main Page — Strictly Derived from `system-graph.json`):**
+   - **Zero Hardcoded Archetypes or Placeholders:** Build the entire graph UI, taxonomy, filters, legends, presets, and inspector **directly from the project's actual `system-graph.json` `nodes[]` and `edges[]`** at runtime (never hardcode a fixed generic chain, fixed archetype dropdowns, or static placeholder inspector cards).
+   - **Dynamic Schema Categorization (`node.type` & `node.layer`):**
+     - Introspect `systemGraph.nodes` on load to discover every distinct `node.layer`, `node.type`, and `node.status` (plus distinct `edge.type` values from `systemGraph.edges`).
+     - Generate **node type filter toggles** grouped under their discovered `node.layer` buckets, each displaying **live counts** (`visible / total`) that recalculate immediately as filters, presets, or search queries change.
+     - Assign **Cytoscape.js colors and shapes dynamically** from the project's actual `node.type` and `node.layer` schema (deterministic palette & shape assignment per discovered type/layer so project-specific types like mobile repositories, Isar/Room collections, Step Functions, QA playbooks, or custom domain nodes render with distinct colors/shapes alongside standard layers, with lifecycle status border/badge accents for `PROPOSED`, `APPROVED`, `IMPLEMENTED`, `DRIFTED`, `DEPRECATED`, or custom statuses).
+     - Generate **group presets dynamically** from the discovered `node.layer` schema (e.g., `All Nodes`, one preset button per actual `node.layer`, plus `Connected Subgraph` / multi-layer lineage presets derived from real edges) instead of fixed generic archetype presets.
+   - **Real-Property Search & Multi-Hop Lineage Edge Highlighting:**
+     - Drive search across **every real property and schema field** on each node (`id`, `label`, `type`, `layer`, `status`, `path`, `domain`, `owner_role`, `http_path`, `method`, and any project-specific custom fields on the node object), supporting live result counts and click-to-focus zoom.
+     - Clicking any node traverses the actual `systemGraph.edges` to highlight its real **upstream predecessors**, **downstream impact path**, and **connecting edges** (with `edge.type` labels and toggleable `1-Hop Neighbours` vs. `Full Lineage` depth) while dimming unrelated elements.
+   - **Schema-Driven Node Inspector & Connected Neighbours:**
+     - Populate the Node Inspector dynamically from the selected node's **actual own properties and schema fields** (omitting absent fields rather than showing hardcoded `N/A` placeholders, rendering arrays/objects cleanly, and providing one-click jump links to the matching doc/OpenAPI/SQL tab when `path` or `id` resolves inside `window.__KB_DATA__`).
+     - Display **Connected Neighbours** split into **Incoming (Upstream)** and **Outgoing (Downstream)** grouped by real `edge.type`, where clicking any neighbour selects and centers that node on the Cytoscape canvas.
 2. **📖 Tab 2: Markdown Knowledge Reader Page:**
    - Categorized left sidebar covering *Root Docs (`README.md`, `plan.md`)*, *Inception Specs (PRDs, BRDs, Analytics)*, *Platform Architecture & SAD*, *Database ER Diagrams*, *Frontend 4-Tier & `DESIGN.md`*, *Microservices Catalog*, *Step Function Workflows*, *OpenAPI Guide*, and *Infrastructure (including `CONFIGURATION_MANAGEMENT_PLAN.md` & `DEPLOYMENT_SITE_SURVEY.md`)*.
    - Renders frontmatter lifecycle status pills (`PROPOSED`, `APPROVED`, `IMPLEMENTED`, `DRIFTED`), clickable `upstream_refs` / `downstream_services` chips, live Mermaid diagrams, syntax-highlighted code blocks, and a sticky right-hand **Table of Contents** scroll-spy.

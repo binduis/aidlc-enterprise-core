@@ -148,19 +148,26 @@ When reviewing `03-SDD.md` (either in the CR gate or via explicit Solution Revie
 **Owner**: `agile-planner` + `principal-architect` | **Reviewer**: `lead-agile-reviewer` | **Save Location**: Same CR folder (`05-WBS.md`).
 
 ### Required Structure & Rules
-1. **Inputs**: `01-PRD.md` (PRD Reference), `02-BRD.md`/`02-FRS.md`, `03-SDD.md` (Solution Reference), and `state/project-config.json` (`team_composition`).
-2. **Human-Readable (Project Manager Ready)**: Must include YAML frontmatter (`type: wbs`), `## Table of Contents`, Executive Summary & Total Effort Rollup, and a **Team Allocation & Day-1 Parallel Start Plan**.
-3. **Full Team Parallel Utilization from Day 1**:
-   - Explicitly assign tasks across the actual team combination (BE Developers, FE Developers, **Dev Lead**, QA/SDET, DevOps) so **everyone has actionable tasks from Day 1** without artificial blocking.
-   - **Mandatory Dev Lead Tasks**: Explicitly include Dev Lead responsibilities — architecture/contract sign-off, PR/code reviews, release coordination, cross-repo integration checks, feature-flag/rollout verification, and Knowledge Base / documentation updates.
+1. **Inputs**: `01-PRD.md` (PRD Reference), `02-BRD.md`/`02-FRS.md`, `03-SDD.md` (Solution Reference), and `<kb_root>/state/project-config.json` (`operating_mode`, `team_composition`, `workspace.repo_topology`, `tracker`).
+2. **Human-Readable (Project Manager Ready)**: Must include YAML frontmatter (`type: wbs`), `## Table of Contents`, Executive Summary & Total Effort Rollup, and a **QA-Ready Wave Plan & Allocation Summary**.
+3. **Smart WBS Sizing, Topology, Solo/Team, Token-Saving & Affinity Rules**:
+   - **Testable QA-Ready Increments (Vertical Waves)**: Group work into numbered **QA-Ready Waves** (*Wave 1 -> QA Checkpoint 1*, *Wave 2 -> QA Checkpoint 2*, etc.) so completing any single wave delivers a runnable, end-to-end testable increment with explicit QA exit criteria (never forcing QA to wait until 100% of the CR is done).
+   - **Topology-Aware Structure (`workspace.repo_topology`)**:
+     - **`multi_repo`**: Organize by **Microservice Repo (BE)** + **Frontend/Mobile Repo (FE/Android)** + **Shared Library Repos** + cross-repo contract/PR sequencing.
+     - **`single_repo` (mono-repo / single app)**: Organize by **Feature / Module / Layer inside the single repo** (data/model -> domain -> UI -> tests/docs) with zero artificial cross-repo overhead.
+   - **Solo vs. Team Operating Mode (`operating_mode` & `team_composition`)**:
+     - **Solo (`solo_full_project` / `team_size == 1`)**: Produce a lean, sequential list of **end-to-end QA-ready feature batches** (skipping separate Dev Lead / multi-role parallel tracks).
+     - **Team (`team_size > 1`)**: Assign **Day-1 parallel tracks** across configured BE, FE/Android, QA, and **Dev Lead** roles (explicitly budgeting Dev Lead tasks: architecture/contract sign-off, PR/code reviews, release coordination, cross-repo integration checks, feature-flag/rollout verification, and KB/doc updates).
+   - **AI Token-Saving Batching Rule**: Avoid over-fragmenting one feature into dozens of micro-tickets. Bundle tightly-related dev sub-tasks that touch the **same files/module** and together form **one QA-ready testable deliverable** into a single execution ticket/batch (listing atomic sub-items as a checklist inside that ticket), so AI coding tools load KB + codebase context **once**, execute the build/test loop **once**, and hand over a **QA-ready** package.
+   - **Team Mode — Similar-Work / Engineer Affinity Rule**: When splitting work across multiple engineers (`team_size > 1`), cluster **similar or adjacent tasks** (same microservice, same domain/feature folder, same UI screen family, or repeated technical patterns) onto the **same engineer** to prevent Git merge conflicts, reduce context switching, and maximize AI session context reuse.
 4. **Two-Level Structure**:
-   - **Overall Solution & Sequencing Summary** (dependency graph, critical path, parallel tracks, sprint/Kanban waves).
-   - **Microservice-Level (BE Developer) & UI/Screen-Level (FE Developer) Breakdown** + **Dev Lead / QA / DevOps Tracks**.
+   - **Overall Solution, QA-Ready Waves & Sequencing Summary** (dependency graph, critical path, wave QA exit criteria, solo sequence OR Day-1 parallel team tracks).
+   - **Execution Breakdown**: Microservice-Level (BE) & UI/Screen-Level (FE/Android) + Dev Lead/QA/DevOps tracks (`multi_repo`), OR Feature/Module-Level QA-Ready Batches (`single_repo`).
 5. **Per-Task Metadata & AI-Tool Context Pack**:
-   Every task MUST include:
-   - Task ID (synced with Jira or `tool-repo-task-tracker`), Title, Assigned Role, Estimated Time (hours/days), Dependencies, PRD/BRD Requirement Reference, and SDD Section Reference.
-   - **AI-Assisted Development Context Pack** *(especially detailed for Backend Microservice tasks)*: Target repository name, exact impacted modules/files, shared FE/BE library repos to reference, OpenAPI/DB contract file paths, legacy constraints, and baseline TPS guardrails—so a developer working inside a single microservice with an AI coding tool has complete, self-contained context.
-6. **Mandatory Tracker Sync**: Push generated tasks to the active Task Tracker Adapter (`jira-automation` or `tool-repo-task-tracker`) and record the resulting Ticket IDs back into `05-WBS.md`.
+   Every task/batch MUST include:
+   - Task ID (synced with Jira or `tool-repo-task-tracker`), Title, Wave #, Assigned Role/Engineer Slot, Estimated Time (hours/days), Dependencies, PRD/BRD Requirement Reference, SDD Section Reference, Atomic Sub-Task Checklist, and **QA Readiness Criteria**.
+   - **AI-Assisted Development Context Pack** *(especially detailed for Backend Microservice and multi-module tasks)*: Target repository/module path, exact impacted files, shared FE/BE library repos to reference, OpenAPI/DB contract file paths, legacy constraints, and baseline TPS guardrails—so a developer working inside a single repo/module with an AI coding tool has complete, self-contained context.
+6. **Mandatory Tracker Sync**: Push generated tasks/batches to the active Task Tracker Adapter (`jira-automation` or `tool-repo-task-tracker`) and record the resulting Ticket IDs back into `05-WBS.md`.
 
 ---
 
