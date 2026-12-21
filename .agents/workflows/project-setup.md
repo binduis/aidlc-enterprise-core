@@ -5,11 +5,11 @@ description: Interactive onboarding and project setup workflow (/project-setup) 
 # Project Setup & Persona Alignment Workflow (`/project-setup`)
 
 ## Contents & Quick Index
-1. [Purpose & Default Behavior](#1-purpose--default-behavior)
-2. [Step 1: Interactive Discovery Interview (Batched, Resumable)](#2-step-1-interactive-discovery-interview-batched-resumable)
-3. [Step 2: Persist Configuration (`state/project-config.json` & `state/PROJECT_PROFILE.md`)](#3-step-2-persist-configuration-stateproject-configjson--stateproject_profilemd)
-4. [Step 3: Persona-Driven Workflow Prioritization & Customization](#4-step-3-persona-driven-workflow-prioritization--customization)
-5. [Step 4: Re-Running or Updating Setup Anytime](#5-step-4-re-running-or-updating-setup-anytime)
+- [1. Purpose & Default Behavior](#1-purpose--default-behavior)
+- [2. Step 1: Interactive Discovery Interview (Batched, Resumable)](#2-step-1-interactive-discovery-interview-batched-resumable)
+- [3. Step 2: Persist Configuration (`<kb_root>/state/project-config.json`, `PROJECT_PROFILE.md` & Two-Part `README.md`)](#3-step-2-persist-configuration-kb_rootstateproject-configjson-project_profilemd--two-part-readmemd)
+- [4. Step 3: Persona-Driven Workflow Prioritization & Customization](#4-step-3-persona-driven-workflow-prioritization--customization)
+- [5. Step 4: Re-Running or Updating Setup Anytime](#5-step-4-re-running-or-updating-setup-anytime)
 
 ---
 

@@ -106,6 +106,15 @@ def main() -> int:
                         "issue": f"Missing required YAML frontmatter keys: {', '.join(missing_keys)}",
                     }
                 )
+            md_lines = full_md.splitlines()
+            if len(md_lines) > 50 and "## Table of Contents" not in full_md and "## Contents & Quick Index" not in full_md:
+                warnings.append(
+                    {
+                        "artifact_id": art_id,
+                        "path": art_path,
+                        "issue": f"Markdown file has {len(md_lines)} lines (>50) and is missing a `## Table of Contents` section.",
+                    }
+                )
 
         if art_type not in ("PRD", "FRS", "SDD", "CR_BRIEF", "HLE", "WBS", "DECK", "PROPOSAL", "SAD", "ADR", "DESIGN_TOKENS", "INFRA", "DOMAIN", "DATABASE", "FRONTEND", "OPENAPI", "QA", "GUIDE", "RUNBOOK", "PLAYBOOK") and not upstream_refs:
             warnings.append(

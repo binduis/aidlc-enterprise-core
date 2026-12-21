@@ -18,17 +18,14 @@ This document outlines the standard operating procedures for version control, en
 
 
 ## Contents & Quick Index
-
-- [1. Environment & Promotion Strategy](#1-environment-promotion-strategy)
+- [1. Environment & Promotion Strategy](#1-environment--promotion-strategy)
 - [2. Multi-Tenant Customization Strategy](#2-multi-tenant-customization-strategy)
 - [3. Branch Naming Conventions](#3-branch-naming-conventions)
 - [4. Development Workflows](#4-development-workflows)
 - [5. Merge Request Template](#5-merge-request-template)
-- [<PROJECT_KEY>-<ticket>: <Title>](#project_key-ticket-title)
-- [Self-Verification & Quality Checklist](#self-verification-quality-checklist)
+- [Self-Verification & Quality Checklist](#self-verification--quality-checklist)
 
 ---
-
 
 ## 1. Environment & Promotion Strategy
 

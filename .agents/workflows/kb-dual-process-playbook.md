@@ -5,16 +5,16 @@ description: Universal 9-Step Antigravity Playbook for bootstrapping, incrementa
 # Dual-Process Knowledge Base Playbook (`/kb-dual-process-playbook`)
 
 ## Contents & Quick Index
-1. [Overview & Dual-Process Directory Topology](#1-overview--dual-process-directory-topology)
-2. [Step 1: Bootstrap the Knowledge Base Workspace](#2-step-1-bootstrap-the-knowledge-base-workspace)
-3. [Step 2: Run the 3-Tier Incremental & Lifecycle Scanner](#3-step-2-run-the-3-tier-incremental--lifecycle-scanner)
-4. [Step 3: Forward-Engineering AIDLC Gate (`PROPOSED -> APPROVED`)](#4-step-3-forward-engineering-aidlc-gate-proposed---approved)
-5. [Step 4: Backend, Database & Workflow Extraction (`kb-service-worker`)](#5-step-4-backend-database--workflow-extraction-kb-service-worker)
-6. [Step 5: 4-Tier Frontend & Design Token Extraction (`kb-frontend-worker`)](#6-step-5-4-tier-frontend--design-token-extraction-kb-frontend-worker)
-7. [Step 6: OpenAPI 3.x Contract Audit (`kb-openapi-worker`)](#7-step-6-openapi-3x-contract-audit-kb-openapi-worker)
-8. [Step 7: Optional Infrastructure Extraction (`kb-infra-worker`)](#8-step-7-optional-infrastructure-extraction-kb-infra-worker)
-9. [Step 8: Corporate SAD & Resumable 4-Question Interview (`kb-sad-generator`)](#9-step-8-corporate-sad--resumable-4-question-interview-kb-sad-generator)
-10. [Step 9: Master Graph Assembly, Auto-TOC & Offline Portal Bundling](#10-step-9-master-graph-assembly-auto-toc--offline-portal-bundling)
+- [1. Overview & Dual-Process Directory Topology](#1-overview--dual-process-directory-topology)
+- [2. Step 1: Bootstrap the Knowledge Base Workspace](#2-step-1-bootstrap-the-knowledge-base-workspace)
+- [3. Step 2: Run the 3-Tier Incremental & Lifecycle Scanner](#3-step-2-run-the-3-tier-incremental--lifecycle-scanner)
+- [4. Step 3: Forward-Engineering AIDLC Gate (`PROPOSED -> APPROVED`)](#4-step-3-forward-engineering-aidlc-gate-proposed---approved)
+- [5. Step 4: Backend, Database & Workflow Extraction (`kb-service-worker`)](#5-step-4-backend-database--workflow-extraction-kb-service-worker)
+- [6. Step 5: 4-Tier Frontend & Design Token Extraction (`kb-frontend-worker`)](#6-step-5-4-tier-frontend--design-token-extraction-kb-frontend-worker)
+- [7. Step 6: OpenAPI 3.x Contract Audit (`kb-openapi-worker`) & AsyncAPI 3.0.0 (`kb-asyncapi-worker`)](#7-step-6-openapi-3x-contract-audit-kb-openapi-worker--asyncapi-300-kb-asyncapi-worker)
+- [8. Step 7: Optional Infrastructure Extraction (`kb-infra-worker`)](#8-step-7-optional-infrastructure-extraction-kb-infra-worker)
+- [9. Step 8: Corporate SAD & Resumable 4-Question Interview (`kb-sad-generator`)](#9-step-8-corporate-sad--resumable-4-question-interview-kb-sad-generator)
+- [10. Step 9: Master Graph Assembly, Auto-TOC & Offline Portal Bundling](#10-step-9-master-graph-assembly-auto-toc--offline-portal-bundling)
 
 ---
 
@@ -26,6 +26,8 @@ platform-knowledge-base/
 ├── state/
 │   ├── stack-profiles.json           # Polyglot framework detection markers & globs
 │   ├── work-queue.json               # Incremental git-diff queue & protected_contracts
+│   ├── scan-ledger.json              # Full 40-char HEAD SHA baseline (advanced via --commit-ledger)
+│   ├── asyncapi-ledger.json          # Full 40-char HEAD SHA baseline for messaging/ConfigMap diffs
 │   ├── feature-lifecycle-ledger.json # Master lifecycle status ledger (PROPOSED..DEPRECATED)
 │   ├── aidlc-gate-status.json        # Automated Phase 1 -> Phase 2 verification report
 │   ├── sad-questionnaire.json        # Resumable 4-question Corporate SAD interview state
@@ -37,6 +39,7 @@ platform-knowledge-base/
 │   ├── services/                     # Backend service & workflow catalogs
 │   ├── frontend/{wireframes,design-tokens} # 4-Tier UI hierarchy & design tokens
 │   ├── openapi/                      # Machine-readable .openapi.json & API guides
+│   ├── asyncapi/schemas/             # AsyncAPI 3.0.0 specs & Draft 2020-12 JSON Schemas
 │   ├── database/{ER_DIAGRAMS.md,migrations} # Annotated SQL DDL & Mermaid ER diagrams
 │   └── infrastructure/               # Docker, K8s, Terraform & CI/CD topology
 ├── graph/
@@ -84,8 +87,16 @@ For each `PENDING` repository with `"frontend"` in `affected_targets`, execute `
 
 ---
 
-## 7. Step 6: OpenAPI 3.x Contract Audit (`kb-openapi-worker`)
-For each `PENDING` repository with `"openapi"` in `affected_targets`, execute `skills/kb-openapi-worker` to reconcile backend controllers against `catalog/openapi/<service>.openapi.json`, promote 100% implemented contracts to `IMPLEMENTED` (or log drift to `state/diffs/<service>.patch`), and emit `graph/fragments/<service>-openapi.json`.
+## 7. Step 6: OpenAPI 3.x Contract Audit (`kb-openapi-worker`) & AsyncAPI 3.0.0 (`kb-asyncapi-worker`)
+For each queued repository with `"openapi"` in `affected_targets`, execute `skills/kb-openapi-worker` directly from live executable source code (never trusting in-repo Swagger/OpenAPI files), reconcile against `catalog/openapi/<service>.openapi.json`, run `validate_openapi.py --all --kb-root . --ledger state/scan-ledger.json`, and preserve async sections (`publishes`, `subscribes`, `kafka_last_commit`, `## Asynchronous Events`) in `catalog/services/<service>.md`.
+
+For messaging/event-mesh changes (`"asyncapi"` in `affected_targets` or shared-library/ConfigMap repo updates), execute `skills/kb-asyncapi-worker` (`scan_asyncapi_changes.py` & `validate_asyncapi.py`) to keep `catalog/asyncapi/*.asyncapi.json`, `catalog/asyncapi/schemas/*.schema.json`, and `state/asyncapi-ledger.json` synced to full 40-char `HEAD` SHAs. For a full strict source-code audit report with `file:line` evidence, run `/kb-backend-audit`.
+
+After workers and validators pass with 0 errors, advance ledgers explicitly:
+```powershell
+python .agents/skills/kb-orchestrator/scripts/scan_workspace.py --workspace-root . --commit-ledger
+python .agents/skills/kb-asyncapi-worker/scripts/scan_asyncapi_changes.py --kb-root . --init-ledger
+```
 
 ---
 

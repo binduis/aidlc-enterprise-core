@@ -19,7 +19,7 @@ description: Execute the V10.2 Autonomous AI-Driven Development Lifecycle (AIDLC
 ## 1. Core Orchestration Rules & Invariants
 1. **Strict Delegation Policy**: `sdlc-coordinator` MUST NEVER write domain code, tests, UI components, or specifications directly, nor perform domain code reviews. Its only permitted direct terminal executions are the deterministic Knowledge Base gate/orchestration scripts in `.agents/skills/kb-orchestrator/scripts/` (`scan_workspace.py`, `validate_aidlc_gate.py`, `build_master_graph.py`).
 2. **Paired Lead Reviewer Gate (`STATUS: OK`)**: Every builder subagent is paired with a read-only Lead Reviewer operating with an **adversarial negative prompt**. Builders must iterate with their Lead Reviewer until receiving explicit `STATUS: OK` before returning to `sdlc-coordinator`.
-3. **Step-by-Step Execution & User Checkpoints**: Execute **one step at a time**. Whenever a subagent requires stakeholder clarification, 2-screen UI approval, or resumable 4-question Corporate SAD answers, pause and obtain user input before advancing.
+3. **Step-by-Step Execution & User Checkpoints (Multiple-Choice + Custom Input)**: Execute **one step at a time**. Whenever a subagent asks the user any question (clarifications, mobile Android App ID/domain discovery, UI reference requests, sample approvals, 2-screen UI approval, or resumable 4-question Corporate SAD answers), ALWAYS present **multiple-choice options plus a custom input option** and pause before advancing.
 4. **Non-Destructive Contract Protection**: Code scanners and worker skills MUST NEVER overwrite or delete `PROPOSED` or `APPROVED` contracts in `catalog/` when code is not yet implemented.
 5. **External API Soft-404 Check**: Never accept an HTTP `200` status code alone as proof an external API doc URL is valid; always inspect the returned body to rule out Soft-404s and verify exact endpoint/schema details.
 
@@ -47,6 +47,7 @@ Before dispatching subagents, `sdlc-coordinator` evaluates the scope of the requ
 
 ### Step 1.1: Product Discovery (`product-manager` -> `lead-product-reviewer`)
 1. Dispatch `product-manager` to author `PROPOSED` PRDs in `catalog/inception/prd/<feature_slug>.prd.md` with YAML frontmatter (`id`, `type: prd`, `status: PROPOSED`, `owner_agent: product-manager`, `downstream_services`), `## Table of Contents`, industry best practices, regional compliance, and RICE scoring.
+   - **Mobile App PRD Check**: If the PRD omits the Android `applicationId`, pause and ask the developer in **layman's terms** (permanent unique ID/fingerprint on phones and Play Store) whether they have a **domain name** to combine with the app name (`com.<domain>.<appname>`), using multiple-choice options + custom input. Flag UI reference status and include a **custom app icon image** deliverable.
 2. `product-manager` iterates with `lead-product-reviewer` (5 adversarial negative prompts) until `STATUS: OK`.
 
 ### Step 1.2: Business Analysis, BRD/FRS, Gherkin & NFRs (`business-analyst` -> `lead-ba-reviewer`)
@@ -64,6 +65,8 @@ Before dispatching subagents, `sdlc-coordinator` evaluates the scope of the requ
 
 ### Step 1.4: UI/UX Design, Design Criteria, 4-Tier Hierarchy & 2-Screen User Gate (`product-designer` -> `lead-design-reviewer`)
 1. Dispatch `product-designer` (using configured UI adapter, e.g., `skills/tool-stitch-mcp`) to:
+   - **UI Reference Check -> Sample Generation Gate**: Check whether the PRD includes reference images/UI links. If missing, ask the user (multiple-choice + custom input) for references; if none are supplied, generate **UI style samples** first and get explicit user confirmation before designing remaining screens.
+   - **Mandatory App Icon Image (Mobile Apps)**: Always create a custom app icon image (master high-res PNG + adaptive foreground/background) matching `DESIGN.md`.
    - Load project `design_criteria` from `state/project-config.json` and author foundational Tier 4 Shared Atomic Components and design tokens first (`catalog/frontend/DESIGN.md`, `catalog/frontend/<frontend_repo>-REUSABLE_COMPONENTS.md`).
    - Author 4-Tier Frontend route/component specs (`Route -> Page -> Feature Component -> Shared Atomic Component`) in `catalog/frontend/<frontend_repo>-PAGES_AND_ROUTING.md` and wireframes in `catalog/frontend/wireframes/<feature>-wireframes.md`.
    - **Information Density & Progressive Disclosure**: Break overwhelming screens into separate screens/tabs/steps OR use expandable show/hide sections.

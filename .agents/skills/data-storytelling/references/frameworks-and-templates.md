@@ -1,14 +1,22 @@
 # Data Storytelling: Frameworks & Templates
 
 ## Contents & Quick Index
-
 - [Story Frameworks](#story-frameworks)
-- [Chart Selection Guide](#chart-selection-guide)
-- [Data-to-Ink Ratio Rules](#data-to-ink-ratio-rules)
-- [Color in Data Storytelling](#color-in-data-storytelling)
-- [Presentation Design](#presentation-design)
-- [Written Reports](#written-reports)
-- [Dashboards as Stories](#dashboards-as-stories)
+  - [Framework 1: The Problem-Solution Story](#framework-1-the-problem-solution-story)
+  - [Framework 2: The Trend Story](#framework-2-the-trend-story)
+  - [Framework 3: The Comparison Story](#framework-3-the-comparison-story)
+- [Visualization Techniques](#visualization-techniques)
+  - [Technique 1: Progressive Reveal](#technique-1-progressive-reveal)
+  - [Technique 2: Contrast and Compare](#technique-2-contrast-and-compare)
+  - [Technique 3: Annotation and Highlight](#technique-3-annotation-and-highlight)
+- [Presentation Templates](#presentation-templates)
+  - [Template 1: Executive Summary Slide](#template-1-executive-summary-slide)
+  - [Template 2: Data Story Flow](#template-2-data-story-flow)
+  - [Template 3: One-Page Dashboard Story](#template-3-one-page-dashboard-story)
+- [Writing Techniques](#writing-techniques)
+  - [Headlines That Work](#headlines-that-work)
+  - [Transition Phrases](#transition-phrases)
+  - [Handling Uncertainty](#handling-uncertainty)
 
 ---
 

@@ -25,24 +25,17 @@ alwaysApply: false
 
 
 ## Contents & Quick Index
-
+- [0. Universal Knowledge Base & Catalog Markdown Standards](#0-universal-knowledge-base--catalog-markdown-standards)
 - [Widget/Screen Documentation Files](#widgetscreen-documentation-files)
-- [Service & Repository Documentation](#service-repository-documentation)
+- [Service & Repository Documentation](#service--repository-documentation)
 - [Component Documentation](#component-documentation)
 - [API Endpoint Documentation](#api-endpoint-documentation)
 - [Architecture Decision Records (ADRs)](#architecture-decision-records-adrs)
-- [Status](#status)
-- [Context](#context)
-- [Decision](#decision)
-- [Consequences](#consequences)
-- [Alternatives Considered](#alternatives-considered)
-- [Changelog / Release Notes](#changelog-release-notes)
-- [[4.9.0] - 2026-06-01](#490-2026-06-01)
+- [Changelog / Release Notes](#changelog--release-notes)
 - [When to Update Documentation](#when-to-update-documentation)
-- [Self-Verification & Quality Checklist](#self-verification-quality-checklist)
+- [Self-Verification & Quality Checklist](#self-verification--quality-checklist)
 
 ---
-
 
 ## Widget/Screen Documentation Files
 

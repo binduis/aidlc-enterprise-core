@@ -15,22 +15,13 @@ alwaysApply: true
 
 
 ## Contents & Quick Index
-
 - [Principle: Ticket-First Development](#principle-ticket-first-development)
 - [The 9-Step Process](#the-9-step-process)
-- [Ticket Summary](#ticket-summary)
-- [Approach](#approach)
-- [Files to Create](#files-to-create)
-- [Files to Modify](#files-to-modify)
-- [Architectural Decisions](#architectural-decisions)
-- [Risks & Open Questions](#risks-open-questions)
-- [Task Breakdown](#task-breakdown)
-- [Tracker Adapter Quick Reference](#tracker-adapter-quick-reference)
+- [JIRA MCP Quick Reference](#jira-mcp-quick-reference)
 - [Pre-Push Checklist](#pre-push-checklist)
-- [Self-Verification & Quality Checklist](#self-verification-quality-checklist)
+- [Self-Verification & Quality Checklist](#self-verification--quality-checklist)
 
 ---
-
 
 ## Principle: Ticket-First Development
 

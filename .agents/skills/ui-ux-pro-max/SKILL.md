@@ -17,7 +17,6 @@ Comprehensive design guide for web and mobile applications. Contains 50+ styles,
 
 
 ## Contents & Quick Index
-
 - [When to Use](#when-to-use)
 - [Rule Categories by Priority](#rule-categories-by-priority)
 - [Quick Reference](#quick-reference)
@@ -29,12 +28,12 @@ Comprehensive design guide for web and mobile applications. Contains 50+ styles,
 - [Output Formats](#output-formats)
 - [Tips for Better Results](#tips-for-better-results)
 - [Common Rules for Professional UI](#common-rules-for-professional-ui)
+- [Enterprise Authentication, Pre-Auth Zero-Leakage & SaaS UI Invariants](#enterprise-authentication-pre-auth-zero-leakage--saas-ui-invariants)
 - [Pre-Delivery Checklist](#pre-delivery-checklist)
 - [Limitations](#limitations)
-- [Self-Verification & Quality Checklist](#self-verification-quality-checklist)
+- [Self-Verification & Quality Checklist](#self-verification--quality-checklist)
 
 ---
-
 
 ## When to Use
 Reference these guidelines when:
@@ -433,6 +432,8 @@ Copy and tick this checklist during execution:
 - [ ] **Responsiveness & Accessibility**: Tested on target viewports; dynamic font scaling and touch targets validated.
 - [ ] **Self-Feedback Review Loop**:
   1. *Draft*: Implement UI widgets and bind state controllers.
-  2. *Audit*: Run lutter analyze and lutter test with explicit physical viewport constraints.
+  2. *Audit*: Run 
+lutter analyze and 
+lutter test with explicit physical viewport constraints.
   3. *Refine*: Resolve overflow warnings, pump settlement issues, and lint errors.
   4. *Finalize*: Confirm pixel-perfect rendering and clean resource disposal.

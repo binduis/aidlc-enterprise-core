@@ -75,7 +75,7 @@ Initialize or load `state/sad-questionnaire.json` before drafting `catalog/SOFTW
 
 ## 4. 4-Question Max Batch Interview Protocol
 1. Read `state/sad-questionnaire.json`. Filter for questions where `status == "UNANSWERED"`.
-2. Present **at most 4 unanswered questions per turn** to the user, clearly explaining that they can answer all of them, type `"skip <Q-ID>"` to defer any question, or type `"stop for now"`.
+2. Present **at most 4 unanswered questions per turn** to the user as **multiple-choice options (recommended first) plus an explicit custom input option**, clearly explaining they can pick/type an answer, `"skip <Q-ID>"` to defer, or `"stop for now"`.
 3. Persist every user response immediately into `state/sad-questionnaire.json` (`ANSWERED` or `SKIPPED_FOR_LATER`), replace the corresponding placeholder in `catalog/SOFTWARE_ARCHITECTURE_DOCUMENT.md`, and refresh the `## Table of Contents`.
 
 ---

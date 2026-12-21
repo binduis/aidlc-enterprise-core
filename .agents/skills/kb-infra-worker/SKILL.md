@@ -94,7 +94,7 @@ Must begin with standardized YAML frontmatter (`id: doc:deployment-site-survey`,
 
 ## 6. Resumable Survey Interview Protocol (`state/infra-survey-questionnaire.json`)
 - Never guess physical site contacts, change-control board approvers, compliance audit dates, or offline disaster-recovery runbooks.
-- Insert `> ⚠️ **[PENDING USER INPUT - ID: <INFRA-Q-ID>]**` placeholders into `CONFIGURATION_MANAGEMENT_PLAN.md` and `DEPLOYMENT_SITE_SURVEY.md`, persist them in `state/infra-survey-questionnaire.json`, and ask **at most 4 questions per turn**.
+- Insert `> ⚠️ **[PENDING USER INPUT - ID: <INFRA-Q-ID>]**` placeholders into `CONFIGURATION_MANAGEMENT_PLAN.md` and `DEPLOYMENT_SITE_SURVEY.md`, persist them in `state/infra-survey-questionnaire.json`, and ask **at most 4 questions per turn** using **multiple-choice options (recommended first) plus an explicit custom input option**.
 
 ---
 

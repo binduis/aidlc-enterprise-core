@@ -1,5 +1,11 @@
 # Bounding Box Detection
 
+
+## Table of Contents
+- [Implementation (Python)](#implementation-python)
+- [Coordinate System](#coordinate-system)
+- [Visualization Helper](#visualization-helper)
+
 Detect and localize objects within images or videos using bounding boxes. The model returns coordinates in the format `[y_min, x_min, y_max, x_max]`, normalized from 0 to 1000.
 
 ## Implementation (Python)

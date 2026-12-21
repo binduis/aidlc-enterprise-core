@@ -1182,6 +1182,8 @@ def main() -> int:
 
     markdown_docs: Dict[str, Any] = {}
     openapi_specs: Dict[str, Any] = {}
+    asyncapi_specs: Dict[str, Any] = {}
+    event_schemas: Dict[str, Any] = {}
     sql_schemas: Dict[str, str] = {}
     diff_patches: Dict[str, str] = {}
 
@@ -1217,6 +1219,10 @@ def main() -> int:
                 }
             elif f.suffix.lower() == ".json" and "openapi" in rel:
                 openapi_specs[rel] = load_json(f, {})
+            elif f.suffix.lower() == ".json" and f.name.endswith(".asyncapi.json"):
+                asyncapi_specs[rel] = load_json(f, {})
+            elif f.suffix.lower() == ".json" and "asyncapi/schemas/" in rel:
+                event_schemas[rel] = load_json(f, {})
             elif f.suffix.lower() == ".sql":
                 sql_schemas[rel] = f.read_text(encoding="utf-8", errors="ignore")
 
@@ -1230,6 +1236,8 @@ def main() -> int:
         "systemGraph": system_graph,
         "markdownDocs": markdown_docs,
         "openapiSpecs": openapi_specs,
+        "asyncapiSpecs": asyncapi_specs,
+        "eventSchemas": event_schemas,
         "sqlSchemas": sql_schemas,
         "diffPatches": diff_patches,
         "sadQuestionnaire": sad_questionnaire,
@@ -1246,6 +1254,7 @@ def main() -> int:
 
     print(
         f"[bundle_viewer_data] Bundled {len(markdown_docs)} docs, {len(openapi_specs)} OpenAPI specs, "
+        f"{len(asyncapi_specs)} AsyncAPI specs, {len(event_schemas)} event schemas, "
         f"{len(sql_schemas)} SQL schemas, {len(diff_patches)} diff patches -> {bundle_path.name} ({viewer_path.name})"
     )
     return 0

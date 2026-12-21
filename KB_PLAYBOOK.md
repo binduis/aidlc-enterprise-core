@@ -12,7 +12,7 @@ last_verified: 2026-11-08
 
 ## Table of Contents
 - [1. Overview & Expected Workspace Structure](#1-overview--expected-workspace-structure) — Dual-Process ("As-Planned" vs. "As-Built") architecture and multi-repo parent folder layout
-  - [Expected Workspace Layout](#expected-workspace-layout)
+  - [Expected Workspace Layouts (Both Topologies Supported)](#expected-workspace-layouts-both-topologies-supported)
 - [2. Step 1: Workspace Discovery, Dual-Process Bootstrap & Tech-Stack Profiling](#2-step-1-workspace-discovery-dual-process-bootstrap--tech-stack-profiling) — Initializes directories, `README.md`, `plan.md`, `feature-lifecycle-ledger.json`, `stack-profiles.json`, and `workspace-inventory.md`
   - [Prompt 1: Workspace Discovery & Dual-Process Bootstrap](#prompt-1-workspace-discovery--dual-process-bootstrap)
 - [3. Step 2: Lifecycle-Aware Incremental Scanner & Master Graph Scripts](#3-step-2-lifecycle-aware-incremental-scanner--master-graph-scripts) — Creates `scan_workspace.py` and `build_master_graph.py` with non-destructive contract protection and 2-hop API linking
@@ -199,7 +199,7 @@ Inside `platform-knowledge-base/.agents/skills/kb-orchestrator/scripts/`, create
       "step_functions": [],
       "scheduled_jobs": [],
       "databases": [
-        { "engine": "PostgreSQL", "schema_file": "catalog/database/schemas/repo-name.sql", "tables": ["invoices", "invoice_items"], "lifecycle_status": "IMPLEMENTED" }
+        { "type": "postgresql", "schema_file": "catalog/database/schemas/repo-name.sql", "entities": ["invoices", "invoice_items"], "lifecycle_status": "IMPLEMENTED" }
       ],
       "frontend_hierarchy": {
         "framework": "angular | flutter",
@@ -322,11 +322,22 @@ Executed for every frontend or UI shared-library repository (supports **Angular*
   4. `catalog/frontend/<repo_name>-REUSABLE_COMPONENTS.md`
   5. Updates/verifies `catalog/frontend/DESIGN.md`.
 
-### Skill 3: OpenAPI Specification & Contract Audit Worker (`.agents/skills/kb-openapi-worker/SKILL.md`)
-Executed for every backend microservice repository:
+### Skill 3: OpenAPI 3.0.3 Verification & Contract Audit Worker (`.agents/skills/kb-openapi-worker/SKILL.md`)
+Executed for every backend microservice repository (skip frontend/infra/pure shared-lib repos):
+- **Live Source Code Is the Only Truth**: Never trust in-repo `swagger.json`/`openapi.yaml` or stale prose docs; keep source repos strictly read-only (`git status --porcelain` empty).
 - Checks if `catalog/openapi/<repo_name>.openapi.json` already exists with `"x-lifecycle-status": "PROPOSED"` or `"APPROVED"`.
-- **If `PROPOSED` or `APPROVED`:** Do **NOT** overwrite `catalog/openapi/<repo_name>.openapi.json`. Compare routes, DTOs, and status codes against the planned OpenAPI 3.0.3 spec, log discrepancies to `state/diffs/<repo_name>.patch`, and promote to `"IMPLEMENTED"` only when 100% matched.
-- **If no planned spec exists:** Synthesize a complete OpenAPI 3.0.3 JSON file at `catalog/openapi/<repo_name>.openapi.json` with `info.x-lifecycle-status: "IMPLEMENTED"` and operation extensions `x-backend-module` and `x-handler-function`.
+- **If `PROPOSED` or `APPROVED`:** Do **NOT** overwrite `catalog/openapi/<repo_name>.openapi.json`. Compare live routes, DTOs, auth middleware, and status codes against the planned OpenAPI 3.0.3 spec, log discrepancies to `state/diffs/<repo_name>.patch`, and promote to `"IMPLEMENTED"` only when 100% matched.
+- **If no planned spec exists:** Synthesize a strict OpenAPI 3.0.3 JSON file at `catalog/openapi/<repo_name>.openapi.json` with `info.x-lifecycle-status: "IMPLEMENTED"`, full 40-char `info.x-commit-sha`, `x-owning-service`, `x-service-name`, `x-domain`, `x-last-verified`, `x-unregistered-controllers`, and operation extensions `x-backend-module` and `x-handler-function`. Validate via `scripts/validate_openapi.py` (bidirectional missing/phantom path params, zero `${...}`, zero `allOf` conflicts, valid `$ref`s, unique `operationId`s).
+- **Async Contract Boundary**: Preserve `publishes`, `subscribes`, `kafka_last_commit`, and `## Asynchronous Events` inside `catalog/services/<repo_name>.md`.
+
+### Skill 3B: AsyncAPI 3.0.0 & Event-Mesh Verification Worker (`.agents/skills/kb-asyncapi-worker/SKILL.md`)
+Executed for messaging/event-driven services, shared messaging libraries, and infra/ConfigMap repos:
+- Verifies publishers, subscribers, consumer group IDs, and Draft `2020-12` payload schemas strictly from executable call sites and resolved config/ConfigMaps (excluding numeric tuning keys and unused constants; marking runtime-only dynamic topics unresolved).
+- Maintains full 40-char commit SHA parity across `state/asyncapi-ledger.json`, `catalog/services/<repo_name>.md` (`kafka_last_commit`), `catalog/asyncapi/*.asyncapi.json` (`info.x-service-commits`), and `catalog/asyncapi/schemas/*.schema.json` (`x-source-commit`) via `scripts/scan_asyncapi_changes.py` and `scripts/validate_asyncapi.py`.
+- Re-verifies dependent services whenever tracked shared libraries or infra/ConfigMap repos advance `HEAD`.
+- Preserves non-async HTTP/OpenAPI/DB sections in `catalog/services/<repo_name>.md`.
+
+> **Canonical Audit & Ledger Hygiene**: Advance `state/scan-ledger.json` only after verification passes (`scan_workspace.py --commit-ledger`). For a strict source-code backend audit with `file:line` evidence and summary integrity report, run `/kb-backend-audit`.
 
 ### Skill 4: Infrastructure, Multi-Environment Cloud Discovery & Site Survey Worker (`.agents/skills/kb-infra-worker/SKILL.md`)
 Executed for existing infrastructure repositories OR live multi-environment cloud accounts (via read-only credentials):

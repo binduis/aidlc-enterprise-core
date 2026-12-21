@@ -19,18 +19,17 @@ Separate tests of applications you control from interaction with an existing aut
 
 
 ## Contents & Quick Index
-
 - [Detailed Guide](#detailed-guide)
 - [Playwright Test Example](#playwright-test-example)
+- [Prerequisites & Dependency Installation](#prerequisites--dependency-installation)
 - [Good Examples (User-Facing)](#good-examples-user-facing)
 - [Bad Examples (Fragile)](#bad-examples-fragile)
 - [When to Use](#when-to-use)
 - [Worked example and prerequisites](#worked-example-and-prerequisites)
 - [Limitations](#limitations)
-- [Self-Verification & Quality Checklist](#self-verification-quality-checklist)
+- [Self-Verification & Quality Checklist](#self-verification--quality-checklist)
 
 ---
-
 
 ## Detailed Guide
 

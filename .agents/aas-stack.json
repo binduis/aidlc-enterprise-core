@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "version": "10.3.5",
+  "version": "10.4.2",
   "name": "Antigravity Autonomous SDLC Stack Manifest Registry",
-  "description": "Centralized registry of 23 personas (1 Coordinator + 11 Builders including android-developer + 11 Paired Lead Reviewers including lead-android-reviewer) and 55 skills (including pluggable tool-adapter skills, Android build/release/QA skills, and CR delivery) conforming to V10.3 Dual-Process AIDLC & Knowledge Base Architecture (Single-Repo & Multi-Repo).",
+  "description": "Centralized registry of 23 personas (1 Coordinator + 11 Builders including android-developer + 11 Paired Lead Reviewers including lead-android-reviewer) and 56 skills (including pluggable tool-adapter skills, Android build/release/QA skills, OpenAPI/AsyncAPI validators, and CR delivery) conforming to V10.4 Dual-Process AIDLC & Knowledge Base Architecture (Single-Repo & Multi-Repo).",
   "orchestration": {
     "coordinator": "sdlc-coordinator",
     "project_setup": ".agents/workflows/project-setup.md",
@@ -395,6 +395,7 @@
         "skills/kb-service-worker",
         "skills/kb-frontend-worker",
         "skills/kb-openapi-worker",
+        "skills/kb-asyncapi-worker",
         "skills/kb-infra-worker",
         "skills/documentation-standards"
       ],
@@ -749,6 +750,7 @@
         "skills/kb-service-worker",
         "skills/kb-frontend-worker",
         "skills/kb-openapi-worker",
+        "skills/kb-asyncapi-worker",
         "skills/kb-infra-worker",
         "skills/documentation-standards"
       ],
@@ -1433,6 +1435,18 @@
     {
       "name": "kb-frontend-worker",
       "path": "skills/kb-frontend-worker",
+      "category": "knowledge-base",
+      "target_models": [
+        "gemini-4-argon",
+        "claude-sonnet-5-5",
+        "gemini-4-neon",
+        "gpt-oss-120b"
+      ],
+      "model_tier": "balanced"
+    },
+    {
+      "name": "kb-asyncapi-worker",
+      "path": "skills/kb-asyncapi-worker",
       "category": "knowledge-base",
       "target_models": [
         "gemini-4-argon",

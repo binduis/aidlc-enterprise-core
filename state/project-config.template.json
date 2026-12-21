@@ -90,6 +90,9 @@
     "app_source_roots": [],
     "frontend_library_repos": [],
     "backend_library_repos": [],
+    "infra_repos": [],
+    "tracked_branch": "",
+    "repo_branches": {},
     "legacy_constraints": "",
     "baseline_tps_sla": "Baseline system TPS must not degrade under any Change Request or feature rollout."
   },

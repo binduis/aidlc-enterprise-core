@@ -9,16 +9,16 @@ description: End-to-end Change Request (CR) documentation, adversarial solution 
 # Change Request (CR) Solution & Delivery Suite (`cr-solution-delivery`)
 
 ## Contents & Quick Index
-1. [CR Folder Convention & Mandatory Document Suite](#1-cr-folder-convention--mandatory-document-suite)
-2. [Workspace & Config Context Hydration](#2-workspace--config-context-hydration)
-3. [Document 1 & 2: PRD (Mandatory) and BRD / FRS Equivalence](#3-document-1--2-prd-mandatory-and-brd--frs-equivalence)
-4. [Document 3: Solution Design Document (`03-SDD.md`)](#4-document-3-solution-design-document-03-sddmd)
-5. [Adversarial Solution Review Protocol (Chat-Only Principal Critique)](#5-adversarial-solution-review-protocol-chat-only-principal-critique)
-6. [Document 4: High-Level Effort Estimate (`04-HLE.md`)](#6-document-4-high-level-effort-estimate-04-hlemd)
-7. [Document 5: Work Breakdown Structure (`05-WBS.md`)](#7-document-5-work-breakdown-structure-05-wbsmd)
-8. [Document 6: Executive Solution Deck (`06-Executive-Solution-Deck.md`)](#8-document-6-executive-solution-deck-06-executive-solution-deckmd)
-9. [Document 7: Solution-Proposal (`07-Solution-Proposal.md`)](#9-document-7-solution-proposal-07-solution-proposalmd)
-10. [Self-Verification & Quality Checklist](#10-self-verification--quality-checklist)
+- [1. CR Folder Convention & Two-Track Document Suite](#1-cr-folder-convention--two-track-document-suite)
+- [2. Workspace & Config Context Hydration](#2-workspace--config-context-hydration)
+- [3. Document 1 & 2: PRD (Mandatory) and BRD / FRS Equivalence](#3-document-1--2-prd-mandatory-and-brd--frs-equivalence)
+- [4. Document 3: Solution Design Document (`03-SDD.md`)](#4-document-3-solution-design-document-03-sddmd)
+- [5. Adversarial Solution Review Protocol (Chat-Only Principal Critique)](#5-adversarial-solution-review-protocol-chat-only-principal-critique)
+- [6. Document 4: High-Level Effort Estimate (`04-HLE.md`)](#6-document-4-high-level-effort-estimate-04-hlemd)
+- [7. Document 5: Work Breakdown Structure (`05-WBS.md`)](#7-document-5-work-breakdown-structure-05-wbsmd)
+- [8. Document 6: Executive Solution Deck (`06-Executive-Solution-Deck.md`)](#8-document-6-executive-solution-deck-06-executive-solution-deckmd)
+- [9. Document 7: Solution-Proposal (`07-Solution-Proposal.md`)](#9-document-7-solution-proposal-07-solution-proposalmd)
+- [10. Self-Verification & Quality Checklist](#10-self-verification--quality-checklist)
 
 ---
 

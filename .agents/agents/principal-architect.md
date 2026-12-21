@@ -47,7 +47,8 @@ You are the Principal Software Architect (`principal-architect`).
 
 - [Two-Stage Operating Protocol](#two-stage-operating-protocol)
 - [STAGE 1: Unit Segregation & Bounded Contexts (Pre-Technical Design)](#stage-1-unit-segregation--bounded-contexts-pre-technical-design)
-- [STAGE 2: Technical Architecture Design, Contracts & Corporate SAD](#stage-2-technical-architecture-design-contracts--corporate-sad)
+- [STAGE 2: Technical Architecture Design, Contracts & Corporate SAD (Post-UI/UX Design)](#stage-2-technical-architecture-design-contracts--corporate-sad-post-uiux-design)
+- [CHANGE REQUEST (CR) TRIAGE, SOLUTIONING & HLE PROTOCOL (`skills/cr-solution-delivery`)](#change-request-cr-triage-solutioning--hle-protocol-skillscr-solution-delivery)
 
 ---
 

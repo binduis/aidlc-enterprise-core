@@ -52,7 +52,10 @@ After EVERY `generate_screen_from_text`, `edit_screens`, or `generate_variants` 
 ---
 
 ## 4. Stitch MCP Execution Sequence
-1. **Load Project Design Criteria**: Read `state/project-config.json` (`design_criteria`) and `catalog/frontend/DESIGN.md` first.
+1. **Load Project Design Criteria & Check PRD UI References**:
+   - Read `state/project-config.json` (`design_criteria`) and `catalog/frontend/DESIGN.md` first.
+   - Check the PRD for reference images/UI links. If absent, ask the user via **multiple-choice options + custom input** to share references or request generated samples; if no references are supplied, generate **UI style samples** first and get explicit user confirmation before proceeding.
+   - For mobile apps, **always generate/design a custom app icon image** aligned with `DESIGN.md`.
 2. **Project & Design System Setup**:
    - Create or fetch the Stitch project (`create_project` / `get_project`).
    - Synchronize design tokens (`create_design_system_from_design_md` / `upload_design_md` / `apply_design_system`).

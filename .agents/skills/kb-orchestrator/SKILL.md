@@ -75,8 +75,17 @@ python .agents/skills/kb-orchestrator/scripts/validate_aidlc_gate.py --kb-root .
 - Writes `state/aidlc-gate-status.json` (`PASS` or `BLOCKED` with missing link diagnostics).
 - When `--promote` is passed and status is `PASS`, automatically transitions validated `PROPOSED` artifacts to `APPROVED`.
 
-### Step 3: Worker Dispatch (Incremental Only)
-Dispatch specialized worker skills (`kb-service-worker`, `kb-frontend-worker`, `kb-openapi-worker`, `kb-infra-worker`, `kb-sad-generator`) **only** for repositories in `state/work-queue.json` with `status == "PENDING"` and only for domains listed in `affected_targets`.
+### Step 3: Worker Dispatch (Incremental Only & Read-Only Source Guard)
+Dispatch specialized worker skills (`kb-service-worker`, `kb-frontend-worker`, `kb-openapi-worker`, `kb-asyncapi-worker`, `kb-infra-worker`, `kb-sad-generator`) **only** for repositories in `state/work-queue.json` with `status` in `["FULL_SCAN", "DELTA_SCAN", "CONTRACT_AUDIT_ONLY"]` and only for domains listed in `affected_targets`.
+- Confirm every original source repository remains **strictly read-only** (`git status --porcelain` empty).
+- Never trust in-repo `swagger.json`/`openapi.yaml` or stale prose docs — verify strictly against live executable source code and resolved config/ConfigMaps.
+- After workers finish and pass validation (`validate_openapi.py` and `validate_asyncapi.py`), commit verified 40-char SHAs with:
+  ```powershell
+  python .agents/skills/kb-openapi-worker/scripts/validate_openapi.py --all --kb-root . --ledger state/scan-ledger.json
+  python .agents/skills/kb-asyncapi-worker/scripts/validate_asyncapi.py --kb-root .
+  python .agents/skills/kb-orchestrator/scripts/scan_workspace.py --workspace-root . --commit-ledger
+  ```
+  *(Note: `scan_workspace.py` intentionally does **not** advance `last_commit` on non-trivial changes until `--commit-ledger` is passed after verification so failed runs are never silently skipped.)*
 
 ### Step 4: Master Graph Assembly, Auto-TOC & Offline Viewer Bundling
 After workers emit their fragments in `graph/fragments/`, execute [`scripts/build_master_graph.py`](scripts/build_master_graph.py):
@@ -136,6 +145,8 @@ Copy and tick this checklist before completing any `kb-orchestrator` run:
 - [ ] `scan_workspace.py` executed; `state/stack-profiles.json`, `state/work-queue.json`, and `state/feature-lifecycle-ledger.json` updated.
 - [ ] No `PROPOSED` or `APPROVED` contracts in `protected_contracts` were overwritten by unimplemented code scans.
 - [ ] `validate_aidlc_gate.py` executed; `state/aidlc-gate-status.json` verified.
+- [ ] Source repositories remained strictly read-only (`git status --porcelain` empty) and live source code (not stale in-repo specs/docs) was used as ground truth.
+- [ ] `validate_openapi.py` and `validate_asyncapi.py` passed with 0 errors and full 40-char commit-SHA parity (`scan-ledger.json`, `asyncapi-ledger.json`, OpenAPI `info.x-commit-sha`, AsyncAPI `info.x-service-commits`, and service doc `last_commit`/`kafka_last_commit`).
 - [ ] `build_master_graph.py` & `bundle_viewer_data.py` executed with 0 errors.
 - [ ] Every Markdown file in `catalog/` contains valid YAML frontmatter and a `## Table of Contents` section.
 - [ ] `graph/system-graph.json`, `graph/viewer-bundle.js`, `viewer.html`, and `llms.txt` are generated and synchronized.

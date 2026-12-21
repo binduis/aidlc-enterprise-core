@@ -125,6 +125,7 @@ def ensure_directories(kb_root: Path) -> None:
         kb_root / "catalog" / "domains",
         kb_root / "catalog" / "database" / "schemas",
         kb_root / "catalog" / "openapi",
+        kb_root / "catalog" / "asyncapi" / "schemas",
         kb_root / "catalog" / "services",
         kb_root / "catalog" / "frontend",
         kb_root / "catalog" / "workflows",
@@ -259,6 +260,30 @@ def scan_catalog_lifecycle(kb_root: Path) -> Tuple[List[Dict[str, Any]], List[st
             except Exception:
                 pass
 
+        elif suffix == ".json" and ("asyncapi" in rel_path or file_path.name.endswith(".asyncapi.json")):
+            try:
+                spec = json.loads(file_path.read_text(encoding="utf-8"))
+                info = spec.get("info", {})
+                status = str(info.get("x-lifecycle-status", "IMPLEMENTED")).upper()
+                spec_id = info.get("x-contract-id", f"asyncapi:{file_path.stem}")
+                upstream = info.get("x-upstream-refs", [])
+                entry = {
+                    "id": spec_id,
+                    "type": "asyncapi",
+                    "status": status,
+                    "path": rel_path,
+                    "owner_role": "principal-architect",
+                    "upstream_refs": upstream,
+                    "downstream_services": sorted((info.get("x-service-commits") or {}).keys()),
+                    "last_verified": info.get("x-last-verified", ""),
+                }
+                ledger.append(entry)
+                contracts_map[rel_path] = entry
+                if status in ("PROPOSED", "APPROVED"):
+                    protected.append(rel_path)
+            except Exception:
+                pass
+
         elif suffix == ".sql":
             text = file_path.read_text(encoding="utf-8", errors="ignore")
             status_match = re.search(r"--\s*@status:\s*(\w+)", text, re.IGNORECASE)
@@ -304,6 +329,14 @@ def run_git(repo_dir: Path, args: List[str]) -> Optional[str]:
     except Exception:
         pass
     return None
+
+
+def get_git_branch(repo_dir: Path) -> str:
+    """Returns live branch name, 'DETACHED' on detached HEAD, or 'UNKNOWN' if unavailable."""
+    b = run_git(repo_dir, ["rev-parse", "--abbrev-ref", "HEAD"])
+    if not b:
+        return "UNKNOWN"
+    return "DETACHED" if b == "HEAD" else b
 
 
 KB_OWNED_PREFIXES = (
@@ -367,6 +400,8 @@ def classify_changed_files(changed_files: List[str]) -> List[str]:
             targets.update(["database", "service"])
         if any(p in low for p in ("controller", "route", "router", "api", "openapi", "swagger", "endpoint", "views.py")):
             targets.update(["openapi", "service"])
+        if any(p in low for p in ("kafka", "pubsub", "asyncapi", "rabbit", "sqs", "sns", "event", "consumer", "producer", "listener", "configmap", "application.yml", "application.yaml", "application.properties")):
+            targets.update(["asyncapi", "service"])
         if any(p in low for p in (".component.ts", ".component.html", ".dart", ".kt", ".tsx", ".jsx", ".vue", ".scss", "theme", "tokens", "androidmanifest.xml")):
             targets.add("frontend")
         if any(p in low for p in ("dockerfile", "docker-compose", ".tf", "k8s/", "helm/", "cloudbuild", ".github/workflows")):
@@ -474,6 +509,20 @@ def main() -> int:
         help="Repository topology mode: auto (reads state/project-config.json or detects app markers), single-repo (scan only this repo, never ../), or multi-repo (scan sibling repos in ../)",
     )
     parser.add_argument("--force-full", action="store_true", help="Force full scan of all repositories")
+    parser.add_argument(
+        "--commit-ledger",
+        action="store_true",
+        help="Advance state/scan-ledger.json last_commit SHAs & branch to live HEAD (pass ONLY after workers finish verifying docs/specs so failed runs are never skipped)",
+    )
+    parser.add_argument(
+        "--expected-branch",
+        help="Optional expected branch name override for all scanned repos (defaults to state/project-config.json workspace.repo_branches.<repo> / workspace.tracked_branch)",
+    )
+    parser.add_argument(
+        "--allow-branch-switch",
+        action="store_true",
+        help="Allow --commit-ledger to overwrite the recorded branch in state/scan-ledger.json when a repo is checked out on a different branch",
+    )
     args = parser.parse_args()
 
     workspace_root = Path(args.workspace_root).resolve()
@@ -512,22 +561,62 @@ def main() -> int:
     }
     save_json(kb_root / "state" / "feature-lifecycle-ledger.json", ledger_data)
 
-    # 3. Tier 1 & Tier 2: Scan Git repositories incrementally across 4 scan statuses
+    # 3. Tier 1 & Tier 2: Scan Git repositories incrementally across scan statuses + branch parity
+    project_cfg = load_json(kb_root / "state" / "project-config.json", {})
+    ws_cfg = project_cfg.get("workspace", {}) if isinstance(project_cfg, dict) else {}
+    default_tracked_branch = str(ws_cfg.get("tracked_branch") or "").strip()
+    repo_branches_map = ws_cfg.get("repo_branches") if isinstance(ws_cfg.get("repo_branches"), dict) else {}
+
     work_queue_path = kb_root / "state" / "work-queue.json"
     discovered_repos = discover_repositories(workspace_root, kb_root, topology)
     new_repos_queue: Dict[str, Any] = {}
     inventory_rows: List[str] = []
+    branch_mismatches: List[str] = []
 
     for repo_dir in discovered_repos:
         repo_name = repo_dir.name
         head_commit = run_git(repo_dir, ["rev-parse", "HEAD"]) or "UNCOMMITTED"
+        current_branch = get_git_branch(repo_dir)
         prev_entry = scan_ledger.get(repo_name, {})
         last_indexed = prev_entry.get("last_commit") if isinstance(prev_entry, dict) else prev_entry
+        last_branch = prev_entry.get("branch", "") if isinstance(prev_entry, dict) else ""
+        expected_branch = (
+            args.expected_branch
+            or str(repo_branches_map.get(repo_name) or "").strip()
+            or default_tracked_branch
+            or last_branch
+        )
+        branch_mismatch = bool(expected_branch and current_branch != expected_branch)
+        if branch_mismatch:
+            branch_mismatches.append(f"{repo_name} (on '{current_branch}', expected '{expected_branch}')")
+
         stacks, archetype = detect_repo_stacks_and_archetype(repo_dir)
         repo_protected = [p for p in protected_contracts if repo_name in p or "DESIGN.md" in p]
-        inventory_rows.append(f"| `{repo_name}` | `{archetype}` | `{', '.join(stacks)}` | `{head_commit[:8]}` |")
+        branch_badge = f"`{current_branch}` ⚠️" if branch_mismatch else f"`{current_branch}`"
+        inventory_rows.append(f"| `{repo_name}` | `{archetype}` | `{', '.join(stacks)}` | {branch_badge} | `{head_commit[:8]}` |")
 
-        if not args.force_full and last_indexed and last_indexed == head_commit:
+        if branch_mismatch and not args.allow_branch_switch:
+            new_repos_queue[repo_name] = {
+                "repo_name": repo_name,
+                "path": repo_dir.as_posix(),
+                "archetype": archetype,
+                "stacks": stacks,
+                "last_indexed_commit": last_indexed,
+                "last_indexed_branch": last_branch,
+                "current_commit": head_commit,
+                "current_branch": current_branch,
+                "expected_branch": expected_branch,
+                "branch_mismatch": True,
+                "status": "BRANCH_MISMATCH",
+                "mode": "SKIP_COMMIT_UNTIL_BRANCH_ALIGNED",
+                "changed_files": [],
+                "affected_targets": [],
+                "protected_contracts": repo_protected,
+                "updated_at": now_iso,
+            }
+            continue
+
+        if not args.force_full and last_indexed and last_indexed == head_commit and not branch_mismatch:
             scan_status = "CONTRACT_AUDIT_ONLY" if repo_protected else "SKIPPED"
             new_repos_queue[repo_name] = {
                 "repo_name": repo_name,
@@ -535,7 +624,11 @@ def main() -> int:
                 "archetype": archetype,
                 "stacks": stacks,
                 "last_indexed_commit": head_commit,
+                "last_indexed_branch": last_branch or current_branch,
                 "current_commit": head_commit,
+                "current_branch": current_branch,
+                "expected_branch": expected_branch,
+                "branch_mismatch": False,
                 "status": scan_status,
                 "mode": "NON_DESTRUCTIVE_VERIFY" if repo_protected else "NONE",
                 "changed_files": [],
@@ -543,6 +636,13 @@ def main() -> int:
                 "protected_contracts": repo_protected,
                 "updated_at": now_iso,
             }
+            if args.commit_ledger and not last_branch:
+                scan_ledger[repo_name] = {
+                    "last_commit": head_commit,
+                    "branch": current_branch,
+                    "updated_at": now_iso,
+                    "status": scan_status,
+                }
             continue
 
         changed_files: List[str] = []
@@ -579,7 +679,11 @@ def main() -> int:
             "archetype": archetype,
             "stacks": stacks,
             "last_indexed_commit": last_indexed,
+            "last_indexed_branch": last_branch,
             "current_commit": head_commit,
+            "current_branch": current_branch,
+            "expected_branch": expected_branch,
+            "branch_mismatch": branch_mismatch,
             "status": scan_status,
             "mode": "NON_DESTRUCTIVE_VERIFY",
             "changed_files": changed_files[:200],
@@ -587,13 +691,19 @@ def main() -> int:
             "protected_contracts": repo_protected,
             "updated_at": now_iso,
         }
-        scan_ledger[repo_name] = {"last_commit": head_commit, "updated_at": now_iso, "status": scan_status}
+        if args.commit_ledger or (scan_status == "TRIVIAL_BUMP" and not branch_mismatch):
+            scan_ledger[repo_name] = {
+                "last_commit": head_commit,
+                "branch": current_branch,
+                "updated_at": now_iso,
+                "status": scan_status,
+            }
 
     save_json(scan_ledger_path, scan_ledger)
 
     # 4. Ensure state/workspace-inventory.md exists and is updated
     inv_path = kb_root / "state" / "workspace-inventory.md"
-    rows_md = "\n".join(inventory_rows) if inventory_rows else "| _No external sibling repositories detected yet_ | — | — | — |"
+    rows_md = "\n".join(inventory_rows) if inventory_rows else "| _No external sibling repositories detected yet_ | — | — | — | — |"
     inv_md = f"""---
 id: doc:workspace-inventory
 type: domain
@@ -610,26 +720,31 @@ last_verified: {today_str}
 - [Discovered Sibling Repositories](#discovered-sibling-repositories)
 
 ## Discovered Sibling Repositories
-| Repository Name | Archetype | Detected Tech Stacks | HEAD Commit |
-| :--- | :--- | :--- | :--- |
+| Repository Name | Archetype | Detected Tech Stacks | Branch | HEAD Commit |
+| :--- | :--- | :--- | :--- | :--- |
 {rows_md}
 """
     inv_path.write_text(inv_md, encoding="utf-8")
 
     work_queue_payload = {
-        "version": "10.2.0",
+        "version": "10.4.1",
         "repo_topology": topology,
         "generated_at": now_iso,
         "protected_contracts": protected_contracts,
+        "branch_mismatches": branch_mismatches,
         "repositories": new_repos_queue,
     }
     save_json(work_queue_path, work_queue_payload)
 
     pending_count = sum(1 for r in new_repos_queue.values() if r.get("status") in ("FULL_SCAN", "DELTA_SCAN", "CONTRACT_AUDIT_ONLY"))
+    mismatch_note = f" | BRANCH_MISMATCH: {len(branch_mismatches)}" if branch_mismatches else ""
     print(
-        f"[scan_workspace] Mode: {topology} | Completed scan: {len(new_repos_queue)} repos ({pending_count} queued), "
+        f"[scan_workspace] Mode: {topology} | Completed scan: {len(new_repos_queue)} repos ({pending_count} queued){mismatch_note}, "
         f"{len(ledger_entries)} catalog artifacts ({len(protected_contracts)} protected contracts)."
     )
+    if branch_mismatches:
+        for bm in branch_mismatches:
+            print(f"  WARN: BRANCH_MISMATCH -> {bm}")
     return 0
 
 

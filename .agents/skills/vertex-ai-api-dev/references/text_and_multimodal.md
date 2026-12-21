@@ -1,5 +1,13 @@
 # Text and Multimodal Generation
 
+
+## Table of Contents
+- [Basic Text Generation](#basic-text-generation)
+- [Chat (Multi-turn conversations)](#chat-multi-turn-conversations)
+- [Synchronous Streaming](#synchronous-streaming)
+- [Multimodal Inputs (Images, Audio, Video)](#multimodal-inputs-images-audio-video)
+  - [YouTube Videos](#youtube-videos)
+
 ## Basic Text Generation
 ```python
 from google import genai

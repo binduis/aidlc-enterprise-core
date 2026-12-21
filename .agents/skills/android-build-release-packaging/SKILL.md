@@ -9,13 +9,13 @@ description: Deterministic Android Gradle build hygiene, Release APK/AAB signing
 # Android Build, Release Packaging & Signing (`android-build-release-packaging`)
 
 ## Contents & Quick Index
-1. [Semantic Versioning Policy (Mandatory on Every Build)](#1-semantic-versioning-policy-mandatory-on-every-build)
-2. [Application ID, Signing Keystore & Secret Hygiene](#2-application-id-signing-keystore--secret-hygiene)
-3. [OEM & Android 15–16 Compatibility Rules](#3-oem--android-1516-compatibility-rules)
-4. [Mandatory APK / AAB Inspection Gate (`aapt2` & `apksigner`)](#4-mandatory-apk--aab-inspection-gate-aapt2--apksigner)
-5. [Firebase Android Wiring Checklist](#5-firebase-android-wiring-checklist)
-6. [Gradle Memory, JDK & Host Disk-Space Hygiene](#6-gradle-memory-jdk--host-disk-space-hygiene)
-7. [Self-Verification & Quality Checklist](#7-self-verification--quality-checklist)
+- [1. Semantic Versioning Policy (Mandatory on Every Build)](#1-semantic-versioning-policy-mandatory-on-every-build)
+- [2. Application ID, App Icon, Signing Keystore & Secret Hygiene](#2-application-id-app-icon-signing-keystore--secret-hygiene)
+- [3. OEM & Android 15–16 Compatibility Rules](#3-oem--android-1516-compatibility-rules)
+- [4. Mandatory APK / AAB Inspection Gate (`aapt2` & `apksigner`)](#4-mandatory-apk--aab-inspection-gate-aapt2--apksigner)
+- [5. Firebase Android Wiring Checklist](#5-firebase-android-wiring-checklist)
+- [6. Gradle Memory, JDK & Host Disk-Space Hygiene](#6-gradle-memory-jdk--host-disk-space-hygiene)
+- [7. Self-Verification & Quality Checklist](#7-self-verification--quality-checklist)
 
 ---
 
@@ -28,12 +28,20 @@ Maintain `MAJOR.MINOR.PATCH+versionCode` (e.g., in `pubspec.yaml` `version:` or 
 
 ---
 
-## 2. Application ID, Signing Keystore & Secret Hygiene
-- **Reverse-Domain `applicationId` & `namespace`**: Use an owned reverse-domain ID (e.g., `com.company.myapp`) consistently across:
+## 2. Application ID, App Icon, Signing Keystore & Secret Hygiene
+- **Missing `applicationId` Check (Ask Developer in Layman's Terms First)**:
+  - If the PRD or `state/project-config.json` (`qa_and_release.mobile_release.application_id`) does **NOT** specify the Android `applicationId`, **STOP and ask the developer before building or registering Firebase** using **multiple-choice options + custom input**:
+    - Explain in plain **layman's terms**: *"Your App ID (package name) is your app's permanent unique fingerprint on Android phones and the Google Play Store — once published, you cannot easily change it."*
+    - Ask if they **own a domain name** (e.g., `myapp.com`) so you can combine the reversed domain + app name (e.g., `com.myapp.myapp`), alongside clear multiple-choice alternatives (e.g., personal/placeholder ID for dev only, or entering a custom App ID).
+  - Record the chosen ID in `state/project-config.json` and the PRD.
+- **Reverse-Domain `applicationId` & `namespace`**: Use the confirmed reverse-domain ID consistently across:
   1. `android/app/build.gradle.kts` (`namespace` & `applicationId`)
   2. Kotlin `MainActivity.kt` package & directory path
   3. Native `MethodChannel` identifiers
   4. `android/app/google-services.json` & Firebase Android app registration
+- **Mandatory App Icon Image (Never Ship Default Template Icon)**:
+  - **ALWAYS create a custom app icon image** (e.g., `assets/icon/app_icon.png` at `1024x1024` / `512x512` matching `DESIGN.md` colors & monogram/concept) and generate Android adaptive + legacy launcher icons across all `mipmap-*` densities (e.g., via `flutter_launcher_icons` or Android Asset Studio XML/PNGs).
+  - Verify the default Flutter/Android robot icon is completely replaced and inspect `application-icon` via `aapt2 dump badging`.
 - **Release Signing Configuration**:
   - Load release keystore credentials from `android/key.properties` (referencing `*.jks` / `*.keystore`).
   - Enable `v1SigningEnabled = true`, `v2SigningEnabled = true`, `v3SigningEnabled = true` for broad OEM + Android 15–16 compatibility.
@@ -99,6 +107,8 @@ When a project uses Firebase (Auth / Firestore / Messaging):
 
 ## 7. Self-Verification & Quality Checklist
 ```markdown
+- [ ] `applicationId` confirmed with the developer (asked in layman's terms + domain check if missing from PRD) and recorded in `state/project-config.json`.
+- [ ] Custom app icon image created and wired into Android adaptive + `mipmap-*` launcher icons (zero default template icon left).
 - [ ] Semantic version bumped correctly (`PATCH` fix / `MINOR` feature / confirmed `MAJOR`) and `versionCode` incremented.
 - [ ] `android/key.properties` and `*.jks`/`*.keystore` are untracked/gitignored.
 - [ ] `aapt2 dump badging` confirms exact `package`, `versionCode`, `launchable-activity`, and ABI symmetry.

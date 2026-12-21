@@ -26,6 +26,9 @@ EDGE_TYPES = [
     "API_HANDLED_BY_MODULE",
     "MODULE_BELONGS_TO_SERVICE",
     "SERVICE_OWNED_SCHEMA",
+    "SERVICE_EXPOSES_API",
+    "PUBLISHES_EVENT",
+    "SUBSCRIBES_EVENT",
     "DERIVES_FROM",
     "SPECIFIES_CONTRACT",
     "IMPLEMENTED_BY_SERVICE",
@@ -53,62 +56,126 @@ def normalize_api_path(raw_path: str) -> str:
     return path.rstrip("/") or "/"
 
 
-def ensure_markdown_toc(md_path: Path) -> bool:
-    """
-    Validates that a Markdown file in catalog/ or state/ has a `## Table of Contents` section
-    for Agent-First O(1) section navigation. Injects one automatically if missing.
-    """
-    text = md_path.read_text(encoding="utf-8", errors="ignore")
-    if "## Table of Contents" in text or "## Contents & Quick Index" in text:
-        return False
+def github_slug(title: str) -> str:
+    """Computes GitHub-compatible heading anchor slugs (preserves `_` and turns ` & ` into `--`)."""
+    s = re.sub(r"`([^`]+)`", r"\1", title)
+    s = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", s)
+    s = s.strip().lower()
+    s = re.sub(r"[^\w\s\-]", "", s)
+    return s.replace(" ", "-")
 
-    lines = text.splitlines()
-    headings: List[Tuple[int, str, str]] = []
+
+def ensure_markdown_toc(md_path: Path, min_lines: int = 51) -> bool:
+    """
+    Validates that Markdown files (> 50 lines) in catalog/, state/, and root docs have a
+    valid `## Table of Contents` covering every H2 with GitHub-compatible anchors.
+    - Injects a TOC if missing on files with >= min_lines lines.
+    - Leaves valid hand-written TOCs untouched (preserving custom 1-line descriptions).
+    - Rebuilds stale/broken TOCs (missing H2s or broken `#anchor` links) safely without
+      touching body sections (stops at the next H2, or next H3 when no H2 exists).
+    """
+    raw = md_path.read_text(encoding="utf-8", errors="ignore")
+    nl = "\r\n" if "\r\n" in raw else "\n"
+    lines = raw.splitlines()
     in_code_block = False
     in_frontmatter = False
+    body_start = 0
+    toc_start = None
+    toc_end = None
+    toc_heading = "## Table of Contents"
+    headings: List[Tuple[int, str, str]] = []
 
-    for idx, line in enumerate(lines):
-        if idx == 0 and line.strip() == "---":
+    for idx, line in enumerate(lines, 1):
+        stripped = line.strip()
+        if idx == 1 and stripped == "---":
             in_frontmatter = True
             continue
         if in_frontmatter:
-            if line.strip() == "---":
+            if stripped == "---":
                 in_frontmatter = False
+                body_start = idx
             continue
-        if line.strip().startswith("```"):
+        if stripped.startswith("```") or stripped.startswith("````"):
             in_code_block = not in_code_block
             continue
         if in_code_block:
             continue
-        m = re.match(r"^(#{2,3})\s+(.+)$", line.strip())
+        m = re.match(r"^(#{2,3})\s+(.+?)\s*$", line)
         if m:
             level = len(m.group(1))
             title = m.group(2).strip()
-            anchor = re.sub(r"[^a-z0-9\s\-]", "", title.lower())
-            anchor = re.sub(r"\s+", "-", anchor).strip("-")
-            headings.append((level, title, anchor))
+            if toc_start is not None and toc_end is None:
+                if level == 2:
+                    toc_end = idx - 1
+                elif level == 3:
+                    # Only terminate on H3 if no H2 headings appear later in the file
+                    has_later_h2 = any(re.match(r"^##\s+", l) for l in lines[idx:])
+                    if not has_later_h2:
+                        toc_end = idx - 1
+            if level == 2 and re.search(r"^(table of contents|contents\s*&?\s*quick index|contents)$", title, re.I):
+                toc_start = idx
+                toc_heading = stripped
+                continue
+            headings.append((level, title, github_slug(title)))
 
     if not headings:
         return False
 
-    toc_lines = ["## Table of Contents"]
-    for level, title, anchor in headings:
-        indent = "  " if level == 3 else ""
-        toc_lines.append(f"{indent}- [{title}](#{anchor})")
-    toc_block = "\n".join(toc_lines) + "\n\n"
+    h2s = [h for h in headings if h[0] == 2]
+    toc_lines = [toc_heading]
+    if not h2s:
+        for level, title, anchor in headings:
+            if level == 3:
+                toc_lines.append(f"- [{title}](#{anchor})")
+    else:
+        for level, title, anchor in headings:
+            if level == 2:
+                toc_lines.append(f"- [{title}](#{anchor})")
+            elif level == 3:
+                toc_lines.append(f"  - [{title}](#{anchor})")
 
-    insert_pos = 0
-    if text.startswith("---"):
-        second_dash = text.find("\n---", 3)
-        if second_dash != -1:
-            insert_pos = text.find("\n", second_dash + 4) + 1
+    # Case 1: Missing TOC — inject only if file exceeds the 50-line threshold
+    if toc_start is None:
+        if len(lines) < min_lines:
+            return False
+        insert_idx = body_start
+        while insert_idx < len(lines) and lines[insert_idx].strip() == "":
+            insert_idx += 1
+        if insert_idx < len(lines) and re.match(r"^#\s+", lines[insert_idx]):
+            insert_idx += 1
+            while insert_idx < len(lines) and lines[insert_idx].strip() == "":
+                insert_idx += 1
+        new_lines = lines[:insert_idx] + [""] + toc_lines + [""] + lines[insert_idx:]
+        md_path.write_text(nl.join(new_lines) + (nl if raw.endswith(("\n", "\r\n")) else ""), encoding="utf-8")
+        return True
 
-    h1_match = re.search(r"(?m)^#\s+.+\n+", text[insert_pos:])
-    if h1_match:
-        insert_pos += h1_match.end()
+    # Case 2: Existing TOC — verify H2 coverage & anchor validity before touching it
+    if toc_end is None:
+        toc_end = len(lines)
+    existing_links = [
+        lm.group(1).strip().lower()
+        for i in range(toc_start, min(toc_end, len(lines)) + 1)
+        for lm in re.finditer(r"\[[^\]]+\]\(#([^)]+)\)", lines[i - 1])
+    ]
+    valid_slugs = {h[2].lower() for h in headings}
+    covered_h2 = all(h[2].lower() in existing_links for h in h2s)
+    all_anchors_valid = bool(existing_links) and all(a in valid_slugs for a in existing_links)
+    if covered_h2 and all_anchors_valid:
+        return False
 
-    updated = text[:insert_pos] + "\n" + toc_block + text[insert_pos:].lstrip("\n")
-    md_path.write_text(updated, encoding="utf-8")
+    trailing_hr = False
+    for i in range(toc_end - 1, toc_start - 1, -1):
+        if lines[i].strip() == "---":
+            trailing_hr = True
+            break
+        if lines[i].strip() != "":
+            break
+    if trailing_hr:
+        toc_lines.extend(["", "---"])
+    toc_lines.append("")
+
+    new_lines = lines[: toc_start - 1] + toc_lines + lines[toc_end:]
+    md_path.write_text(nl.join(new_lines) + (nl if raw.endswith(("\n", "\r\n")) else ""), encoding="utf-8")
     return True
 
 
@@ -190,31 +257,91 @@ def merge_fragments_and_stitch(kb_root: Path) -> Dict[str, Any]:
         svc_name = frag.get("service_name")
         if svc_name:
             svc_id = f"service:{svc_name}"
-            add_node(
-                svc_id,
-                {
-                    "id": svc_id,
-                    "label": svc_name,
-                    "type": frag.get("archetype", "microservice"),
-                    "layer": "service",
-                    "status": frag.get("lifecycle_status", "IMPLEMENTED"),
-                    "domain": frag.get("domain", "core"),
-                },
-            )
+            svc_node = {
+                "id": svc_id,
+                "label": svc_name,
+                "type": frag.get("archetype", "microservice"),
+                "layer": "service",
+                "status": frag.get("lifecycle_status", "IMPLEMENTED"),
+                "domain": frag.get("domain", "core"),
+            }
+            if frag.get("commit_sha"):
+                svc_node["commit_sha"] = frag.get("commit_sha")
+            branch_val = frag.get("branch") or frag.get("source_branch")
+            if branch_val:
+                svc_node["branch"] = branch_val
+            add_node(svc_id, svc_node)
             for mod in frag.get("backend_modules", []):
                 mod_id = f"module:{svc_name}:{mod.get('module_id')}"
                 add_node(mod_id, {"id": mod_id, "label": mod.get("module_id"), "type": mod.get("type", "MODULE"), "layer": "backend_module", "status": "IMPLEMENTED"})
                 add_edge(mod_id, svc_id, "MODULE_BELONGS_TO_SERVICE")
             for api in frag.get("exposes_apis", []):
+                method = api.get("method", "GET").upper()
                 norm_p = normalize_api_path(api.get("normalized_path") or api.get("path", ""))
-                ep_id = f"api:{api.get('method', 'GET').upper()}:{norm_p}"
-                add_node(ep_id, {"id": ep_id, "label": f"{api.get('method', 'GET')} {norm_p}", "type": "OPENAPI_ENDPOINT", "layer": "api", "method": api.get("method", "GET").upper(), "http_path": norm_p, "status": api.get("lifecycle_status", "IMPLEMENTED")})
+                ep_id = f"api:{svc_name}:{method}:{norm_p}"
+                add_node(
+                    ep_id,
+                    {
+                        "id": ep_id,
+                        "label": f"{method} {norm_p}",
+                        "type": "OPENAPI_ENDPOINT",
+                        "layer": "api",
+                        "service": svc_name,
+                        "method": method,
+                        "http_path": norm_p,
+                        "status": api.get("lifecycle_status", "IMPLEMENTED"),
+                    },
+                )
+                add_edge(svc_id, ep_id, "SERVICE_EXPOSES_API")
                 if api.get("handled_by_module"):
                     add_edge(ep_id, f"module:{svc_name}:{api.get('handled_by_module')}", "API_HANDLED_BY_MODULE")
             for db in frag.get("databases", []):
-                schema_id = f"db:{svc_name}"
-                add_node(schema_id, {"id": schema_id, "label": db.get("schema_file", schema_id), "type": "DB_SCHEMA", "layer": "database", "status": db.get("lifecycle_status", "IMPLEMENTED")})
+                db_type = db.get("type") or db.get("engine") or "database"
+                entities = db.get("entities") if db.get("entities") is not None else db.get("tables", [])
+                schema_label = db.get("schema_file") or f"{svc_name} ({db_type})"
+                schema_id = f"db:{svc_name}:{db_type}" if db.get("type") or db.get("engine") else f"db:{svc_name}"
+                db_node = {
+                    "id": schema_id,
+                    "label": schema_label,
+                    "type": "DB_SCHEMA",
+                    "layer": "database",
+                    "db_type": db_type,
+                    "entities": entities,
+                    "status": db.get("lifecycle_status", "IMPLEMENTED"),
+                }
+                if db.get("schema_file"):
+                    db_node["path"] = db.get("schema_file")
+                add_node(schema_id, db_node)
                 add_edge(svc_id, schema_id, "SERVICE_OWNED_SCHEMA")
+
+            for ev_field, edge_type in (("publishes_events", "PUBLISHES_EVENT"), ("subscribes_events", "SUBSCRIBES_EVENT")):
+                for ev in frag.get(ev_field, []) or []:
+                    if isinstance(ev, dict):
+                        topic = str(ev.get("topic") or ev.get("channel") or ev.get("name") or "").strip()
+                        ev_status = str(ev.get("status") or ev.get("lifecycle_status") or "IMPLEMENTED")
+                        ev_meta: Dict[str, Any] = {}
+                        for k in ("broker", "group_id", "schema_ref"):
+                            if ev.get(k):
+                                ev_meta[k] = ev.get(k)
+                    else:
+                        topic = str(ev).strip()
+                        ev_status = "IMPLEMENTED"
+                        ev_meta = {}
+                    if not topic:
+                        continue
+                    topic_id = f"event:{topic}"
+                    if topic_id not in nodes_by_id:
+                        nodes_by_id[topic_id] = {
+                            "id": topic_id,
+                            "label": topic,
+                            "type": "EVENT_TOPIC",
+                            "layer": "messaging",
+                            "status": ev_status,
+                        }
+                    if edge_type == "PUBLISHES_EVENT":
+                        add_edge(svc_id, topic_id, edge_type, ev_meta or None)
+                    else:
+                        add_edge(topic_id, svc_id, edge_type, ev_meta or None)
 
             fh = frag.get("frontend_hierarchy", {})
             if fh:
@@ -239,13 +366,13 @@ def merge_fragments_and_stitch(kb_root: Path) -> Dict[str, Any]:
                     scid = f"shared:{svc_name}:{sc.get('name')}"
                     add_node(scid, {"id": scid, "label": sc.get("name"), "type": "TIER_4_SHARED_ATOMIC", "layer": "frontend", "status": "IMPLEMENTED"})
 
-    # Stitch Frontend -> OpenAPI Endpoint via normalized API paths
-    openapi_by_norm_path: Dict[Tuple[str, str], str] = {}
+    # Stitch Frontend -> OpenAPI Endpoint via normalized API paths (supports multiple services sharing a path like /health)
+    openapi_by_norm_path: Dict[Tuple[str, str], List[str]] = {}
     for nid, node in nodes_by_id.items():
         if node.get("type") in ("OPENAPI_ENDPOINT", "ENDPOINT"):
             method = str(node.get("method", "GET")).upper()
             norm_p = normalize_api_path(str(node.get("http_path", node.get("path", ""))))
-            openapi_by_norm_path[(method, norm_p)] = nid
+            openapi_by_norm_path.setdefault((method, norm_p), []).append(nid)
 
     for nid, node in nodes_by_id.items():
         for api_call in node.get("triggers_api_calls", []):
@@ -256,8 +383,7 @@ def merge_fragments_and_stitch(kb_root: Path) -> Dict[str, Any]:
                 parts = str(api_call).strip().split(" ", 1)
                 m = parts[0].upper() if len(parts) == 2 else "GET"
                 p = normalize_api_path(parts[-1])
-            target_ep = openapi_by_norm_path.get((m, p))
-            if target_ep:
+            for target_ep in openapi_by_norm_path.get((m, p), []):
                 add_edge(nid, target_ep, "PAGE_CALLS_API", {"normalized_path": f"{m} {p}"})
 
     # Compute dynamic graph schema directly from actual nodes and edges (zero hardcoded archetypes)
@@ -680,13 +806,19 @@ def main() -> int:
         },
     )
 
-    # 5. Validate / Auto-inject Table of Contents in all catalog/**/*.md and state/**/*.md files
+    # 5. Validate / Auto-inject or refresh Table of Contents in >50-line catalog/**/*.md, state/**/*.md & root docs
     toc_updated_count = 0
+    toc_targets: List[Path] = []
+    for root_doc in ["README.md", "plan.md"]:
+        rp = kb_root / root_doc
+        if rp.exists():
+            toc_targets.append(rp)
     for folder in [kb_root / "catalog", kb_root / "state"]:
         if folder.exists():
-            for md_file in sorted(folder.rglob("*.md")):
-                if ensure_markdown_toc(md_file):
-                    toc_updated_count += 1
+            toc_targets.extend(sorted(folder.rglob("*.md")))
+    for md_file in toc_targets:
+        if ensure_markdown_toc(md_file):
+            toc_updated_count += 1
 
     # 6. Invoke bundle_viewer_data.py
     bundler_script = Path(__file__).parent / "bundle_viewer_data.py"
